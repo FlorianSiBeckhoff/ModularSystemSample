@@ -45,7 +45,8 @@ CyclicObject            interface with one method: Cyclic
       MachineManager    the machine itself
 ```
 
-`MAIN` only calls `Manager.Cyclic()`. Everything else is called automatically because it is registered:
+`MAIN` calls `HmiExchange`, `Manager.Cyclic()` and `UpdateEvents`. All modules and components are called
+automatically because they are registered:
 
 ```
 Manager.Register(Infeed);       // in MAIN:                     machine -> module
@@ -116,15 +117,14 @@ RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);    // in MAIN
 
 Trace is for the programmer, events are for the operator.
 
-
 ```
 Trace('Infeed', 'Part arrived',  TraceLevel.Message);
 Trace('Infeed', 'Belt is slow',  TraceLevel.Warning);
 Trace('Infeed', 'Belt is stuck', TraceLevel.Error);
 ```
 
-- Goes to the TwinCAT event logger. The start-up of each module, `SetFault` and
-  rejected mode changes are traced automatically.
+- Goes to the TwinCAT event logger. The start-up of each module, `SetFault`, rejected
+  mode changes and modules that are left out are traced automatically.
 - `TraceSettings.MaxPerCycle` (default 30) limits how many traces are sent in one PLC cycle, for all
   modules together. The rest is dropped and counted in `TraceSettings.Dropped`. 0 switches trace off.
 - The limit also drops errors. Call `Trace` once when something happens, not in every cycle.

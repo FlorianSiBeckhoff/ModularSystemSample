@@ -319,17 +319,71 @@ Call it as long as the problem exists. Nothing has to be declared or reset.
 
 ### The severity decides
 
-| Severity                     | What happens                                                                       |
-|------------------------------|------------------------------------------------------------------------------------|
-| `Critical`                   | **Aborts the whole machine.** Stays active until the operator presses Reset (Clear) |
-| `Error`                      | **Aborts only this module.** The machine goes on without it. Stays active until Clear |
-| `Warning`, `Info`, `Verbose` | Is only shown. Goes away by itself when the problem is gone                        |
+```mermaid
+flowchart TD
+    A["A problem exists<br/>Monitoring calls RaiseEvent"] --> B["The event is logged"]
+    B --> S{"Severity?"}
+    S -->|"Warning, Info, Verbose"| W["Only shown<br/>Everything keeps running"]
+    S -->|"Error"| E["Only this module aborts<br/>The machine goes on without it"]
+    S -->|"Critical"| C["The whole machine aborts<br/>and all its modules"]
+    W --> W2["Goes away by itself"]
+    E --> E2["Operator clears the module"]
+    C --> C2["Operator clears the machine"]
+    E2 --> Q{"Problem gone?"}
+    C2 --> Q
+    Q -->|"no"| A
+    Q -->|"yes"| R["Reset and Start"]
+
+    classDef warning fill:#fff3bf,stroke:#b08900,color:#222222
+    classDef error fill:#ffd8a8,stroke:#d9480f,color:#222222
+    classDef critical fill:#ffc9c9,stroke:#c92a2a,color:#222222
+    class W,W2 warning
+    class E,E2 error
+    class C,C2 critical
+```
+
+|                                  | Warning, Info, Verbose | Error          | Critical       |
+|----------------------------------|------------------------|----------------|----------------|
+| Shown in the logged events       | yes                    | yes            | yes            |
+| Sets `Module.Fault`, `FaultText` | no                     | yes            | yes            |
+| This module                      | keeps running          | **aborts**     | **aborts**     |
+| Machine and all other modules    | keep running           | keep running   | **abort**      |
+| Goes away                        | by itself              | after Clear    | after Clear    |
 
 So you decide for every event whether it stops everything or only one module. To change your mind, change
 the severity in the list. The code stays the same.
 
 > Ask yourself: can the other modules run into something, or damage something, when this module suddenly
 > stands still? Then it is `Critical`.
+
+### Step by step: the belt of the Infeed is overloaded
+
+`BeltOverload` is an `Error`. One scan is 10 ms.
+
+1. **Scan 1, raised.** `Monitoring` of the Infeed calls `RaiseEvent`. This sets `Module.Fault`. At the end of
+   `MAIN`, `UpdateEvents` sends the event to the event logger, with "Infeed" as its source.
+2. **Scan 2, the module aborts.** The Infeed goes to `Aborting` and **your method `Aborting` runs**. When it
+   returns `TRUE`, the module goes to `Aborted`.
+3. **Scan 3, the machine reacts.** It leaves the Infeed out and goes on. The Outfeed keeps running.
+
+If it were `Critical`, the machine would abort in scan 3 and send Abort to all other modules.
+
+### How it is cleared
+
+1. The operator presses Reset, which sends Clear: at the module after an `Error`, at the machine after a
+   `Critical`.
+2. The module goes to `Clearing`. This deletes the fault and releases the event.
+3. If the problem still exists, `Monitoring` raises it again and the module aborts again.
+4. If it is gone, the module goes to `Stopped`. Reset and Start bring it back.
+
+### What to watch for
+
+- **An abort does not switch off anything by itself.** Only your method `Aborting` does. A motor you forget
+  there keeps running.
+- **`Monitoring` and the components keep running** while the module is aborted.
+- **Keep calling `RaiseEvent` as long as the problem exists.** It is logged only once. A warning disappears
+  as soon as you stop calling it.
+- **`FaultText` keeps the first fault.** Only a `Critical` replaces it. All others are in the logged events.
 
 ### What happens after an `Error`
 
@@ -367,10 +421,14 @@ Write `{0}` where the detail belongs, e.g. `Cylinder fault: {0}`, and pass it as
 RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText);
 ```
 
+The same event in the same module is shown only once. If both cylinders of the labeler fail together, the
+operator reads the detail of the first one. Make two events if you need to see both.
+
 ### Where the events are shown
 
 - XAE: **View > Other Windows > TwinCAT Logged Events**
-- HMI: `Hmi.Machine.FaultText` and `Hmi.Modules[n].FaultText` show the event that caused the abort
+- HMI: `Hmi.Modules[n].FaultText` shows why a module aborted, `Hmi.Machine.FaultText` why the machine aborted.
+  After an `Error` only the module has a text, because the machine is fine. Show both on the screen
 
 ### More than one list
 
@@ -425,13 +483,13 @@ Then in Production, because these do not exist in Manual:
 
 ## 9. When something does not work
 
-Look at `Hmi.Machine.FaultText` and the logged events first.
+Look at `Hmi.Machine.FaultText`, `Hmi.Modules[n].FaultText` and the logged events first.
 
 | What you see                                     | Reason                                                                                  |
 |--------------------------------------------------|-----------------------------------------------------------------------------------------|
 | Stays in `Aborting`                              | A module is installed but not registered in `MAIN`, or two modules have the same `Id`    |
 | Stays in `Starting`, `Resetting`, ...            | Its method never becomes `TRUE`. Find the module whose `Hmi.Modules[n].CurrentState` is different |
-| Aborts again right after `Clear`                 | The fault still exists                                                                  |
+| Aborts again right after `Clear`                 | The fault still exists. After an `Error` only the module aborts again, the machine can run without it |
 | Aborts with "Clearing takes too long"            | A module does not finish `Clearing` within 5 s                                          |
 | Goes to `Suspended` or `Held` on its own         | A module requests it. In the sample: hopper empty, part jammed                          |
 | "initialized successfully" is missing            | Not installed, not registered, or a fault was raised in `Initialize`                     |
