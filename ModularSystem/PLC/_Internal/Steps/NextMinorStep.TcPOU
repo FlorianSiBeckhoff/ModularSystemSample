@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="NextMinorStep" Id="{ddca990b-755f-439c-979b-b5a480cb303f}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION NextMinorStep : UDINT
+VAR_IN_OUT
+	StateVar : UDINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[NextMinorStep := StateVar := StateVar + 1;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

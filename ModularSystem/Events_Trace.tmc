@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<TcModuleClass>
+	<DataTypes>
+		<DataType>
+			<Name GUID="{837E2E4A-6EE5-4EEE-B5E9-3468343CBE31}">Trace</Name>
+			<DisplayName TxtId=""><![CDATA[Trace]]></DisplayName>
+			<EventId>
+				<Name Id="1">TraceMessage</Name>
+				<DisplayName TxtId=""><![CDATA[{0}]]></DisplayName>
+				<Severity>Info</Severity>
+			</EventId>
+		</DataType>
+	</DataTypes>
+</TcModuleClass>

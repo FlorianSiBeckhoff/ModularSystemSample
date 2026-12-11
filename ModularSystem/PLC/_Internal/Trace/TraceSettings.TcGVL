@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="TraceSettings" Id="{1e4a284f-849f-4efa-acd5-92ab2cfa5425}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    // ---- Settings ----
+    MaxPerCycle    : UINT := 30;    // so many traces are sent in one PLC cycle, the rest is dropped. 0 = trace is off
+
+    // ---- Diagnostics ----
+    Dropped        : UDINT;         // traces dropped since start-up, because there were too many in one cycle
+    LastError      : HRESULT;       // last error of the event logger, 0 = none
+
+    // ---- Internal, used by Trace only ----
+    CurrentCycle   : UDINT;
+    SentThisCycle  : UINT;
+    EventMessage   : FB_TcMessage;
+    EventSource    : FB_TcSourceInfo;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

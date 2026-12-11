@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="HmiConnector" Id="{9f88ee80-a310-4f70-b1ad-1e9e7bb8cc44}" SpecialFunc="None">
+    <Declaration><![CDATA[// Connects one unit (machine or module) with the HMI.
+FUNCTION_BLOCK HmiConnector
+VAR_IN_OUT
+    Unit    : PackMLUnit;   // data inside the PLC
+    Panel   : HmiUnit;      // data the HMI reads and writes
+END_VAR
+VAR_INPUT
+    Enabled : BOOL;         // TRUE = the HMI may command this unit
+END_VAR
+VAR
+    StartButton : R_TRIG;
+    StopButton  : R_TRIG;
+    ResetButton : R_TRIG;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ---- HMI -> PLC ----
+StartButton(CLK := Panel.StartPressed);
+StopButton(CLK := Panel.StopPressed);
+ResetButton(CLK := Panel.ResetPressed);
+
+IF Enabled THEN
+    IF Panel.StateCommand <> E_PMLCommand.Undefined THEN
+        Unit.Command := Panel.StateCommand;
+    END_IF
+
+    IF Panel.ModeCommand <> 0 THEN
+        Unit.ModeCommand := Panel.ModeCommand;
+    END_IF
+
+    IF StartButton.Q THEN
+        Unit.Command := E_PMLCommand.Start;
+    END_IF
+
+    IF ResetButton.Q THEN
+        IF Unit.State = E_PMLState.Aborted THEN
+            Unit.Command := E_PMLCommand.Clear;
+        ELSE
+            Unit.Command := E_PMLCommand.Reset;
+        END_IF
+    END_IF
+
+    // Stop is last, so it always wins
+    IF StopButton.Q THEN
+        IF Unit.State = E_PMLState.Stopped THEN
+            Unit.Command := E_PMLCommand.Abort;
+        ELSE
+            Unit.Command := E_PMLCommand.Stop;
+        END_IF
+    END_IF
+END_IF
+
+Panel.StateCommand := E_PMLCommand.Undefined;
+Panel.ModeCommand  := 0;
+
+// ---- PLC -> HMI ----
+Panel.Name            := Unit.Name;
+Panel.Installed       := Unit.Installed;
+Panel.HmiEnabled      := Enabled;
+Panel.CurrentMode     := Unit.Mode;
+Panel.CurrentState    := Unit.State;
+Panel.Fault           := Unit.Fault;
+Panel.FaultText       := Unit.FaultText;
+Panel.Resetted        := Unit.State = E_PMLState.Idle;
+Panel.Started         := Unit.State = E_PMLState.Execute;
+Panel.Stopped         := Unit.State = E_PMLState.Stopped;
+Panel.StartPermissive := Enabled AND Unit.State = E_PMLState.Idle;
+Panel.StopPermissive  := Enabled AND Unit.State <> E_PMLState.Aborted;
+Panel.ResetPermissive := Enabled AND (Unit.State = E_PMLState.Aborted OR Unit.State = E_PMLState.Stopped OR Unit.State = E_PMLState.Completed);
+
+Panel.NextAvailableCommands := AvailableCommands(Unit.Mode, Unit.State);
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

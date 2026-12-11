@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="PackMLUnit" Id="{f6b63dc7-8b0e-4b7d-961d-59539905acb8}">
+    <Declaration><![CDATA[// All data of one PackML unit.
+// The machine is one unit and every module is one unit (see MachineData).
+TYPE PackMLUnit :
+STRUCT
+    // ---- Configuration: set once in MachineConfig ----
+    Name            : STRING(40);
+    Installed       : BOOL;             // TRUE = this machine has the module
+
+    // ---- Commands: written by the MachineManager or by the HMI ----
+    Command         : E_PMLCommand;     // Reset, Start, Stop, Abort, ...
+    ModeCommand     : DINT;             // 1 = Production, 2 = Maintenance, 3 = Manual
+
+    // ---- Status: only read, never write ----
+    State           : E_PMLState;       // Idle, Execute, Stopped, ...
+    Mode            : DINT;
+    Fault           : BOOL;             // use SetFault() to raise a fault
+    FaultText       : STRING(120);
+
+    // ---- Sequence: used by the module code ----
+    Step            : UDINT;            // goes back to 0 whenever the State changes
+    StateComplete   : BOOL;             // set TRUE when the work of the State is done
+
+    // ---- Requests from the module to the machine ----
+    // They are cleared in every scan. Keep writing TRUE as long as it is needed.
+    StopRequest     : BOOL;             // stop the machine
+    HoldRequest     : BOOL;             // hold the machine, the operator has to continue
+    SuspendRequest  : BOOL;             // suspend the machine, it continues when the request is gone
+    CompleteRequest : BOOL;             // production is finished
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

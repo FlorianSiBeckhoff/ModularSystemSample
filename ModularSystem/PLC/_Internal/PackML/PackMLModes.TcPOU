@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="PackMLModes" Id="{6114ebbc-e4b2-4c9f-9fda-e217e5f9dfa5}" SpecialFunc="None">
+    <Declaration><![CDATA[// Defines the PackML modes. Is called once at start-up.
+// In all modes: the mode can only be changed while the machine is Stopped or Aborted.
+PROGRAM PackMLModes
+VAR
+    ModeConfig : FB_PMLUnitModeConfig;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ---- Production: all states are used ----
+ModeConfig(eMode                        := E_PMLProtectedUnitMode.Production,
+           sName                        := 'Production',
+           bDisableHeld                 := FALSE,
+           bDisableSuspended            := FALSE,
+           bDisableComplete             := FALSE,
+           bEnableUnitModeChangeStopped := TRUE,
+           bEnableUnitModeChangeAborted := TRUE);
+
+// ---- Maintenance and Manual: no Hold, no Suspend, no Complete ----
+ModeConfig(eMode                        := E_PMLProtectedUnitMode.Maintenance,
+           sName                        := 'Maintenance',
+           bDisableHeld                 := TRUE,
+           bDisableSuspended            := TRUE,
+           bDisableComplete             := TRUE,
+           bEnableUnitModeChangeStopped := TRUE,
+           bEnableUnitModeChangeAborted := TRUE);
+
+ModeConfig(eMode                        := E_PMLProtectedUnitMode.Manual,
+           sName                        := 'Manual',
+           bDisableHeld                 := TRUE,
+           bDisableSuspended            := TRUE,
+           bDisableComplete             := TRUE,
+           bEnableUnitModeChangeStopped := TRUE,
+           bEnableUnitModeChangeAborted := TRUE);
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

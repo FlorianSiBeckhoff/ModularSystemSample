@@ -1,0 +1,219 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="PackMLModule" Id="{7af35fdf-2669-4e7e-93bb-ab893255dcbc}" SpecialFunc="None">
+    <Declaration><![CDATA[// Base of the machine and of every module.
+// A module extends this block and overrides only the states it needs.
+FUNCTION_BLOCK ABSTRACT PackMLModule EXTENDS ComponentBase
+VAR_INPUT
+    Id            : INT;                        // number of the module, see ModuleId
+END_VAR
+VAR
+    Module        : REFERENCE TO PackMLUnit;    // the data of this module
+    Statemachine  : PackMLStatemachine;
+    IdErrorLogged : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="States" Id="{e5da120d-bb72-42ec-992b-840ff84862ea}" />
+    <Method Name="Aborted" Id="{c393eeae-e567-40c1-aad8-83f2f05a2397}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Aborted
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Aborting" Id="{4f63f84c-8c4d-40f3-a480-14bb90ed9301}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Aborting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Aborting := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clearing" Id="{9f9bc5d4-3b99-4772-b342-4cc30a3f34c0}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completed" Id="{54d2ae38-a76a-4d22-a667-fe4b15690718}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Completed
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completing" Id="{0819c836-f858-47d9-a1f3-187fd9126b11}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Completing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Completing := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Cyclic" Id="{fa95bc42-592d-4a3d-a2a6-1c41361ba4e8}">
+      <Declaration><![CDATA[METHOD Cyclic
+VAR
+    Text : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT LinkData() THEN
+    RETURN;
+END_IF
+
+// A module that is not installed does nothing, and neither does anything registered to it
+IF NOT Module.Installed THEN
+    RETURN;
+END_IF
+
+IF NOT Initialized THEN
+    Initialized := TRUE;
+    Initialize();
+    IF NOT Module.Fault THEN
+        Text := CONCAT('Module ', Module.Name);
+        Text := CONCAT(Text, ' initialized successfully');
+        Trace(Module.Name, Text, TraceLevel.Message);
+    END_IF
+END_IF
+
+// ---- 1. PackML state machine ----
+Statemachine(Unit := Module);
+
+// ---- 2. Monitoring ----
+Monitoring();
+
+// ---- 3. Call the method of the current state ----
+CASE Module.State OF
+    E_PMLState.Aborting:      Module.StateComplete := Aborting();
+    E_PMLState.Clearing:      Module.StateComplete := Clearing();
+    E_PMLState.Stopping:      Module.StateComplete := Stopping();
+    E_PMLState.Resetting:     Module.StateComplete := Resetting();
+    E_PMLState.Starting:      Module.StateComplete := Starting();
+    E_PMLState.Completing:    Module.StateComplete := Completing();
+    E_PMLState.Holding:       Module.StateComplete := Holding();
+    E_PMLState.Unholding:     Module.StateComplete := Unholding();
+    E_PMLState.Suspending:    Module.StateComplete := Suspending();
+    E_PMLState.Unsuspending:  Module.StateComplete := Unsuspending();
+    E_PMLState.Aborted:       Aborted();
+    E_PMLState.Stopped:       Stopped();
+    E_PMLState.Idle:          Idle();
+    E_PMLState.Execute:       Execute();
+    E_PMLState.Completed:     Completed();
+    E_PMLState.Held:          Held();
+    E_PMLState.Suspended:     Suspended();
+END_CASE
+
+// ---- 4. Call everything that is registered to this module ----
+SUPER^.Cyclic();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{0753e8f0-6ed9-4e8d-be73-f6aa48aec9c2}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Execute
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Held" Id="{ecb893a5-e404-40ff-acc7-a3610f672034}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Held
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{8bdb1115-06ca-4343-84f4-8368b1e34eea}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Holding := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Idle" Id="{e3d49a47-638a-4029-acff-9e65bf6c8bb8}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Idle
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LinkData" Id="{e7df8ae3-1361-4968-b9f6-cacc4b5e239b}">
+      <Declaration><![CDATA[// Finds the data of this module. Is done in every scan, so it is still right after an online change.
+METHOD LinkData : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Id >= 1 AND Id <= MAX_MODULES THEN
+    Module REF= Modules[Id];
+    LinkData := TRUE;
+ELSIF NOT IdErrorLogged THEN
+    IdErrorLogged := TRUE;
+    Trace('MAIN', 'A module has no valid Id, see ModuleId', TraceLevel.Error);
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{30aa4a2f-e22a-458d-ba3e-0e843c97430c}">
+      <Declaration><![CDATA[// Is called in every scan and in every state: faults, requests, timers.
+METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resetting" Id="{d6a57cbc-ac96-4969-a814-a602e3118592}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Resetting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Resetting := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Starting" Id="{02a4c455-9449-4193-868d-5ed21cdb08cf}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Starting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Starting := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopped" Id="{336a312f-a38f-48ed-b8e4-d8e7764c09af}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Stopped
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopping" Id="{85489516-07eb-4aca-99a3-cdd36ea06a51}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Stopping : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stopping := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspended" Id="{42098f8d-4672-4f29-915c-50653db58b5a}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Suspended
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspending" Id="{d9c6466a-b4c1-4fc1-8188-d4ee3ca45702}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Suspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Suspending := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unholding" Id="{0bf1e19e-cfc7-469c-8ee8-e4484bbb4454}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Unholding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Unholding := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unsuspending" Id="{0bf9c086-fd8e-40f7-b389-89d063299a6d}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Unsuspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Unsuspending := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

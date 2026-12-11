@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Belt" Id="{bf70d11d-0953-4e5f-a296-bebbf4d9fe41}" SpecialFunc="None">
+    <Declaration><![CDATA[// EXAMPLE of a component: a belt with one motor. Can be used by every module.
+FUNCTION_BLOCK Belt EXTENDS ComponentBase
+VAR_INPUT
+    Run        : BOOL;          // TRUE = switch the belt on
+END_VAR
+VAR_OUTPUT
+    Running    : BOOL;          // the belt is at full speed
+    Fault      : BOOL;
+END_VAR
+VAR
+    Overload   AT %I* : BOOL;
+    Motor      AT %Q* : BOOL;
+    StartTimer : TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Cyclic" Id="{b5eabc3b-a509-4dc2-ac41-c79e69015847}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+
+Fault := Overload;
+Motor := Run AND NOT Overload;
+
+StartTimer(IN := Motor, PT := T#2S);
+Running := StartTimer.Q;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

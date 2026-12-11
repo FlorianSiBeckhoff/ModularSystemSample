@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="HmiUnit" Id="{f720d527-659e-4979-9da6-0d66a00dd34e}">
+    <Declaration><![CDATA[// What the HMI sees of one unit (machine or module).
+// The HMI only reads and writes this data, never the PLC data directly.
+TYPE HmiUnit :
+STRUCT
+    // ---- PLC -> HMI ----
+    Name                  : STRING(40);
+    Installed             : BOOL;           // FALSE = hide this module on the screen
+    HmiEnabled            : BOOL;           // TRUE = the buttons of this unit are active
+    CurrentMode           : DINT;
+    CurrentState          : E_PMLState;
+    Fault                 : BOOL;
+    FaultText             : STRING(120);
+    Resetted              : BOOL;           // lamps
+    Started               : BOOL;
+    Stopped               : BOOL;
+    ResetPermissive       : BOOL;           // button can be pressed
+    StartPermissive       : BOOL;
+    StopPermissive        : BOOL;
+    NextAvailableCommands : ARRAY[0..9] OF E_PMLCommand;
+
+    // ---- HMI -> PLC ----
+    ResetPressed          : BOOL;           // buttons
+    StartPressed          : BOOL;
+    StopPressed           : BOOL;
+    StateCommand          : E_PMLCommand;   // set back to 0 by the PLC
+    ModeCommand           : DINT;           // set back to 0 by the PLC
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

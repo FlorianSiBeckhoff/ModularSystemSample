@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SetStep" Id="{ff36ce37-7bd5-0826-24fc-df3f4e1960e1}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION SetStep : UDINT
+VAR_IN_OUT
+	StateVar : UDINT;
+END_VAR
+
+VAR_INPUT
+	Step : UDINT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[SetStep := StateVar := Step;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

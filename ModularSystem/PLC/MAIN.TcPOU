@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{049e2702-f840-035d-30b0-c2e48a909000}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+    FirstScan : BOOL := TRUE;
+
+    // ---- Machine ----
+    Manager   : MachineManager;
+
+    // ---- Modules ----
+    Infeed    : InfeedModule  := (Id := ModuleId.Infeed);
+    Outfeed   : OutfeedModule := (Id := ModuleId.Outfeed);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ---- Start-up ----
+IF FirstScan THEN
+    FirstScan := FALSE;
+    PackMLModes();
+    MachineConfig();                // which modules does this machine have?
+
+    Manager.Register(Infeed);
+    Manager.Register(Outfeed);
+END_IF
+
+// ---- HMI ----
+HmiExchange();
+
+// ---- Machine: calls itself and then everything that is registered ----
+Manager.Cyclic();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

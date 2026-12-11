@@ -1,0 +1,218 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MachineManager" Id="{cae020c6-603d-49a3-8f41-23efb46421c4}" SpecialFunc="None">
+    <Declaration><![CDATA[// The machine layer. The machine is a PackML unit itself and leads all installed modules:
+//   - commands go from top to bottom:   operator -> machine -> modules
+//   - reports go from bottom to top:    modules -> machine
+// A state of the machine is complete when all modules have arrived in the next state.
+FUNCTION_BLOCK MachineManager EXTENDS PackMLModule
+VAR
+    AdminTime         : FB_PMLAdminTime;      // Beckhoff PackML library: state and mode times
+
+    ProductionMode    : BOOL;
+    ModesMatch        : BOOL;                 // all modules are in the mode of the machine
+    StopRequested     : BOOL;
+    HoldRequested     : BOOL;
+    SuspendRequested  : BOOL;
+    CompleteRequested : BOOL;
+    SuspendedByModule : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="States" Id="{51da6135-e740-4505-9409-cf02a868dbbc}" />
+    <Method Name="Aborting" Id="{f4a67b8e-5ea9-4736-a506-30e74ac6856f}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Aborting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Aborting := CommandModules(E_PMLCommand.Abort, E_PMLState.Aborted);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clearing" Id="{bda1ff27-f165-4cad-9111-89c8e2b66a87}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := CommandModules(E_PMLCommand.Clear, E_PMLState.Stopped);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completing" Id="{aedd5b43-4cdf-40f1-a6b2-6d3c21ff97e5}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Completing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Completing := LeadModules(E_PMLCommand.Complete, E_PMLState.Completed);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{a77ad0e6-1ab4-43e2-815b-0ccba6467eaa}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Holding := LeadModules(E_PMLCommand.Hold, E_PMLState.Held);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LeadModules" Id="{9a3e42d4-6939-404e-846f-501c51f46009}">
+      <Declaration><![CDATA[// Production:              all modules follow the machine.
+// Manual and Maintenance:  the operator starts each module from the HMI.
+METHOD LeadModules : BOOL
+VAR_INPUT
+    Command     : E_PMLCommand;
+    WantedState : E_PMLState;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT ModesMatch THEN
+    LeadModules := FALSE;       // wait until all modules have changed their mode
+ELSIF ProductionMode THEN
+    LeadModules := CommandModules(Command, WantedState);
+ELSE
+    LeadModules := TRUE;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LinkData" Id="{eedb660c-3cac-452d-8c93-e8e235e26489}">
+      <Declaration><![CDATA[// The manager works with the data of the machine, not with the data of a module.
+METHOD LinkData : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Module REF= Machine;
+LinkData := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{d01190a3-fa52-44a8-81a4-ff63a3a8c1ba}">
+      <Declaration><![CDATA[METHOD Monitoring
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ProductionMode := Machine.Mode = E_PMLProtectedUnitMode.Production;
+
+
+// ======== 1. Read what the modules report ========
+StopRequested     := FALSE;
+HoldRequested     := FALSE;
+SuspendRequested  := FALSE;
+CompleteRequested := FALSE;
+ModesMatch        := TRUE;
+
+FOR i := 1 TO MAX_MODULES DO
+    IF Modules[i].Installed THEN
+
+        // All modules follow the mode of the machine
+        Modules[i].ModeCommand := Machine.Mode;
+        IF Modules[i].Mode <> Machine.Mode THEN
+            ModesMatch := FALSE;
+        END_IF
+
+        // Collect the requests
+        StopRequested     := StopRequested     OR Modules[i].StopRequest;
+        HoldRequested     := HoldRequested     OR Modules[i].HoldRequest;
+        SuspendRequested  := SuspendRequested  OR Modules[i].SuspendRequest;
+        CompleteRequested := CompleteRequested OR Modules[i].CompleteRequest;
+
+        // One module aborts -> the whole machine aborts
+        CASE Machine.State OF
+            E_PMLState.Undefined, E_PMLState.Aborting, E_PMLState.Aborted:
+                ;   // the machine is already aborted
+
+            E_PMLState.Clearing:
+                // Aborted is normal here, the modules are just leaving it
+                IF Modules[i].State = E_PMLState.Aborting THEN
+                    SetFault(Machine, CONCAT(CONCAT(Modules[i].Name, ' aborted: '), Modules[i].FaultText));
+                END_IF
+        ELSE
+            IF Modules[i].State = E_PMLState.Aborting OR Modules[i].State = E_PMLState.Aborted THEN
+                SetFault(Machine, CONCAT(CONCAT(Modules[i].Name, ' aborted: '), Modules[i].FaultText));
+            END_IF
+        END_CASE
+    END_IF
+END_FOR
+
+
+// ======== 2. React to the requests ========
+CASE Machine.State OF
+    E_PMLState.Undefined,
+    E_PMLState.Aborting,
+    E_PMLState.Aborted,
+    E_PMLState.Clearing,
+    E_PMLState.Stopping,
+    E_PMLState.Stopped:
+        ;   // nothing is running
+
+    E_PMLState.Execute:
+        SuspendedByModule := FALSE;
+        IF StopRequested THEN
+            Machine.Command := E_PMLCommand.Stop;
+        ELSIF HoldRequested AND ProductionMode THEN
+            Machine.Command := E_PMLCommand.Hold;
+        ELSIF SuspendRequested AND ProductionMode THEN
+            Machine.Command := E_PMLCommand.Suspend;
+            SuspendedByModule := TRUE;
+        ELSIF CompleteRequested AND ProductionMode THEN
+            Machine.Command := E_PMLCommand.Complete;
+        END_IF
+
+    E_PMLState.Suspended:
+        IF StopRequested THEN
+            Machine.Command := E_PMLCommand.Stop;
+        ELSIF SuspendedByModule AND NOT SuspendRequested THEN
+            // The reason is gone. If the operator suspended, the operator has to continue.
+            Machine.Command := E_PMLCommand.Unsuspend;
+        END_IF
+ELSE
+    IF StopRequested THEN
+        Machine.Command := E_PMLCommand.Stop;
+    END_IF
+END_CASE
+
+
+// ======== 3. PackML standard data for line control / MES ========
+PackTags.Status.StateCurrent    := Machine.State;
+PackTags.Status.UnitModeCurrent := Machine.Mode;
+AdminTime(stAdmin := PackTags.Admin, stStatus := PackTags.Status);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resetting" Id="{8d51683c-a84a-41c2-9589-90b1dbba25dc}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Resetting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Resetting := LeadModules(E_PMLCommand.Reset, E_PMLState.Idle);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Starting" Id="{b1e4df04-a1af-4a3f-8f50-b73cbec8dbec}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Starting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Starting := LeadModules(E_PMLCommand.Start, E_PMLState.Execute);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopping" Id="{f586f450-c256-43b8-94de-6aa82578fe75}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Stopping : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stopping := CommandModules(E_PMLCommand.Stop, E_PMLState.Stopped);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspending" Id="{34898508-0dcb-47b7-ad2f-3639d2501390}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Suspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Suspending := LeadModules(E_PMLCommand.Suspend, E_PMLState.Suspended);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unholding" Id="{56c86bec-0fe8-4f73-be01-912f133cc7e5}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Unholding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Unholding := LeadModules(E_PMLCommand.Unhold, E_PMLState.Execute);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unsuspending" Id="{cfdc7a06-683f-4a26-92b6-1e690253dcd7}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Unsuspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Unsuspending := LeadModules(E_PMLCommand.Unsuspend, E_PMLState.Execute);]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="AvailableCommands" Id="{8d92fc33-3090-41f1-a708-0492abda2259}" SpecialFunc="None">
+    <Declaration><![CDATA[// Returns the PackML commands that are possible in the given mode and state.
+// The HMI uses the list to show only buttons that make sense.
+FUNCTION AvailableCommands : ARRAY[0..9] OF E_PMLCommand
+VAR_INPUT
+    Mode  : DINT(0..31);
+    State : E_PMLState;
+END_VAR
+VAR
+    i             : INT;
+    Config        : Tc3_PackML_V3.ST_PMLUnitModeConfiguration;
+    AbortPossible : BOOL;
+    StopPossible  : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Config := Tc3_PackML_V3.GlobalVariables.stPMLUnitModeConfiguration[Mode];
+
+FOR i := 0 TO 9 DO
+    AvailableCommands[i] := E_PMLCommand.Undefined;
+END_FOR
+i := 0;
+
+// ---- Abort and Stop are possible in almost every state ----
+AbortPossible := State <> E_PMLState.Undefined
+             AND State <> E_PMLState.Aborting
+             AND State <> E_PMLState.Aborted
+             AND State <> E_PMLState.Clearing;
+
+StopPossible  := AbortPossible
+             AND State <> E_PMLState.Stopping
+             AND State <> E_PMLState.Stopped;
+
+IF AbortPossible THEN
+    AvailableCommands[i] := E_PMLCommand.Abort;
+    i := i + 1;
+END_IF
+
+IF StopPossible THEN
+    AvailableCommands[i] := E_PMLCommand.Stop;
+    i := i + 1;
+END_IF
+
+// ---- All other commands depend on the state ----
+CASE State OF
+    E_PMLState.Aborted:
+        AvailableCommands[i] := E_PMLCommand.Clear;
+
+    E_PMLState.Stopped, E_PMLState.Completed:
+        IF Config.aStateDisabled[E_PMLState.Resetting] OR Config.aStateDisabled[E_PMLState.Idle] THEN
+            AvailableCommands[i] := E_PMLCommand.Start;
+        ELSE
+            AvailableCommands[i] := E_PMLCommand.Reset;
+        END_IF
+
+    E_PMLState.Idle:
+        AvailableCommands[i] := E_PMLCommand.Start;
+
+    E_PMLState.Held:
+        AvailableCommands[i] := E_PMLCommand.Unhold;
+
+    E_PMLState.Suspended:
+        AvailableCommands[i] := E_PMLCommand.Unsuspend;
+
+    E_PMLState.Execute:
+        IF NOT Config.aStateDisabled[E_PMLState.Held] THEN
+            AvailableCommands[i] := E_PMLCommand.Hold;
+            i := i + 1;
+        END_IF
+
+        IF NOT Config.aStateDisabled[E_PMLState.Suspended] THEN
+            AvailableCommands[i] := E_PMLCommand.Suspend;
+            i := i + 1;
+        END_IF
+
+        IF NOT Config.aStateDisabled[E_PMLState.Completed] THEN
+            AvailableCommands[i] := E_PMLCommand.Complete;
+        END_IF
+END_CASE
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

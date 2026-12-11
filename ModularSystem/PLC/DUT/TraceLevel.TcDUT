@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="TraceLevel" Id="{655c5f3e-f783-4b40-aac5-1bc26b57117c}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE TraceLevel :
+(
+    Message := 1,
+    Warning := 2,
+    Error   := 3
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

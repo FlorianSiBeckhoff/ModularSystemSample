@@ -1,0 +1,93 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ComponentBase" Id="{988f765a-f886-4f64-853e-19ee930ec7b8}" SpecialFunc="None">
+    <Declaration><![CDATA[// Base of all components and modules.
+// Other components and modules can be registered to it. Their Cyclic is then called automatically.
+FUNCTION_BLOCK ABSTRACT ComponentBase IMPLEMENTS CyclicObject
+VAR
+    RegisteredItems : ARRAY[1..MAX_REGISTERED] OF CyclicObject;
+    RegisteredCount : INT;
+    Initialized     : BOOL;
+    CallingItems    : BOOL;
+    LoopLogged      : BOOL;
+END_VAR
+VAR CONSTANT
+    MAX_REGISTERED  : INT := 30;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Cyclic" Id="{091740fa-803d-4aca-ba0d-9b75063215d4}">
+      <Declaration><![CDATA[// A component that overrides Cyclic has to call SUPER^.Cyclic() in its first line.
+{warning disable C0298}     // recursive call: is intended and cannot become endless, see below
+METHOD Cyclic
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT Initialized THEN
+    Initialized := TRUE;
+    Initialize();
+END_IF
+
+// Something is registered in a circle, e.g. A to B and B to A. Without this check the PLC would crash.
+IF CallingItems THEN
+    IF NOT LoopLogged THEN
+        LoopLogged := TRUE;
+        Trace('Register', 'Modules or components are registered in a circle', TraceLevel.Error);
+    END_IF
+    RETURN;
+END_IF
+
+CallingItems := TRUE;
+FOR i := 1 TO RegisteredCount DO
+    RegisteredItems[i].Cyclic();
+END_FOR
+CallingItems := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{398f98f9-83cb-457c-a131-6974aa3ef402}">
+      <Declaration><![CDATA[// Is called once at start-up. Override it to register components.
+METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Register" Id="{6a326884-a89f-4f06-a2e3-27c3e8d5c843}">
+      <Declaration><![CDATA[// From now on the Cyclic method of the item is called in every scan.
+// The items are called in the order in which they were registered.
+METHOD Register
+VAR_INPUT
+    Item : CyclicObject;
+END_VAR
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Item = 0 THEN
+    RETURN;
+END_IF
+
+// Never call the same item twice
+FOR i := 1 TO RegisteredCount DO
+    IF RegisteredItems[i] = Item THEN
+        RETURN;
+    END_IF
+END_FOR
+
+IF RegisteredCount >= MAX_REGISTERED THEN
+    Trace('Register', 'The list is full, increase MAX_REGISTERED', TraceLevel.Error);
+    RETURN;
+END_IF
+
+RegisteredCount := RegisteredCount + 1;
+RegisteredItems[RegisteredCount] := Item;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

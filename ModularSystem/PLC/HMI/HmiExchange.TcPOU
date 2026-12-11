@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="HmiExchange" Id="{3d18faae-29d9-4d50-8656-c39161c4c394}" SpecialFunc="None">
+    <Declaration><![CDATA[// Exchanges data with the HMI. Nothing has to be changed here when a module is added.
+PROGRAM HmiExchange
+VAR
+    MachineConnector : HmiConnector;
+    ModuleConnector  : ARRAY[1..MAX_MODULES] OF HmiConnector;
+    ManualOperation  : BOOL;
+    i                : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// The machine can always be operated
+MachineConnector(Unit := Machine, Panel := Hmi.Machine, Enabled := TRUE);
+
+// A single module can only be operated when the machine runs in Manual or Maintenance.
+// In Production the MachineManager is in charge.
+ManualOperation := Machine.State = E_PMLState.Execute
+               AND Machine.Mode <> E_PMLProtectedUnitMode.Production;
+
+FOR i := 1 TO MAX_MODULES DO
+    ModuleConnector[i](Unit    := Modules[i],
+                       Panel   := Hmi.Modules[i],
+                       Enabled := ManualOperation AND Modules[i].Installed);
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

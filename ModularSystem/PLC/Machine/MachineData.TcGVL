@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="MachineData" Id="{dbccbe15-4a46-48ea-8e92-79eefa90b283}">
+    <Declaration><![CDATA[// The data of the machine and of all its modules.
+// Example: Machine.State    Modules[ModuleId.Infeed].State
+VAR_GLOBAL CONSTANT
+    MAX_MODULES : INT := 20;    // slots, not every slot has to be used
+END_VAR
+
+VAR_GLOBAL
+    Machine  : PackMLUnit := (Name := 'Machine', Installed := TRUE);
+    Modules  : ARRAY[1..MAX_MODULES] OF PackMLUnit;
+
+    // PackML standard data for line control / MES
+    {attribute 'OPC.UA.DA' := '1'}
+    PackTags : ST_PMLV2022;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

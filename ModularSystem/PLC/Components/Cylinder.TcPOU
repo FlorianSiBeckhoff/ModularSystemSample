@@ -1,0 +1,146 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Cylinder" Id="{2159da81-a3d2-40ec-b709-1b8bd9d3fd78}" SpecialFunc="None">
+    <Declaration><![CDATA[// EXAMPLE of a component: a cylinder with two valves and two end position sensors.
+//
+// How to use it in a module:
+//   Declaration:  Stopper : Cylinder := (Name := 'Stopper', MoveTimeout := T#2S);
+//   Initialize:   Register(Stopper);
+//   Monitoring:   IF Stopper.Fault THEN SetFault(Module, Stopper.FaultText); END_IF
+//   Resetting:    Resetting := Stopper.Retract();      // done when the sensor confirms it
+//   Aborting:     Stopper.Off();                       // also ends the monitoring, so the fault can be cleared
+FUNCTION_BLOCK Cylinder EXTENDS ComponentBase
+VAR_INPUT
+    Name             : STRING(40) := 'Cylinder';    // is shown in the fault text
+    MoveTimeout      : TIME := T#2S;                // longest time for one movement
+END_VAR
+VAR_OUTPUT
+    Extended         : BOOL;
+    Retracted        : BOOL;
+    Moving           : BOOL;
+    Fault            : BOOL;                        // TRUE as long as the problem exists
+    FaultText        : STRING(120);
+END_VAR
+VAR
+    // ---- Inputs ----
+    ExtendedSensor   AT %I* : BOOL;
+    RetractedSensor  AT %I* : BOOL;
+
+    // ---- Outputs ----
+    // Valve with only one coil: just do not link the other one
+    ExtendValve      AT %Q* : BOOL;
+    RetractValve     AT %Q* : BOOL;
+
+    // ---- Internal ----
+    ExtendCommand    : BOOL;
+    RetractCommand   : BOOL;
+    Reached          : BOOL;                        // the commanded position was reached
+    InPosition       : BOOL;
+    MoveTimer        : TON;
+    LostTimer        : TON;
+    BothSensorsTimer : TON;
+END_VAR
+VAR CONSTANT
+    SENSOR_DELAY     : TIME := T#200MS;             // ignores a short flicker of the sensors
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="Cyclic" Id="{5fbbc494-8dc3-4f79-a53e-d366c5f8e510}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+
+// ======== 1. Valves ========
+ExtendValve  := ExtendCommand;
+RetractValve := RetractCommand;
+
+
+// ======== 2. Position ========
+Extended   := ExtendedSensor  AND NOT RetractedSensor;
+Retracted  := RetractedSensor AND NOT ExtendedSensor;
+InPosition := (ExtendCommand AND Extended) OR (RetractCommand AND Retracted);
+
+IF InPosition THEN
+    Reached := TRUE;
+END_IF
+
+Moving := (ExtendCommand OR RetractCommand) AND NOT Reached;
+
+
+// ======== 3. Monitoring of the sensors ========
+BothSensorsTimer(IN := ExtendedSensor AND RetractedSensor, PT := SENSOR_DELAY);
+LostTimer(IN := Reached AND NOT InPosition, PT := SENSOR_DELAY);
+MoveTimer(IN := Moving, PT := MoveTimeout);
+
+FaultText := '';
+
+IF BothSensorsTimer.Q THEN
+    FaultText := CONCAT(Name, ': both sensors are on');
+
+ELSIF LostTimer.Q THEN
+    IF ExtendCommand THEN
+        FaultText := CONCAT(Name, ': extended position lost');
+    ELSE
+        FaultText := CONCAT(Name, ': retracted position lost');
+    END_IF
+
+ELSIF MoveTimer.Q THEN
+    IF ExtendCommand AND RetractedSensor THEN
+        FaultText := CONCAT(Name, ': does not leave the retracted position');
+    ELSIF ExtendCommand THEN
+        FaultText := CONCAT(Name, ': does not reach the extended position');
+    ELSIF ExtendedSensor THEN
+        FaultText := CONCAT(Name, ': does not leave the extended position');
+    ELSE
+        FaultText := CONCAT(Name, ': does not reach the retracted position');
+    END_IF
+END_IF
+
+Fault := FaultText <> '';]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Extend" Id="{ab2dff86-2631-49ad-a6ef-e140480d4525}">
+      <Declaration><![CDATA[// Moves out. Returns TRUE when the sensor confirms the position.
+METHOD Extend : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT ExtendCommand THEN
+    ExtendCommand  := TRUE;
+    RetractCommand := FALSE;
+    Reached        := FALSE;
+    MoveTimer(IN := FALSE);     // new movement, new time
+END_IF
+
+Extend := ExtendedSensor AND NOT RetractedSensor;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Off" Id="{a1356f78-143a-4cd7-aa9c-08a5d1b5d34f}">
+      <Declaration><![CDATA[// Switches both valves off. Positions are not monitored any more.
+METHOD Off
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ExtendCommand  := FALSE;
+RetractCommand := FALSE;
+Reached        := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Retract" Id="{1324c6eb-c0f5-46e2-a287-2d88d5074911}">
+      <Declaration><![CDATA[// Moves in. Returns TRUE when the sensor confirms the position.
+METHOD Retract : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT RetractCommand THEN
+    RetractCommand := TRUE;
+    ExtendCommand  := FALSE;
+    Reached        := FALSE;
+    MoveTimer(IN := FALSE);     // new movement, new time
+END_IF
+
+Retract := RetractedSensor AND NOT ExtendedSensor;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

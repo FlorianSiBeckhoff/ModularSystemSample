@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="PackMLStatemachine" Id="{c53e5300-e561-4885-86f9-34ae2270ae14}" SpecialFunc="None">
+    <Declaration><![CDATA[// PackML state and mode control of one unit.
+// The machine and every module use this same block.
+FUNCTION_BLOCK PackMLStatemachine
+VAR_IN_OUT
+    Unit : PackMLUnit;
+END_VAR
+VAR
+    StateControl     : FB_PMLStateMachine;      // Beckhoff PackML library
+    ModeControl      : FB_PMLUnitModeManager;   // Beckhoff PackML library
+    Command          : E_PMLCommand;
+    LastState        : E_PMLState;
+    RequestedMode    : DINT;
+    ModeChangeActive : BOOL;
+    ClearingTimer    : TON;
+END_VAR
+VAR CONSTANT
+    CLEARING_TIMEOUT : TIME := T#5S;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ---- 1. Requests are only valid for one scan ----
+Unit.StopRequest     := FALSE;
+Unit.HoldRequest     := FALSE;
+Unit.SuspendRequest  := FALSE;
+Unit.CompleteRequest := FALSE;
+
+// ---- 2. Mode ----
+IF Unit.Mode = 0 THEN
+    // Start-up: begin in Production
+    RequestedMode    := E_PMLProtectedUnitMode.Production;
+    ModeChangeActive := TRUE;
+ELSIF Unit.ModeCommand >= 1 AND Unit.ModeCommand <= 31 AND Unit.ModeCommand <> Unit.Mode THEN
+    RequestedMode    := Unit.ModeCommand;
+    ModeChangeActive := TRUE;
+END_IF
+Unit.ModeCommand := 0;
+
+IF ModeChangeActive THEN
+    ModeControl(bExecute     := TRUE,
+                eModeCommand := RequestedMode,
+                eState       := Unit.State,
+                eModeStatus  => Unit.Mode);
+
+    IF ModeControl.bDone OR ModeControl.bError THEN
+        IF ModeControl.bError THEN
+            Trace(Unit.Name, 'Mode change is not possible in this state', TraceLevel.Warning);
+        END_IF
+        ModeControl(bExecute := FALSE);
+        ModeChangeActive := FALSE;
+    END_IF
+END_IF
+
+// ---- 3. Command: is used for one scan only ----
+Command      := Unit.Command;
+Unit.Command := E_PMLCommand.Undefined;
+
+// Start-up: PackML always begins in Aborted
+IF Unit.State = E_PMLState.Undefined AND Unit.Mode <> 0 THEN
+    Command := E_PMLCommand.Abort;
+END_IF
+
+// Clearing must not take forever
+ClearingTimer(IN := Unit.State = E_PMLState.Clearing, PT := CLEARING_TIMEOUT);
+IF ClearingTimer.Q THEN
+    SetFault(Unit, 'Clearing takes too long');
+END_IF
+
+// A fault always aborts, no matter what was commanded
+IF Unit.Fault AND Unit.State <> E_PMLState.Aborting AND Unit.State <> E_PMLState.Aborted THEN
+    Command := E_PMLCommand.Abort;
+END_IF
+
+// ---- 4. State machine ----
+// A new stop or abort goes first. Otherwise it could be skipped by the state that just got complete.
+IF (Command = E_PMLCommand.Stop  AND Unit.State <> E_PMLState.Stopping)
+OR (Command = E_PMLCommand.Abort AND Unit.State <> E_PMLState.Aborting) THEN
+    Unit.StateComplete := FALSE;
+END_IF
+
+IF Unit.StateComplete THEN
+    CASE Unit.State OF
+        E_PMLState.Aborting,
+        E_PMLState.Clearing,
+        E_PMLState.Stopping,
+        E_PMLState.Resetting,
+        E_PMLState.Starting,
+        E_PMLState.Completing,
+        E_PMLState.Holding,
+        E_PMLState.Unholding,
+        E_PMLState.Suspending,
+        E_PMLState.Unsuspending:
+            StateControl.M_StateComplete();
+    END_CASE
+    Unit.StateComplete := FALSE;
+END_IF
+
+StateControl(eMode    := Unit.Mode,
+             eCommand := Command,
+             eState   => Unit.State);
+
+// ---- 5. A new state was entered ----
+IF Unit.State <> LastState THEN
+    LastState := Unit.State;
+    Unit.Step := 0;
+
+    IF Unit.State = E_PMLState.Clearing THEN
+        Unit.Fault     := FALSE;
+        Unit.FaultText := '';
+    END_IF
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

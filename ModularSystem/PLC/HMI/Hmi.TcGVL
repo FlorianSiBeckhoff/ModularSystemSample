@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="Hmi" Id="{019c2c3c-d7ef-4f03-9587-dd9aaefc9424}">
+    <Declaration><![CDATA[// Everything the HMI can see. Example: Hmi.Machine.StartPressed   Hmi.Modules[1].CurrentState
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    // ---- The same for every unit ----
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    Machine : HmiUnit;
+
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    Modules : ARRAY[1..MAX_MODULES] OF HmiUnit;
+
+    // ---- Extra values of single modules: add them here ----
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    InfeedPartCount : UDINT;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

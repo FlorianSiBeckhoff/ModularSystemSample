@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Trace" Id="{b84e3063-2ddf-4249-a877-6a39854626c3}" SpecialFunc="None">
+    <Declaration><![CDATA[// Sends a text to the TwinCAT event logger (in XAE: View, Other Windows, TwinCAT Logged Events).
+// Example: Trace('Infeed', 'Belt is slow', TraceLevel.Warning);
+// Use it from one task only.
+FUNCTION Trace
+VAR_INPUT
+    Source : STRING(40);
+    Text   : STRING(120);
+    Level  : TraceLevel := TraceLevel.Message;
+END_VAR
+VAR
+    Task     : DINT;
+    Severity : TcEventSeverity;
+    Result   : HRESULT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ---- 1. Limit: only so many traces per cycle ----
+Task := GETCURTASKINDEXEX();
+IF Task > 0 THEN
+    IF TraceSettings.CurrentCycle <> TwinCAT_SystemInfoVarList._TaskInfo[Task].CycleCount THEN
+        TraceSettings.CurrentCycle  := TwinCAT_SystemInfoVarList._TaskInfo[Task].CycleCount;
+        TraceSettings.SentThisCycle := 0;
+    END_IF
+END_IF
+
+IF TraceSettings.SentThisCycle >= TraceSettings.MaxPerCycle THEN
+    TraceSettings.Dropped := TraceSettings.Dropped + 1;
+    RETURN;
+END_IF
+TraceSettings.SentThisCycle := TraceSettings.SentThisCycle + 1;
+
+// ---- 2. Level ----
+CASE Level OF
+    TraceLevel.Message: Severity := TcEventSeverity.Info;
+    TraceLevel.Warning: Severity := TcEventSeverity.Warning;
+    TraceLevel.Error:   Severity := TcEventSeverity.Error;
+END_CASE
+
+// ---- 3. Send ----
+TraceSettings.EventSource.Clear();
+TraceSettings.EventSource.sName := Source;
+
+Result := TraceSettings.EventMessage.Create(eventClass   := TC_EVENT_CLASSES.Trace,
+                                            nEventId     := 1,
+                                            eSeverity    := Severity,
+                                            ipSourceInfo := TraceSettings.EventSource);
+IF SUCCEEDED(Result) THEN
+    TraceSettings.EventMessage.ipArguments.Clear().AddString(Text);
+    Result := TraceSettings.EventMessage.Send(0);
+    TraceSettings.EventMessage.Release();
+END_IF
+
+IF FAILED(Result) THEN
+    TraceSettings.LastError := Result;
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

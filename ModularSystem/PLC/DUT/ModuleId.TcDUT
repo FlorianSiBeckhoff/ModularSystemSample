@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ModuleId" Id="{e09c54d8-928a-4a3d-ab65-b8a1ce418085}">
+    <Declaration><![CDATA[// Every module that can exist gets its own number (1..20).
+{attribute 'qualified_only'}
+TYPE ModuleId :
+(
+    Infeed  := 1,
+    Outfeed := 2
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

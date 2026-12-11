@@ -1,0 +1,188 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ModuleTemplate" Id="{0a32867f-2b0d-4905-b6c5-601376c9aafe}" SpecialFunc="None">
+    <Declaration><![CDATA[// *** TEMPLATE: copy this block to create a new module ***   See README.md: "Add a module"
+// Delete the state methods you do not need. Then the state is simply passed through.
+FUNCTION_BLOCK ModuleTemplate EXTENDS PackMLModule
+VAR
+    // ---- Components: register them in Initialize ----
+    // ExampleBelt : Belt;
+
+    // ---- Inputs ----
+    // ExampleSensor AT %I* : BOOL;
+
+    // ---- Outputs ----
+    // ExampleValve  AT %Q* : BOOL;
+
+    // ---- Internal ----
+    // Declare timers here and not in a method: a method forgets its variables after every call.
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="States" Id="{05f179fe-9bf0-432f-b7e9-2195a4d810f8}" />
+    <Method Name="Aborted" Id="{d3cd090d-f5b8-49bd-be52-96f924dbac4e}" FolderPath="States\">
+      <Declaration><![CDATA[// Waits for Clear
+METHOD Aborted
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Aborting" Id="{7235b073-dd9a-4206-bda8-f71fd253054a}" FolderPath="States\">
+      <Declaration><![CDATA[// Fault: switch everything off at once
+METHOD Aborting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Aborting := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clearing" Id="{ed17c8a5-971d-41c1-82c7-b31c5ca60023}" FolderPath="States\">
+      <Declaration><![CDATA[// The operator acknowledged the fault
+METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completed" Id="{8fe52b5c-4497-469a-b7da-446c3acad450}" FolderPath="States\">
+      <Declaration><![CDATA[// Finished, waits for Reset
+METHOD Completed
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completing" Id="{ddb2b19d-7c7f-470b-a464-3eae248005d7}" FolderPath="States\">
+      <Declaration><![CDATA[// Production is finished, run empty
+METHOD Completing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Completing := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{96d04a76-2f22-412e-bf4d-7d359545e0f4}" FolderPath="States\">
+      <Declaration><![CDATA[// Production
+METHOD Execute
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Held" Id="{993cb79a-a575-4070-84b2-37be5d937d37}" FolderPath="States\">
+      <Declaration><![CDATA[// Waits for Unhold
+METHOD Held
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{4ecffdd1-cff8-411e-89ff-8be0a0893da6}" FolderPath="States\">
+      <Declaration><![CDATA[// Pause, the operator has to continue
+METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Holding := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Idle" Id="{ff5690b4-4826-4087-bfc1-e7105a3b9b9a}" FolderPath="States\">
+      <Declaration><![CDATA[// Ready, waits for Start
+METHOD Idle
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{b0eed38f-f0d0-49af-bc7c-03e02d13afe3}">
+      <Declaration><![CDATA[// Is called once at start-up: register the components of this module
+METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Register(ExampleBelt);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{c90d8085-109b-4642-8aaf-07119b0a6808}">
+      <Declaration><![CDATA[// Is called in every scan and in every state
+METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// IF MotorOverload THEN SetFault(Module, 'Motor overload'); END_IF      -> machine aborts
+// IF DoorOpen      THEN Module.StopRequest    := TRUE;      END_IF      -> machine stops
+// IF PartJammed    THEN Module.HoldRequest    := TRUE;      END_IF      -> machine holds
+// IF NoMaterial    THEN Module.SuspendRequest := TRUE;      END_IF      -> machine waits]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resetting" Id="{7e9952bf-11b8-4a12-b95e-b1e71437c5be}" FolderPath="States\">
+      <Declaration><![CDATA[// Get ready, e.g. move to the home position
+METHOD Resetting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Example for work with several steps. Module.Step goes back to 0 whenever the state changes.
+CASE Module.Step OF
+    0:
+        NextStep(Module.Step);
+
+    10:
+        Resetting := TRUE;
+END_CASE]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Starting" Id="{dbc85767-667b-47c2-9810-00c05d235737}" FolderPath="States\">
+      <Declaration><![CDATA[// Start up
+METHOD Starting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Starting := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopped" Id="{8da27217-c385-40d0-9c07-8daf935b5f4e}" FolderPath="States\">
+      <Declaration><![CDATA[// Waits for Reset
+METHOD Stopped
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopping" Id="{d0bb9532-d2b2-40b4-a076-1b8e9e16299a}" FolderPath="States\">
+      <Declaration><![CDATA[// Controlled stop
+METHOD Stopping : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stopping := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspended" Id="{f496f2b5-a214-4990-af3c-bba1fcee57eb}" FolderPath="States\">
+      <Declaration><![CDATA[// Waits until the reason is gone
+METHOD Suspended
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspending" Id="{fb5e0a3a-9a36-462f-abf1-fe3d2f49afd4}" FolderPath="States\">
+      <Declaration><![CDATA[// Pause, continues automatically
+METHOD Suspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Suspending := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unholding" Id="{ab3a62e6-0b4e-4b4a-98a3-821fa0f01ebe}" FolderPath="States\">
+      <Declaration><![CDATA[// Continue after Hold
+METHOD Unholding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Unholding := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unsuspending" Id="{b7f6edc2-26c6-4642-a4be-b108cdb39385}" FolderPath="States\">
+      <Declaration><![CDATA[// Continue after Suspend
+METHOD Unsuspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Unsuspending := TRUE;      // TRUE = the work of this state is done]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ConfigureModule" Id="{80a4026b-807f-45aa-a712-63a440e37b7b}" SpecialFunc="None">
+    <Declaration><![CDATA[// One line of the module list in MachineConfig.
+FUNCTION ConfigureModule
+VAR_INPUT
+    Id        : ModuleId;
+    Name      : STRING(40);
+    Installed : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Modules[Id].Name      := Name;
+Modules[Id].Installed := Installed;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

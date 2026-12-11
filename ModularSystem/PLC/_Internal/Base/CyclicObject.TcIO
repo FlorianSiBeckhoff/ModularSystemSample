@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="CyclicObject" Id="{44e35362-69f5-4688-b5a0-622d127ae398}">
+    <Declaration><![CDATA[// Everything that can be registered: modules and components.
+INTERFACE CyclicObject
+]]></Declaration>
+    <Method Name="Cyclic" Id="{b0a306f8-0f99-4235-88aa-0aa347fd98ef}">
+      <Declaration><![CDATA[// Is called in every scan, as soon as the object is registered.
+METHOD Cyclic
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>
