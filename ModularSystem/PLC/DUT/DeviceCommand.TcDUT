@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DeviceCommand" Id="{7883b261-1977-528a-86c8-79fbee7060a9}">
+    <Declaration><![CDATA[// The buttons of a device panel in manual mode.
+{attribute 'qualified_only'}
+TYPE DeviceCommand :
+(
+    None    := 0,
+    On      := 1,       // output, motor, axis
+    Off     := 2,
+    Extend  := 3,       // cylinder
+    Retract := 4,
+    MoveTo  := 5,       // axis: to the position in Target
+    Stop    := 6,
+    SetZero := 7,       // the position is now 0
+    Reset   := 8        // clears the error of the axis
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

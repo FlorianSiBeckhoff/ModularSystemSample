@@ -1,13 +1,45 @@
 <?xml version="1.0"?>
 <TcSmItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4026.29" ClassName="CTComPlcObjDef">
-	<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" XtvPath="PLC_Simulation\PLC_Simulation Instance.xtv">
+	<Instance Id="#x08502040" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="1" XtvPath="PLC_Simulation\PLC_Simulation Instance.xtv">
 		<Name>__FILENAME__</Name>
 		<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 		<Contexts>
 			<Context>
-				<Id>1</Id>
-				<Name>Default</Name>
+				<Id>0</Id>
+				<Name>PlcTask</Name>
+				<ManualConfig>
+					<OTCID>#x02010040</OTCID>
+				</ManualConfig>
+				<Priority>21</Priority>
+				<CycleTime>10000000</CycleTime>
 			</Context>
 		</Contexts>
+		<TaskPouOids>
+			<TaskPouOid Prio="21" OTCID="#x08502041"/>
+		</TaskPouOids>
 	</Instance>
+	<Mappings>
+		<OwnerA>
+			<OwnerB Name="TINC^MC Project1^Axes^DosingAdd (Axis)">
+				<Link VarA="PlcTask Inputs^MAIN.FillAdd.Dosing.McToPlc^Act" VarB="McToPlc^Act" Size="448"/>
+				<Link VarA="PlcTask Inputs^MAIN.FillAdd.Dosing.McToPlc^Set" VarB="McToPlc^Set" Size="320"/>
+				<Link VarA="PlcTask Inputs^MAIN.FillAdd.Dosing.McToPlc^Std" VarB="McToPlc^Std" Size="192"/>
+			</OwnerB>
+			<OwnerB Name="TINC^MC Project1^Axes^DosingMain (Axis)">
+				<Link VarA="PlcTask Inputs^MAIN.FillMain.Dosing.McToPlc^Act" VarB="McToPlc^Act" Size="448"/>
+				<Link VarA="PlcTask Inputs^MAIN.FillMain.Dosing.McToPlc^Set" VarB="McToPlc^Set" Size="320"/>
+				<Link VarA="PlcTask Inputs^MAIN.FillMain.Dosing.McToPlc^Std" VarB="McToPlc^Std" Size="192"/>
+			</OwnerB>
+			<OwnerB Name="TINC^MC Project1^Axes^PlateChain (Axis)">
+				<Link VarA="PlcTask Inputs^SimIndexer.PlateChain.McToPlc^Act" VarB="McToPlc^Act" Size="448"/>
+				<Link VarA="PlcTask Inputs^SimIndexer.PlateChain.McToPlc^Set" VarB="McToPlc^Set" Size="320"/>
+				<Link VarA="PlcTask Inputs^SimIndexer.PlateChain.McToPlc^Std" VarB="McToPlc^Std" Size="192"/>
+			</OwnerB>
+			<OwnerB Name="TINC^MC Project1^Axes^Transfer (Axis)">
+				<Link VarA="PlcTask Inputs^SimDischarge.Transfer.McToPlc^Act" VarB="McToPlc^Act" Size="448"/>
+				<Link VarA="PlcTask Inputs^SimDischarge.Transfer.McToPlc^Set" VarB="McToPlc^Set" Size="320"/>
+				<Link VarA="PlcTask Inputs^SimDischarge.Transfer.McToPlc^Std" VarB="McToPlc^Std" Size="192"/>
+			</OwnerB>
+		</OwnerA>
+	</Mappings>
 </TcSmItem>

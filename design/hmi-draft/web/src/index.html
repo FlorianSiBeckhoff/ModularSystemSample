@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cup filling line · HMI draft</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="loading"><div><i></i>Loading the 3D model …</div></div>
+<div id="stage"></div>
+<svg id="lines"></svg>
+<div class="marks" id="marks"></div>
+
+<div class="top">
+  <div class="brand glass">
+    <div class="logo" data-icon="cube"></div>
+    <div><b>Cup filling line</b><small><span class="live"></span><span id="recipe">Strawberry yoghurt 150 g · Foil</span></small></div>
+  </div>
+  <nav class="mods glass" id="mods" aria-label="Modules"></nav>
+  <div class="tools glass">
+    <span class="clock" id="clock">--:--</span>
+    <button class="round" id="simBtn" title="Simulate a fault (draft only)" data-icon="flask"></button>
+    <button class="round" id="bellBtn" title="Messages" data-icon="bell"><span class="badge" id="bellBadge" hidden>0</span></button>
+    <button class="round" title="Operator" style="font-size:13px;font-weight:700"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#5a5a5f,#3a3a3e)">OP</span></button>
+  </div>
+</div>
+
+<div class="banners" id="banners"></div>
+<aside class="sheet glass strong" id="sheet" hidden></aside>
+<div class="callout glass strong" id="callout" hidden role="button" tabindex="0"></div>
+<div class="pop glass strong" id="pop" hidden></div>
+<div class="hoverlbl glass strong" id="hoverlbl" hidden></div>
+
+<div class="view glass">
+  <button class="round" id="homeBtn" title="Whole line" data-icon="home"></button>
+  <button class="round on" id="guardBtn" title="Show or hide the guard" data-icon="shield"></button>
+</div>
+
+<div class="dock glass strong" id="dock">
+  <div class="pml">
+    <div class="ring" id="pmlRing" data-icon="stop"></div>
+    <div><b id="pmlState">Stopped</b><small id="pmlSub">Automatic</small></div>
+  </div>
+  <div class="vsep"></div>
+  <div class="seg mode" id="modeSeg">
+    <span class="thumb"></span>
+    <button data-v="Auto"><svg class="i"><use href="#i-auto"/></svg>Auto</button>
+    <button data-v="Manual"><svg class="i"><use href="#i-hand"/></svg>Manual</button>
+  </div>
+  <div class="vsep"></div>
+  <div class="cmds">
+    <button class="cmd start" id="cStart"><svg class="i f"><use href="#i-play"/></svg><span>Start</span></button>
+    <button class="cmd" id="cHold"><svg class="i f"><use href="#i-pause"/></svg>Hold</button>
+    <button class="cmd" id="cStop"><svg class="i f"><use href="#i-stop"/></svg>Stop</button>
+    <button class="cmd" id="cReset"><svg class="i"><use href="#i-reset"/></svg><span>Reset</span></button>
+    <button class="cmd abort" id="cAbort"><svg class="i"><use href="#i-abort"/></svg>Abort</button>
+  </div>
+  <div class="vsep"></div>
+  <div class="kpis">
+    <div class="kpi"><small>Speed</small><div class="speed"><b id="kSpeed">30</b><em style="font-style:normal;font-size:12px;color:var(--text2);margin:0 6px 0 2px">rows/min</em><button id="spdDn" title="Slower">−</button><button id="spdUp" title="Faster">+</button></div></div>
+    <div class="kpi"><small>Good</small><b id="kGood">0</b></div>
+    <div class="kpi"><small>Bad</small><b id="kBad">0</b></div>
+    <div class="kpi opt"><small>Cycle</small><b id="kCycle">2.00<em>s</em></b></div>
+  </div>
+</div>
+<script>/*MODEL*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

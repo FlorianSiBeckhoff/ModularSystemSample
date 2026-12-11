@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="StationData" Id="{8534cc3e-862b-52dc-865b-3b16102b104a}">
+    <Declaration><![CDATA[// How a station and the plate chain work together.
+// The chain moves when every station is clear and done. After that it sets RowDone back to FALSE.
+TYPE StationData :
+STRUCT
+    IsStation : BOOL;       // this module works on the plates
+    Clear     : BOOL;       // its tools are out of the way
+    RowDone   : BOOL;       // its work on this row is done
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

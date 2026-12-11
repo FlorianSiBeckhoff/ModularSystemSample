@@ -30,14 +30,1159 @@
     "DEFAULTLOCALE": "client",
     "DEFAULTTIMEFORMATLOCALE": "client",
     "DEFAULTTIMEZONE": "client",
-    "DEFINITIONS": {},
+    "DEFINITIONS": {
+        "ADS": {
+            "ADS-PLC1.ARRAY_0..9_OF-Tc3_PackML_V3.E_PMLCommand": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.Tc3_PackML_V3.E_PMLCommand"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..2_OF-CupData": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..2_OF-CupData"
+                },
+                "maxItems": 16,
+                "minItems": 16,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..20_OF-HmiUnit": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiUnit"
+                },
+                "maxItems": 20,
+                "minItems": 20,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..2_OF-CupData": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.CupData"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..4_OF-BOOL": {
+                "items": {
+                    "$ref": "tchmi:general#/definitions/BOOL"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..64_OF-HmiDevice": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiDevice"
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.CupData": {
+                "additionalProperties": false,
+                "properties": {
+                    "AddFilled": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "filling add has filled it",
+                                "propertyOrder": 3
+                            }
+                        ]
+                    },
+                    "Bad": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "is left in the plate and falls into the bin",
+                                "propertyOrder": 8
+                            }
+                        ]
+                    },
+                    "Filled": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "filling main has filled it",
+                                "propertyOrder": 2
+                            }
+                        ]
+                    },
+                    "Foil": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 6
+                            }
+                        ]
+                    },
+                    "Lid": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 7
+                            }
+                        ]
+                    },
+                    "Present": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "there is a cup",
+                                "propertyOrder": 1
+                            }
+                        ]
+                    },
+                    "Weighed": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "the weight is good",
+                                "propertyOrder": 4
+                            }
+                        ]
+                    },
+                    "Weight": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "g, with the cup",
+                                "propertyOrder": 5
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "Present",
+                    "Filled",
+                    "AddFilled",
+                    "Weighed",
+                    "Weight",
+                    "Foil",
+                    "Lid",
+                    "Bad"
+                ],
+                "type": "object"
+            },
+            "ADS-PLC1.DeviceCommand": {
+                "attributes": {
+                    "generate_implicit_init_function": "",
+                    "qualified_only": ""
+                },
+                "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                ],
+                "options": [
+                    {
+                        "label": "None",
+                        "value": 0
+                    },
+                    {
+                        "label": "On",
+                        "value": 1
+                    },
+                    {
+                        "label": "Off",
+                        "value": 2
+                    },
+                    {
+                        "label": "Extend",
+                        "value": 3
+                    },
+                    {
+                        "label": "Retract",
+                        "value": 4
+                    },
+                    {
+                        "label": "MoveTo",
+                        "value": 5
+                    },
+                    {
+                        "label": "Stop",
+                        "value": 6
+                    },
+                    {
+                        "label": "SetZero",
+                        "value": 7
+                    },
+                    {
+                        "label": "Reset",
+                        "value": 8
+                    }
+                ],
+                "type": "integer"
+            },
+            "ADS-PLC1.DeviceType": {
+                "attributes": {
+                    "generate_implicit_init_function": "",
+                    "qualified_only": ""
+                },
+                "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                ],
+                "options": [
+                    {
+                        "label": "Unknown",
+                        "value": 0
+                    },
+                    {
+                        "label": "Cylinder",
+                        "value": 1
+                    },
+                    {
+                        "label": "Axis",
+                        "value": 2
+                    },
+                    {
+                        "label": "Motor",
+                        "value": 3
+                    },
+                    {
+                        "label": "Output",
+                        "value": 4
+                    },
+                    {
+                        "label": "Sensor",
+                        "value": 5
+                    },
+                    {
+                        "label": "Analog",
+                        "value": 6
+                    }
+                ],
+                "type": "integer"
+            },
+            "ADS-PLC1.HmiDevice": {
+                "additionalProperties": false,
+                "properties": {
+                    "BlockedText": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/STRING%2880%29"
+                            },
+                            {
+                                "comment": "why it must not be moved by hand now",
+                                "propertyOrder": 6
+                            }
+                        ]
+                    },
+                    "Command": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.DeviceCommand"
+                            },
+                            {
+                                "comment": "set back to 0 by the PLC",
+                                "propertyOrder": 16
+                            }
+                        ]
+                    },
+                    "Cup": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/INT"
+                            },
+                            {
+                                "comment": "which cup of the row, 0 = all of them",
+                                "propertyOrder": 3
+                            }
+                        ]
+                    },
+                    "Fault": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 10
+                            }
+                        ]
+                    },
+                    "FaultText": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-120"
+                            },
+                            {
+                                "propertyOrder": 11
+                            }
+                        ]
+                    },
+                    "JogBackward": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 19
+                            }
+                        ]
+                    },
+                    "JogForward": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "as long as the button is pressed",
+                                "propertyOrder": 18
+                            }
+                        ]
+                    },
+                    "Kind": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.DeviceType"
+                            },
+                            {
+                                "propertyOrder": 4
+                            }
+                        ]
+                    },
+                    "ManualEnabled": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "TRUE = the buttons are active",
+                                "propertyOrder": 5
+                            }
+                        ]
+                    },
+                    "ModuleNumber": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/INT"
+                            },
+                            {
+                                "comment": "see ModuleId, 0 = the machine itself",
+                                "propertyOrder": 2
+                            }
+                        ]
+                    },
+                    "Moving": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 9
+                            }
+                        ]
+                    },
+                    "Name": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-40"
+                            },
+                            {
+                                "comment": "---- PLC -> HMI: which device is it? ----",
+                                "propertyOrder": 1
+                            }
+                        ]
+                    },
+                    "On": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "on / extended / moving / signal",
+                                "propertyOrder": 8
+                            }
+                        ]
+                    },
+                    "Signals": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..4_OF-BOOL"
+                            },
+                            {
+                                "comment": "cylinder: extended, retracted, valve extend, valve retract",
+                                "propertyOrder": 15
+                            }
+                        ]
+                    },
+                    "Speed": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "axis only",
+                                "propertyOrder": 13
+                            }
+                        ]
+                    },
+                    "StatusText": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-40"
+                            },
+                            {
+                                "propertyOrder": 7
+                            }
+                        ]
+                    },
+                    "Target": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "for the command MoveTo",
+                                "propertyOrder": 17
+                            }
+                        ]
+                    },
+                    "Unit": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-10"
+                            },
+                            {
+                                "comment": "of Value",
+                                "propertyOrder": 14
+                            }
+                        ]
+                    },
+                    "Value": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "axis: position.  Analog: measured value",
+                                "propertyOrder": 12
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "Name",
+                    "ModuleNumber",
+                    "Cup",
+                    "Kind",
+                    "ManualEnabled",
+                    "BlockedText",
+                    "StatusText",
+                    "On",
+                    "Moving",
+                    "Fault",
+                    "FaultText",
+                    "Value",
+                    "Speed",
+                    "Unit",
+                    "Signals",
+                    "Command",
+                    "Target",
+                    "JogForward",
+                    "JogBackward"
+                ],
+                "type": "object"
+            },
+            "ADS-PLC1.HmiLine": {
+                "additionalProperties": false,
+                "properties": {
+                    "BadCups": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/UDINT"
+                            },
+                            {
+                                "propertyOrder": 4
+                            }
+                        ]
+                    },
+                    "CupsPerRow": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/INT"
+                            },
+                            {
+                                "comment": "the 3D model draws so many cups side by side",
+                                "propertyOrder": 1
+                            }
+                        ]
+                    },
+                    "CycleTime": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/TIME"
+                            },
+                            {
+                                "propertyOrder": 5
+                            }
+                        ]
+                    },
+                    "GoodCups": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/UDINT"
+                            },
+                            {
+                                "propertyOrder": 3
+                            }
+                        ]
+                    },
+                    "LastPosition": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/INT"
+                            },
+                            {
+                                "propertyOrder": 2
+                            }
+                        ]
+                    },
+                    "ResetCounters": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "set back to FALSE by the PLC",
+                                "propertyOrder": 7
+                            }
+                        ]
+                    },
+                    "WaitingFor": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-40"
+                            },
+                            {
+                                "comment": "the chain waits for this module",
+                                "propertyOrder": 6
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "CupsPerRow",
+                    "LastPosition",
+                    "GoodCups",
+                    "BadCups",
+                    "CycleTime",
+                    "WaitingFor",
+                    "ResetCounters"
+                ],
+                "type": "object"
+            },
+            "ADS-PLC1.HmiUnit": {
+                "additionalProperties": false,
+                "properties": {
+                    "CurrentMode": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/DINT"
+                            },
+                            {
+                                "propertyOrder": 4
+                            }
+                        ]
+                    },
+                    "CurrentState": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.Tc3_PackML_V3.E_PMLState"
+                            },
+                            {
+                                "propertyOrder": 5
+                            }
+                        ]
+                    },
+                    "Fault": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 6
+                            }
+                        ]
+                    },
+                    "FaultText": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-120"
+                            },
+                            {
+                                "propertyOrder": 7
+                            }
+                        ]
+                    },
+                    "HmiEnabled": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "TRUE = the buttons of this unit are active",
+                                "propertyOrder": 3
+                            }
+                        ]
+                    },
+                    "Installed": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "FALSE = hide this module on the screen",
+                                "propertyOrder": 2
+                            }
+                        ]
+                    },
+                    "LeftOut": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "this module has aborted alone, the machine goes on without it",
+                                "propertyOrder": 8
+                            }
+                        ]
+                    },
+                    "ModeCommand": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/DINT"
+                            },
+                            {
+                                "comment": "set back to 0 by the PLC",
+                                "propertyOrder": 20
+                            }
+                        ]
+                    },
+                    "Name": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-40"
+                            },
+                            {
+                                "comment": "---- PLC -> HMI ----",
+                                "propertyOrder": 1
+                            }
+                        ]
+                    },
+                    "NextAvailableCommands": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_0..9_OF-Tc3_PackML_V3.E_PMLCommand"
+                            },
+                            {
+                                "propertyOrder": 15
+                            }
+                        ]
+                    },
+                    "ResetPermissive": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "button can be pressed",
+                                "propertyOrder": 12
+                            }
+                        ]
+                    },
+                    "ResetPressed": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "buttons",
+                                "propertyOrder": 16
+                            }
+                        ]
+                    },
+                    "Resetted": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "lamps",
+                                "propertyOrder": 9
+                            }
+                        ]
+                    },
+                    "StartPermissive": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 13
+                            }
+                        ]
+                    },
+                    "StartPressed": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 17
+                            }
+                        ]
+                    },
+                    "Started": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 10
+                            }
+                        ]
+                    },
+                    "StateCommand": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.Tc3_PackML_V3.E_PMLCommand"
+                            },
+                            {
+                                "comment": "set back to 0 by the PLC",
+                                "propertyOrder": 19
+                            }
+                        ]
+                    },
+                    "StopPermissive": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 14
+                            }
+                        ]
+                    },
+                    "StopPressed": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 18
+                            }
+                        ]
+                    },
+                    "Stopped": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "propertyOrder": 11
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "Name",
+                    "Installed",
+                    "HmiEnabled",
+                    "CurrentMode",
+                    "CurrentState",
+                    "Fault",
+                    "FaultText",
+                    "LeftOut",
+                    "Resetted",
+                    "Started",
+                    "Stopped",
+                    "ResetPermissive",
+                    "StartPermissive",
+                    "StopPermissive",
+                    "NextAvailableCommands",
+                    "ResetPressed",
+                    "StartPressed",
+                    "StopPressed",
+                    "StateCommand",
+                    "ModeCommand"
+                ],
+                "type": "object"
+            },
+            "ADS-PLC1.RecipeData": {
+                "additionalProperties": false,
+                "properties": {
+                    "AddAmount": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "g",
+                                "propertyOrder": 4
+                            }
+                        ]
+                    },
+                    "BatchSize": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/UDINT"
+                            },
+                            {
+                                "comment": "the machine completes after so many good cups, 0 = never",
+                                "propertyOrder": 8
+                            }
+                        ]
+                    },
+                    "CupWeight": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "g, the empty cup",
+                                "propertyOrder": 2
+                            }
+                        ]
+                    },
+                    "MainAmount": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "g",
+                                "propertyOrder": 3
+                            }
+                        ]
+                    },
+                    "Seal": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.SealType"
+                            },
+                            {
+                                "propertyOrder": 1
+                            }
+                        ]
+                    },
+                    "SealTemperature": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "degrees C",
+                                "propertyOrder": 6
+                            }
+                        ]
+                    },
+                    "SealTime": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/TIME"
+                            },
+                            {
+                                "propertyOrder": 7
+                            }
+                        ]
+                    },
+                    "Tolerance": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/LREAL"
+                            },
+                            {
+                                "comment": "g, more or less is bad",
+                                "propertyOrder": 5
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "Seal",
+                    "CupWeight",
+                    "MainAmount",
+                    "AddAmount",
+                    "Tolerance",
+                    "SealTemperature",
+                    "SealTime",
+                    "BatchSize"
+                ],
+                "type": "object"
+            },
+            "ADS-PLC1.STRING-10": {
+                "allOf": [
+                    {
+                        "maxLength": 10
+                    },
+                    {
+                        "$ref": "tchmi:general#/definitions/String"
+                    }
+                ]
+            },
+            "ADS-PLC1.STRING-120": {
+                "allOf": [
+                    {
+                        "maxLength": 120
+                    },
+                    {
+                        "$ref": "tchmi:general#/definitions/String"
+                    }
+                ]
+            },
+            "ADS-PLC1.STRING-40": {
+                "allOf": [
+                    {
+                        "maxLength": 40
+                    },
+                    {
+                        "$ref": "tchmi:general#/definitions/String"
+                    }
+                ]
+            },
+            "ADS-PLC1.SealType": {
+                "attributes": {
+                    "generate_implicit_init_function": "",
+                    "qualified_only": ""
+                },
+                "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                ],
+                "options": [
+                    {
+                        "label": "None",
+                        "value": 0
+                    },
+                    {
+                        "label": "Foil",
+                        "value": 1
+                    },
+                    {
+                        "label": "Lid",
+                        "value": 2
+                    },
+                    {
+                        "label": "FoilAndLid",
+                        "value": 3
+                    }
+                ],
+                "type": "integer"
+            },
+            "ADS-PLC1.Tc3_PackML_V3.E_PMLCommand": {
+                "attributes": {
+                    "qualified_only": "",
+                    "to_string": ""
+                },
+                "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10
+                ],
+                "options": [
+                    {
+                        "label": "Undefined",
+                        "value": 0
+                    },
+                    {
+                        "label": "Reset",
+                        "value": 1
+                    },
+                    {
+                        "label": "Start",
+                        "value": 2
+                    },
+                    {
+                        "label": "Stop",
+                        "value": 3
+                    },
+                    {
+                        "label": "Hold",
+                        "value": 4
+                    },
+                    {
+                        "label": "Unhold",
+                        "value": 5
+                    },
+                    {
+                        "label": "Suspend",
+                        "value": 6
+                    },
+                    {
+                        "label": "Unsuspend",
+                        "value": 7
+                    },
+                    {
+                        "label": "Abort",
+                        "value": 8
+                    },
+                    {
+                        "label": "Clear",
+                        "value": 9
+                    },
+                    {
+                        "label": "Complete",
+                        "value": 10
+                    }
+                ],
+                "type": "integer"
+            },
+            "ADS-PLC1.Tc3_PackML_V3.E_PMLState": {
+                "attributes": {
+                    "qualified_only": "",
+                    "to_string": ""
+                },
+                "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                ],
+                "options": [
+                    {
+                        "label": "Undefined",
+                        "value": 0
+                    },
+                    {
+                        "label": "Clearing",
+                        "value": 1
+                    },
+                    {
+                        "label": "Stopped",
+                        "value": 2
+                    },
+                    {
+                        "label": "Starting",
+                        "value": 3
+                    },
+                    {
+                        "label": "Idle",
+                        "value": 4
+                    },
+                    {
+                        "label": "Suspended",
+                        "value": 5
+                    },
+                    {
+                        "label": "Execute",
+                        "value": 6
+                    },
+                    {
+                        "label": "Stopping",
+                        "value": 7
+                    },
+                    {
+                        "label": "Aborting",
+                        "value": 8
+                    },
+                    {
+                        "label": "Aborted",
+                        "value": 9
+                    },
+                    {
+                        "label": "Holding",
+                        "value": 10
+                    },
+                    {
+                        "label": "Held",
+                        "value": 11
+                    },
+                    {
+                        "label": "Unholding",
+                        "value": 12
+                    },
+                    {
+                        "label": "Suspending",
+                        "value": 13
+                    },
+                    {
+                        "label": "Unsuspending",
+                        "value": 14
+                    },
+                    {
+                        "label": "Resetting",
+                        "value": 15
+                    },
+                    {
+                        "label": "Completing",
+                        "value": 16
+                    },
+                    {
+                        "label": "Completed",
+                        "value": 17
+                    }
+                ],
+                "type": "integer"
+            }
+        }
+    },
     "DEFLATECOMPRESSIONLEVEL": 5,
     "DIAGNOSTICS_DOMAINS": [],
     "DISABLED_CONFIGURATION_HINTS": [],
     "DISCOVERY": 1,
     "ENDPOINTS": [
         "http://127.0.0.1:13000",
-        "http://127.0.0.1:3001"
+        "http://127.0.0.1:3002"
     ],
     "ETAGENABLED": true,
     "EXTENSIONS": {
@@ -805,6 +1950,164 @@
             "OPTIONS": {},
             "SCHEMA": {
                 "function": true
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.DeviceCount": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::DeviceCount",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "$ref": "tchmi:general#/definitions/INT"
+                    },
+                    {
+                        "addSymbol": true,
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    }
+                ]
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.Devices": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::Devices",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "addSymbol": true,
+                        "comment": "---- The same for every device: cylinders, axes, valves, sensors ... ----\r\n Every device takes the next free place by itself, as soon as it is registered.",
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    },
+                    {
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..64_OF-HmiDevice"
+                    }
+                ]
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.Line": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::Line",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "addSymbol": true,
+                        "comment": "---- The cup line ----",
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    },
+                    {
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiLine"
+                    }
+                ]
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.Machine": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::Machine",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "addSymbol": true,
+                        "comment": "---- The same for every unit ----",
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    },
+                    {
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiUnit"
+                    }
+                ]
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.Modules": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::Modules",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "addSymbol": true,
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    },
+                    {
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..20_OF-HmiUnit"
+                    }
+                ]
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.Recipe": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::Recipe",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "addSymbol": true,
+                        "comment": "Is used from the next Reset of the machine on",
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    },
+                    {
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.RecipeData"
+                    }
+                ]
+            },
+            "USEMAPPING": true
+        },
+        "ADS.PLC1.Hmi.Rows": {
+            "ACCESS": 3,
+            "DOMAIN": "ADS",
+            "DYNAMIC": true,
+            "HIDDEN": false,
+            "MAPPING": "PLC1::Hmi::Rows",
+            "SCHEMA": {
+                "allOf": [
+                    {
+                        "addSymbol": true,
+                        "userGroups": [
+                            "Admin",
+                            "__SystemAdministrators"
+                        ]
+                    },
+                    {
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..2_OF-CupData"
+                    }
+                ]
             },
             "USEMAPPING": true
         },
@@ -3858,7 +5161,15 @@
             "FILEACCESS": 3,
             "FILES": {},
             "SYMBOLACCESS": 3,
-            "SYMBOLS": {}
+            "SYMBOLS": {
+                "ADS.PLC1.Hmi.DeviceCount": 3,
+                "ADS.PLC1.Hmi.Devices": 3,
+                "ADS.PLC1.Hmi.Line": 3,
+                "ADS.PLC1.Hmi.Machine": 3,
+                "ADS.PLC1.Hmi.Modules": 3,
+                "ADS.PLC1.Hmi.Recipe": 3,
+                "ADS.PLC1.Hmi.Rows": 3
+            }
         },
         "__SystemGuests": {
             "ENABLED": true,

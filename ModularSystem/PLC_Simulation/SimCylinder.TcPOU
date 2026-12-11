@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimCylinder" Id="{dda63177-1698-519d-a09b-d06b8944eb5b}" SpecialFunc="None">
+    <Declaration><![CDATA[// A simulated cylinder
+FUNCTION_BLOCK SimCylinder
+VAR_INPUT
+    MoveTime        : TIME := T#200MS;
+END_VAR
+VAR_OUTPUT
+    Extended        : BOOL;
+    Retracted       : BOOL;
+END_VAR
+VAR
+    // ---- Linked to the cylinder of the PLC ----
+    ExtendValve     AT %I* : BOOL;
+    RetractValve    AT %I* : BOOL;
+    ExtendedSensor  AT %Q* : BOOL;
+    RetractedSensor AT %Q* : BOOL;
+
+    Stroke          : LREAL;    // 0 = retracted, 1 = extended
+    Change          : LREAL;    // per cycle
+END_VAR
+VAR CONSTANT
+    CYCLE_TIME      : LREAL := 10.0;    // ms
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Change := CYCLE_TIME / TIME_TO_LREAL(MoveTime);
+
+IF NOT Sim.NoAirPressure THEN
+    IF ExtendValve AND NOT RetractValve THEN
+        Stroke := MIN(Stroke + Change, 1.0);
+    ELSIF RetractValve AND NOT ExtendValve THEN
+        Stroke := MAX(Stroke - Change, 0.0);
+    END_IF
+END_IF
+
+Extended        := Stroke >= 0.999;
+Retracted       := Stroke <= 0.001;
+ExtendedSensor  := Extended;
+RetractedSensor := Retracted;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

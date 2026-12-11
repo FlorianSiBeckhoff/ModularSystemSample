@@ -1,0 +1,178 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FillModule" Id="{cbf750c0-284a-53a9-a601-259ae30e30d1}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fills the cups. Filling main and filling add are two instances of this block.
+// All pistons are driven by one axis: forward = fill, back = suck new product out of the hopper.
+FUNCTION_BLOCK FillModule EXTENDS StationModule
+VAR
+    // ---- Devices ----
+    Dosing      : ServoAxis := (Name := 'Dosing pistons', Velocity := 150, Acceleration := 1500, Jerk := 15000,
+                                JogVelocity := 20, MinPosition := 0, MaxPosition := 150);
+    NozzleLift  : Cylinder     := (Name := 'Nozzle lift');
+    HopperLow   : DigitalInput := (Name := 'Hopper low');
+
+    // ---- One per cup of the row ----
+    FillValve   : ARRAY[1..CUPS_PER_ROW] OF DigitalOutput;
+
+    // ---- Internal ----
+    Amount      : LREAL;        // g for every cup
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="Station" Id="{fc8d73a1-ffee-59b6-9177-912faeba289c}" />
+    <Folder Name="States" Id="{1433b086-0f77-5369-9eee-967a401b9dd0}" />
+    <Method Name="Clearing" Id="{a1210284-86d4-590b-a33d-200fe420683c}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := Dosing.Reset();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CloseValves" Id="{e5ce20f4-5b04-5884-9a4e-f585bdc98780}">
+      <Declaration><![CDATA[METHOD CloseValves
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO CUPS_PER_ROW DO
+    FillValve[i].On := FALSE;
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{188043e6-154c-5d49-b9da-3f211be0e980}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+VAR
+    NozzlesUp : BOOL;
+    Refilled  : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CloseValves();
+NozzlesUp := NozzleLift.Retract();
+IF Dosing.On() THEN
+    Refilled := Dosing.MoveTo(0);
+END_IF
+GoHome := NozzlesUp AND Refilled;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{85590792-cea1-5a01-91a9-1540b4ce119c}">
+      <Declaration><![CDATA[METHOD Initialize
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(Dosing);
+Register(NozzleLift);
+Register(HopperLow);
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    FillValve[i].Name := 'Fill valve';
+    FillValve[i].Cup  := i;
+    Register(FillValve[i]);
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{6016fd08-5316-5445-97f4-e4c6a4ad55b7}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := NozzleLift.Retracted;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{e26eed74-7614-559c-b81b-f50d4719c9af}">
+      <Declaration><![CDATA[METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Dosing.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, Dosing.FaultText);
+END_IF
+
+IF NozzleLift.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, NozzleLift.FaultText);
+END_IF
+
+// No product: wait, and continue as soon as the hopper is filled
+IF HopperLow.On THEN
+    Module.SuspendRequest := TRUE;
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.HopperEmpty);       // tells the operator why
+END_IF
+
+IF Line.ChainMoving THEN
+    NozzleLift.Block('The plate chain is moving');
+END_IF
+
+// How much goes into a cup?
+IF Id = ModuleId.FillMain THEN
+    Amount := Line.Recipe.MainAmount;
+ELSE
+    Amount := Line.Recipe.AddAmount;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{226f9ad9-d7c7-5a6a-8683-3fcab92d9755}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CloseValves();
+NozzleLift.Off();
+Dosing.Off();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{5070bbb1-3466-55e4-9f28-5889cfc1e71a}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:  // Is there anything to fill?
+        IF RowHasCups(Position) AND Amount > 0 THEN
+            NextStep(SequenceStep);
+        ELSE
+            Station.RowDone := TRUE;
+        END_IF
+
+    10: // Nozzles down
+        IF NozzleLift.Extend() THEN NextStep(SequenceStep); END_IF
+
+    20: // Fill, but only where there is a cup
+        FOR i := 1 TO CUPS_PER_ROW DO
+            FillValve[i].On := Line.Rows[Position][i].Present AND NOT Line.Rows[Position][i].Bad;
+        END_FOR
+        IF Dosing.MoveTo(Amount / GRAMS_PER_MM) THEN NextStep(SequenceStep); END_IF
+
+    30: // Close the valves, nozzles up
+        CloseValves();
+        IF NozzleLift.Retract() THEN
+            FOR i := 1 TO CUPS_PER_ROW DO
+                IF Id = ModuleId.FillMain THEN
+                    Line.Rows[Position][i].Filled := TRUE;
+                ELSE
+                    Line.Rows[Position][i].AddFilled := TRUE;
+                END_IF
+            END_FOR
+            Station.RowDone := TRUE;        // the chain may go on
+            NextStep(SequenceStep);
+        END_IF
+
+    40: // Meanwhile: suck in new product
+        IF Dosing.MoveTo(0) THEN SetStep(SequenceStep, 0); END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

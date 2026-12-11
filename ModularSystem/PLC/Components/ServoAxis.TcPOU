@@ -1,0 +1,359 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ServoAxis" Id="{dd63226f-90db-5c02-814e-0e5df27f2529}" SpecialFunc="None">
+    <Declaration><![CDATA[// A servo axis. Link "Axis" to an axis of the MC3 project (MOTION in the tree).
+//
+// How to use it in a module:
+//   Declaration:  Slide : ServoAxis := (Name := 'Slide', Velocity := 500);
+//   Initialize:   Register(Slide);
+//   Monitoring:   IF Slide.Fault THEN RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, Slide.FaultText); END_IF
+//   Clearing:     Clearing  := Slide.Reset();
+//   Resetting:    Resetting := Slide.On();             // done when the axis is switched on
+//   Execute:      IF Slide.MoveTo(200) THEN ...        // done when the axis is there
+//   Aborting:     Slide.Off();
+FUNCTION_BLOCK ServoAxis EXTENDS Device
+VAR_INPUT
+    Velocity     : LREAL := 500;        // mm/s
+    Acceleration : LREAL := 5000;       // mm/s2
+    Jerk         : LREAL := 50000;      // mm/s3
+    JogVelocity  : LREAL := 50;         // mm/s, everything the operator moves by hand
+    MinPosition  : LREAL;               // mm, limits for the manual mode. Both 0 = no limits
+    MaxPosition  : LREAL;
+END_VAR
+VAR_OUTPUT
+    Ready        : BOOL;                // switched on
+    Moving       : BOOL;
+    Position     : LREAL;               // mm
+    Speed        : LREAL;               // mm/s
+END_VAR
+VAR
+    Axis         : AXIS_REF;            // <-- link this to the axis
+
+    // ---- Motion blocks of the MC3 library ----
+    Power        : MC_Power;
+    MoveAbsolute : MC_MoveAbsolute;
+    Halt         : MC_Halt;
+    Jog          : MC_Jog;
+    ResetError   : MC_Reset;
+    SetPosition  : MC_SetPosition;
+
+    // ---- Internal ----
+    Linked       : BOOL;
+    State        : EAxisState;
+    AxisError    : BOOL;
+    ErrorId      : UDINT;
+    SwitchedOn   : BOOL;
+    OffWanted    : BOOL;                // switch off as soon as the axis stands still
+    MoveTarget   : LREAL;
+    NewMove      : BOOL;
+    MoveCommand  : BOOL;
+    StopCommand  : BOOL;
+    ResetCommand : BOOL;
+    ZeroCommand  : BOOL;
+    JogForward   : BOOL;
+    JogBackward  : BOOL;
+    JogTimer     : TON;
+    HasLimits    : BOOL;
+    UsedVelocity : LREAL;
+END_VAR
+VAR CONSTANT
+    JOG_TIMEOUT  : TIME := T#10S;       // the HMI has lost the connection: do not jog for ever
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="HMI" Id="{7932ea86-42f0-5aec-a3e3-331fc7b8fa90}" />
+    <Method Name="Cyclic" Id="{c44be7c1-340c-51f6-b3cb-c3ca300ab4de}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+
+// ======== 1. Is it linked to an axis? ========
+Linked := __ISVALIDREF(Axis.McToPlc.Std);
+IF Linked THEN
+    Linked := __ISVALIDREF(Axis.McToPlc.Act);
+END_IF
+
+IF NOT Linked THEN
+    Ready     := FALSE;
+    Moving    := FALSE;
+    Fault     := TRUE;
+    FaultText := CONCAT(Name, ': is not linked to an axis');
+    RETURN;
+END_IF
+
+
+// ======== 2. Status ========
+Position  := Axis.McToPlc.Act.Position;
+Speed     := Axis.McToPlc.Act.Velocity;
+State     := Axis.McToPlc.Std.AxisState;
+AxisError := Axis.McToPlc.Std.HasError;
+
+Moving    := State = EAxisState.DiscreteMotion
+          OR State = EAxisState.ContinuousMotion
+          OR State = EAxisState.SynchronizedMotion
+          OR State = EAxisState.Stopping
+          OR State = EAxisState.Homing;
+
+
+// ======== 3. Switch on and off ========
+IF OffWanted AND NOT Moving THEN
+    OffWanted  := FALSE;
+    SwitchedOn := FALSE;
+END_IF
+
+Power(Axis           := Axis,
+      Enable         := SwitchedOn,
+      EnablePositive := SwitchedOn,
+      EnableNegative := SwitchedOn);
+Ready := Power.Status;
+
+
+// ======== 4. Move ========
+UsedVelocity := SEL(ManualEnabled, Velocity, JogVelocity);
+
+IF NewMove THEN
+    NewMove := FALSE;
+    MoveAbsolute(Axis := Axis, Execute := FALSE);      // every move needs a new rising edge
+END_IF
+
+MoveAbsolute(Axis         := Axis,
+             Execute      := MoveCommand,
+             Position     := MoveTarget,
+             Velocity     := UsedVelocity,
+             Acceleration := Acceleration,
+             Deceleration := Acceleration,
+             Jerk         := Jerk);
+
+Halt(Axis         := Axis,
+     Execute      := StopCommand,
+     Deceleration := Acceleration,
+     Jerk         := Jerk);
+
+IF Halt.Done OR Halt.CommandAborted OR Halt.Error THEN
+    StopCommand := FALSE;
+END_IF
+
+Jog(Axis         := Axis,
+    JogForward   := JogForward,
+    JogBackward  := JogBackward,
+    Mode         := EJogMode.Continuous,
+    Velocity     := JogVelocity,
+    Acceleration := Acceleration,
+    Deceleration := Acceleration,
+    Jerk         := Jerk);
+
+JogForward  := FALSE;       // ManualOperation has to ask for it again in every scan
+JogBackward := FALSE;
+
+
+// ======== 5. Set the position to 0, reset the error ========
+SetPosition(Axis := Axis, Execute := ZeroCommand, Position := 0.0);
+IF SetPosition.Done OR SetPosition.Error THEN
+    ZeroCommand := FALSE;
+END_IF
+
+ResetError(Axis := Axis, Execute := ResetCommand);
+IF ResetError.Done OR ResetError.Error THEN
+    ResetCommand := FALSE;
+END_IF
+
+
+// ======== 6. Fault ========
+IF AxisError THEN
+    ErrorId := Axis.McToPlc.Std.ErrorId;
+ELSIF Power.Error THEN
+    ErrorId := Power.ErrorId;
+ELSIF MoveCommand AND MoveAbsolute.Error THEN
+    ErrorId := MoveAbsolute.ErrorId;
+ELSE
+    ErrorId := 0;
+END_IF
+
+Fault := ErrorId <> 0 OR AxisError;
+IF Fault THEN
+    FaultText := CONCAT(CONCAT(Name, ': error '), UDINT_TO_STRING(ErrorId));
+ELSE
+    FaultText := '';
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualEnd" Id="{1e0bf996-e9f3-5fb5-9932-d02722737a76}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD ManualEnd
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stop();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualOperation" Id="{0144e164-2e9e-550f-b134-91cf99e989aa}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD ManualOperation
+VAR_IN_OUT
+    Panel   : HmiDevice;
+END_VAR
+VAR_INPUT
+    Allowed : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[HasLimits := MaxPosition > MinPosition;
+
+// ---- Buttons ----
+CASE Panel.Command OF
+    DeviceCommand.On:
+        On();
+
+    DeviceCommand.Off:
+        Off();
+
+    DeviceCommand.Stop:
+        Stop();
+
+    DeviceCommand.Reset:
+        Reset();
+
+    DeviceCommand.SetZero:
+        IF NOT Moving THEN ZeroCommand := TRUE; END_IF
+
+    DeviceCommand.MoveTo:
+        IF Allowed THEN
+            MoveCommand := FALSE;       // also if the target is the same as before
+            IF HasLimits THEN
+                MoveTo(LIMIT(MinPosition, Panel.Target, MaxPosition));
+            ELSE
+                MoveTo(Panel.Target);
+            END_IF
+        END_IF
+END_CASE
+
+IF NOT Allowed AND Moving THEN
+    Stop();
+END_IF
+
+// ---- Jog: as long as the button is pressed ----
+JogTimer(IN := Panel.JogForward OR Panel.JogBackward, PT := JOG_TIMEOUT);
+
+JogForward  := Panel.JogForward  AND NOT Panel.JogBackward AND Ready AND Allowed AND NOT JogTimer.Q
+               AND (NOT HasLimits OR Position < MaxPosition);
+JogBackward := Panel.JogBackward AND NOT Panel.JogForward  AND Ready AND Allowed AND NOT JogTimer.Q
+               AND (NOT HasLimits OR Position > MinPosition);
+
+IF JogForward OR JogBackward THEN
+    MoveCommand := FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="MoveTo" Id="{1b8608e8-000e-5a5b-a41e-d9650a8c74a1}">
+      <Declaration><![CDATA[// Moves to a position. Returns TRUE when the axis is there. Call it in every scan until then.
+METHOD MoveTo : BOOL
+VAR_INPUT
+    Target : LREAL;         // mm
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT Ready THEN
+    RETURN;                 // not switched on
+END_IF
+
+IF NOT Moving AND NOT NewMove AND ABS(Target - Position) < 0.01 THEN
+    MoveTo := TRUE;         // it is already there
+    RETURN;
+END_IF
+
+IF NOT MoveCommand OR Target <> MoveTarget THEN
+    MoveTarget  := Target;
+    MoveCommand := TRUE;
+    NewMove     := TRUE;
+    StopCommand := FALSE;
+END_IF
+
+MoveTo := NOT NewMove AND MoveAbsolute.Done;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Off" Id="{9aa67270-da97-5674-9748-01fa6dfc7fc5}">
+      <Declaration><![CDATA[// Stops the axis and switches it off.
+METHOD Off
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SwitchedOn THEN
+    OffWanted := TRUE;
+    Stop();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="On" Id="{567f23c3-9ca2-5c1d-bf63-b458948751d1}">
+      <Declaration><![CDATA[// Switches the axis on. Returns TRUE when it is ready.
+METHOD On : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[OffWanted  := FALSE;
+SwitchedOn := TRUE;
+On         := Ready;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{e526dba0-940b-5706-8ffc-fc820054836e}">
+      <Declaration><![CDATA[// Clears the error of the axis. Returns TRUE when there is none any more.
+METHOD Reset : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MoveCommand := FALSE;
+IF AxisError THEN
+    ResetCommand := TRUE;
+END_IF
+Reset := NOT Fault;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stop" Id="{e6e02a94-1f07-5a2a-af13-ac82b4d373a5}">
+      <Declaration><![CDATA[// Stops the axis, it stays switched on. Returns TRUE when it stands still.
+METHOD Stop : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MoveCommand := FALSE;
+IF Ready AND Moving THEN
+    StopCommand := TRUE;
+END_IF
+Stop := NOT Moving;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UpdatePanel" Id="{be595547-61fd-5a65-8924-3469f3b1a97c}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD UpdatePanel
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Panel.Kind       := DeviceType.Axis;
+Panel.On         := Ready;
+Panel.Moving     := Moving;
+Panel.Value      := Position;
+Panel.Speed      := Speed;
+Panel.Unit       := 'mm';
+Panel.Signals[1] := Ready;
+Panel.Signals[2] := Moving;
+
+IF NOT Linked THEN
+    Panel.StatusText := 'Not linked';
+ELSIF Fault THEN
+    Panel.StatusText := 'Error';
+ELSIF NOT Ready THEN
+    Panel.StatusText := 'Switched off';
+ELSIF Moving THEN
+    Panel.StatusText := 'Moving';
+ELSE
+    Panel.StatusText := 'Standstill';
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

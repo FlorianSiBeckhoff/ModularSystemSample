@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Device" Id="{698e4cd7-b3aa-5493-a429-cd2af9a1eb66}" SpecialFunc="None">
+    <Declaration><![CDATA[// Base of all devices: cylinders, axes, motors, valves, sensors.
+// It connects the device with the HMI (status panel, manual mode). A new kind of device overrides:
+//   Cyclic            first line: SUPER^.Cyclic();
+//   UpdatePanel       what the status panel shows
+//   ManualOperation   what the buttons do         (not for sensors)
+//   ManualEnd         the manual mode is over: stop whatever is still switched on
+FUNCTION_BLOCK ABSTRACT Device EXTENDS ComponentBase
+VAR_INPUT
+    Name          : STRING(40);         // is shown to the operator
+    Cup           : INT;                // which cup of the row it belongs to, 0 = all of them
+END_VAR
+VAR_OUTPUT
+    Fault         : BOOL;               // TRUE as long as the problem exists
+    FaultText     : STRING(120);
+    ManualEnabled : BOOL;               // the operator may move this device by hand
+END_VAR
+VAR
+    Number        : INT;                // place in Hmi.Devices. 0 = none yet, -1 = list is full
+    BlockedText   : STRING(80);
+    NotAllowedText: STRING(80);         // why the manual mode is not possible now (see ManualAllowed)
+    ManualUsed    : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Method Name="Block" Id="{c1bc66c4-a4c8-5906-8d18-1cd95b3c012a}">
+      <Declaration><![CDATA[// The device must not be moved by hand now. Call it in Monitoring as long as that is so.
+METHOD Block
+VAR_INPUT
+    Reason : STRING(80);        // is shown on the status panel
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[BlockedText := Reason;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Cyclic" Id="{4bc27890-59cf-565a-ba09-aec7bc6dc6f0}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+
+// ---- The first time: take the next free place in the list of the HMI ----
+IF Number = 0 THEN
+    IF Hmi.DeviceCount < MAX_DEVICES THEN
+        Hmi.DeviceCount := Hmi.DeviceCount + 1;
+        Number          := Hmi.DeviceCount;
+    ELSE
+        Number := -1;
+        Trace(Name, 'The list of devices is full, increase MAX_DEVICES', TraceLevel.Error);
+    END_IF
+END_IF
+
+ManualEnabled := ManualAllowed(ModuleNumber := ModuleNumber, Reason => NotAllowedText);
+IF Number > 0 THEN
+    ExchangeData(Hmi.Devices[Number]);
+END_IF
+
+BlockedText := '';      // Block() has to be called again in the next scan
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ExchangeData" Id="{d8079d98-5351-5a64-a2cd-44d63d4ca094}">
+      <Declaration><![CDATA[METHOD ExchangeData
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// ---- HMI -> PLC ----
+IF ManualEnabled THEN
+    IF Panel.Command <> DeviceCommand.None OR Panel.JogForward OR Panel.JogBackward THEN
+        ManualUsed := TRUE;
+    END_IF
+    ManualOperation(Panel := Panel, Allowed := BlockedText = '');
+
+ELSIF ManualUsed THEN
+    ManualUsed := FALSE;
+    ManualEnd();
+END_IF
+Panel.Command := DeviceCommand.None;
+
+// ---- PLC -> HMI ----
+Panel.Name          := Name;
+Panel.ModuleNumber  := ModuleNumber;
+Panel.Cup           := Cup;
+Panel.ManualEnabled := ManualEnabled;
+IF ManualEnabled THEN
+    Panel.BlockedText := BlockedText;
+ELSE
+    Panel.BlockedText := NotAllowedText;    // tells the operator why the buttons are grey
+END_IF
+Panel.Fault         := Fault;
+Panel.FaultText     := FaultText;
+UpdatePanel(Panel);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualEnd" Id="{1471e898-469e-5e7e-9839-8b770750e0fc}">
+      <Declaration><![CDATA[METHOD ManualEnd
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualOperation" Id="{b4b4d878-e21d-56c3-9227-981c9caa3b7d}">
+      <Declaration><![CDATA[// Is called in every scan of the manual mode. Allowed = FALSE: the device is blocked, do not move it.
+METHOD ManualOperation
+VAR_IN_OUT
+    Panel   : HmiDevice;
+END_VAR
+VAR_INPUT
+    Allowed : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UpdatePanel" Id="{3b410d20-33a3-5e20-8f38-368abb032825}">
+      <Declaration><![CDATA[METHOD UpdatePanel
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

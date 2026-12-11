@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimDischarge" Id="{c50c49b6-cd6c-50a5-a5d9-4f872a68e18e}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimDischarge
+VAR
+    Transfer     : AXIS_REF;        // the same axis as in the PLC, only to read its position
+    GripperLift  : SimCylinder;
+    Gripper      AT %I* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    CupInGripper AT %Q* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+
+    AtPlates     : BOOL;
+    InGripper    : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    i            : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[GripperLift();
+
+IF NOT __ISVALIDREF(Transfer.McToPlc.Act) THEN
+    RETURN;
+END_IF
+AtPlates := ABS(Transfer.McToPlc.Act.Position) < 5.0;
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF NOT Gripper[i] THEN
+        InGripper[i] := FALSE;
+
+    ELSIF GripperLift.Extended AND AtPlates AND Plates.Cups[POSITION_DISCHARGE][i].Present THEN
+        InGripper[i] := TRUE;
+        Plates.Cups[POSITION_DISCHARGE][i].Present := FALSE;
+    END_IF
+
+    CupInGripper[i] := InGripper[i];
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

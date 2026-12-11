@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SimCup" Id="{a622595a-d5f7-5528-b7d5-1e572838af32}">
+    <Declaration><![CDATA[// One simulated cup
+TYPE SimCup :
+STRUCT
+    Present    : BOOL;
+    Weight     : LREAL;         // g
+    FillFactor : LREAL;         // 1.0 = gets as much as it should
+    Foil       : BOOL;
+    Lid        : BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="HmiExchange" Id="{3d18faae-29d9-4d50-8656-c39161c4c394}" SpecialFunc="None">
-    <Declaration><![CDATA[// Exchanges data with the HMI. Nothing has to be changed here when a module is added.
+    <Declaration><![CDATA[// Exchanges data with the HMI. Nothing has to be changed here when a module or a device is added.
 PROGRAM HmiExchange
 VAR
     MachineConnector : HmiConnector;
@@ -25,6 +25,21 @@ FOR i := 1 TO MAX_MODULES DO
                        Panel   := Hmi.Modules[i],
                        Enabled := Modules[i].Installed AND (ManualOperation OR Modules[i].LeftOut));
 END_FOR
+
+// The single devices exchange their data themselves, see Device
+
+// ---- The cup line ----
+IF Hmi.Line.ResetCounters THEN
+    Hmi.Line.ResetCounters := FALSE;
+    Line.GoodCups := 0;
+    Line.BadCups  := 0;
+END_IF
+
+Hmi.Line.GoodCups   := Line.GoodCups;
+Hmi.Line.BadCups    := Line.BadCups;
+Hmi.Line.CycleTime  := Line.CycleTime;
+Hmi.Line.WaitingFor := Line.WaitingFor;
+Hmi.Rows            := Line.Rows;
 ]]></ST>
     </Implementation>
   </POU>

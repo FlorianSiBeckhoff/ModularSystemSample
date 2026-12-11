@@ -1,0 +1,164 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="StationModule" Id="{b84295e3-c10c-5281-b9aa-3a2c9f9585b2}" SpecialFunc="None">
+    <Declaration><![CDATA[// Base of all modules that work on the cups in the plates, one row after the other.
+// A station overrides only these methods:
+//   WorkOnRow    the sequence. It ends with:  Station.RowDone := TRUE;  SetStep(SequenceStep, 0);
+//   GoHome       everything out of the way. Returns TRUE when it is there
+//   SwitchOff    everything off, at once
+//   IsClear      TRUE = no tool is in the way, the plate chain may move
+// Everything else is the same for all stations:
+//   Hold, Suspend   finish the row first, then wait
+//   Complete        go on until the last cup is out of the machine
+//   Stop, Abort     the row that was interrupted is thrown away at the next Reset
+FUNCTION_BLOCK ABSTRACT StationModule EXTENDS PackMLModule
+VAR_INPUT
+    Position     : INT := 1;                    // where it stands at the plate chain, see LineConfig
+END_VAR
+VAR
+    Station      : REFERENCE TO StationData;    // works together with the plate chain, see LineControl
+    SequenceStep : UDINT;
+    StepTimer    : TON;                         // StepTimer.ET: how long the sequence is in this step
+    LastStep     : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="Station" Id="{3befdc55-a4f4-5d19-9bc1-1afd24bb480f}" />
+    <Folder Name="States" Id="{fcb3979b-8737-533d-b5ae-5589476f8671}" />
+    <Method Name="Aborting" Id="{bb5725b3-35cf-5328-8869-f7ad033676e7}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Aborting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SwitchOff();
+Aborting := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completing" Id="{eb0acdc5-fb02-5217-96bc-f50f17ebc6e0}" FolderPath="States\">
+      <Declaration><![CDATA[// Go on until the machine is empty
+METHOD Completing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+Completing := Line.Empty AND Station.RowDone AND SequenceStep = 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Cyclic" Id="{ca59f1ef-82be-5ceb-b47d-1cd901dc4cd4}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Id >= 1 AND Id <= MAX_MODULES THEN
+    Station REF= Line.Stations[Id];
+    Station.IsStation := TRUE;
+
+    StepTimer(IN := SequenceStep = LastStep, PT := T#1H);
+    LastStep := SequenceStep;
+END_IF
+
+SUPER^.Cyclic();
+
+IF Id >= 1 AND Id <= MAX_MODULES THEN
+    Station.Clear := IsClear();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{9eb1996a-a685-583a-8e3a-a4e0b97307bd}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Execute
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{738e4226-6663-5e4f-b1eb-af46384a5325}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GoHome := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{c86b6e19-0daf-5eda-a247-7846254db6d5}" FolderPath="States\">
+      <Declaration><![CDATA[// Finish this row first
+METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+Holding := Station.RowDone;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{fe9db1dc-9590-5189-8e9c-313ba8bf1ae2}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resetting" Id="{e170c693-0554-5e4a-81e5-7c013592736c}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Resetting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 AND NOT Station.RowDone THEN
+    RejectRow(Position);            // the work was interrupted: these cups are bad
+    Station.RowDone := TRUE;
+END_IF
+SequenceStep := 0;
+
+Resetting := GoHome();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RunSequence" Id="{fd0e37d2-366e-55a6-bbca-063ce7062c95}">
+      <Declaration><![CDATA[// Goes on with the row. A new row is only started while the plate chain stands still.
+METHOD RunSequence
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 OR (NOT Station.RowDone AND NOT Line.ChainMoving) THEN
+    WorkOnRow();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopping" Id="{0f0bbe37-a93e-5995-acc6-a2726e6faa79}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Stopping : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stopping := GoHome();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspending" Id="{36498cc5-2ade-5b8b-ad57-40a42d9db22d}" FolderPath="States\">
+      <Declaration><![CDATA[// Finish this row first
+METHOD Suspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+Suspending := Station.RowDone;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{75d4a4c1-0df4-5c7f-ad7f-258ae218b8d3}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{1574b33d-9f4e-5db1-a53a-c5e3b910f476}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Station.RowDone := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

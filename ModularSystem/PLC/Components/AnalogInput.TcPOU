@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="AnalogInput" Id="{0b8c572e-b95d-5e1d-b2f0-6977a78f3024}" SpecialFunc="None">
+    <Declaration><![CDATA[// One analog input: a load cell, a temperature.
+// Value = Raw * Factor + Offset
+FUNCTION_BLOCK AnalogInput EXTENDS Device
+VAR_INPUT
+    Factor : LREAL := 1.0;
+    Offset : LREAL := 0.0;
+    Unit   : STRING(10);        // is shown on the status panel
+END_VAR
+VAR_OUTPUT
+    Value  : LREAL;
+END_VAR
+VAR
+    Raw    AT %I* : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="HMI" Id="{01bbe9e6-8e4e-571c-a5ff-2b067efc96ac}" />
+    <Method Name="Cyclic" Id="{678ccbc7-f5e0-50f0-b25b-da6b29749c48}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+Value := INT_TO_LREAL(Raw) * Factor + Offset;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UpdatePanel" Id="{c79934aa-746f-576d-bec7-9e7f7add7b4f}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD UpdatePanel
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Panel.Kind       := DeviceType.Analog;
+Panel.Value      := Value;
+Panel.Unit       := Unit;
+Panel.StatusText := '';
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

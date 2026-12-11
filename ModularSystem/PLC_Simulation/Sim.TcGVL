@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="Sim" Id="{b60fb78c-4623-55b8-9e58-afbcacf8816c}">
+    <Declaration><![CDATA[// Try it out: write TRUE to one of these values online and watch how the machine reacts.
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    // ---- Machine ----
+    EmergencyStopPressed : BOOL;
+    GuardDoorOpen        : BOOL;
+    NoAirPressure        : BOOL;        // the cylinders do not move any more
+
+    // ---- Material ----
+    CupsEmpty            : BOOL;
+    CupsLow              : BOOL;
+    HopperMainLow        : BOOL;
+    HopperAddLow         : BOOL;
+    FoilTorn             : BOOL;
+    LidsEmpty            : BOOL;
+    LidsLow              : BOOL;
+
+    // ---- Conveyor ----
+    ConveyorFull         : BOOL;
+    BeltOverload         : BOOL;
+
+    // ---- In every so many rows the first cup gets too little product. 0 = never ----
+    BadRowEvery          : UDINT := 12;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

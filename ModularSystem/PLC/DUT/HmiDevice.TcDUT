@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="HmiDevice" Id="{a586f7ca-d17a-5dc7-83c9-b6cc57c270f2}">
+    <Declaration><![CDATA[// What the HMI sees of one device (cylinder, axis, valve, sensor ...). It is the same for all devices,
+// so one status panel fits all. The 3D model finds a device by ModuleNumber, Name and Cup.
+TYPE HmiDevice :
+STRUCT
+    // ---- PLC -> HMI: which device is it? ----
+    Name          : STRING(40);
+    ModuleNumber  : INT;                        // see ModuleId, 0 = the machine itself
+    Cup           : INT;                        // which cup of the row, 0 = all of them
+    Kind          : DeviceType;
+
+    // ---- PLC -> HMI: status ----
+    ManualEnabled : BOOL;                       // TRUE = the buttons are active
+    BlockedText   : STRING(80);                 // why it must not be moved by hand now
+    StatusText    : STRING(40);
+    On            : BOOL;                       // on / extended / moving / signal
+    Moving        : BOOL;
+    Fault         : BOOL;
+    FaultText     : STRING(120);
+    Value         : LREAL;                      // axis: position.  Analog: measured value
+    Speed         : LREAL;                      // axis only
+    Unit          : STRING(10);                 // of Value
+    Signals       : ARRAY[1..4] OF BOOL;        // cylinder: extended, retracted, valve extend, valve retract
+                                                // axis: switched on, moving.  Motor: motor, overload
+
+    // ---- HMI -> PLC ----
+    Command       : DeviceCommand;              // set back to 0 by the PLC
+    Target        : LREAL;                      // for the command MoveTo
+    JogForward    : BOOL;                       // as long as the button is pressed
+    JogBackward   : BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

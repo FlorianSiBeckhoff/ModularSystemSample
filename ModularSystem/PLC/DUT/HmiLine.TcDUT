@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="HmiLine" Id="{86208328-8773-52c5-8a5e-e4883a5a3c36}">
+    <Declaration><![CDATA[// What the HMI sees of the cup line
+TYPE HmiLine :
+STRUCT
+    // ---- PLC -> HMI ----
+    CupsPerRow    : INT := CUPS_PER_ROW;        // the 3D model draws so many cups side by side
+    LastPosition  : INT := LAST_POSITION;
+    GoodCups      : UDINT;
+    BadCups       : UDINT;
+    CycleTime     : TIME;
+    WaitingFor    : STRING(40);                 // the chain waits for this module
+
+    // ---- HMI -> PLC ----
+    ResetCounters : BOOL;                       // set back to FALSE by the PLC
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

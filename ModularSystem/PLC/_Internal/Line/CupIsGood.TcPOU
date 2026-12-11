@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="CupIsGood" Id="{16b39760-0ac7-5832-9203-557d73734974}" SpecialFunc="None">
+    <Declaration><![CDATA[// Did the cup get everything it should have? Only good cups go to the conveyor.
+// An option the machine does not have is not asked for.
+FUNCTION CupIsGood : BOOL
+VAR_INPUT
+    Cup : CupData;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CupIsGood := Cup.Present AND NOT Cup.Bad AND Cup.Filled;
+
+IF Modules[ModuleId.FillAdd].Installed AND Line.Recipe.AddAmount > 0 AND NOT Cup.AddFilled THEN
+    CupIsGood := FALSE;
+END_IF
+
+IF Modules[ModuleId.Weigh].Installed AND NOT Cup.Weighed THEN
+    CupIsGood := FALSE;
+END_IF
+
+IF Modules[ModuleId.FoilSeal].Installed AND NOT Cup.Foil
+AND (Line.Recipe.Seal = SealType.Foil OR Line.Recipe.Seal = SealType.FoilAndLid) THEN
+    CupIsGood := FALSE;
+END_IF
+
+IF Modules[ModuleId.LidPlace].Installed AND NOT Cup.Lid
+AND (Line.Recipe.Seal = SealType.Lid OR Line.Recipe.Seal = SealType.FoilAndLid) THEN
+    CupIsGood := FALSE;
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

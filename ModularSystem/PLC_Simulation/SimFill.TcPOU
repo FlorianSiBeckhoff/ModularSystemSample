@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimFill" Id="{46a92595-bc9a-519d-aaaf-19d64bf992fc}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK SimFill
+VAR_INPUT
+    Position     : INT := 1;
+    HopperIsLow  : BOOL;
+END_VAR
+VAR
+    Dosing       : AXIS_REF;        // the same axis as in the PLC, only to read its position
+    NozzleLift   : SimCylinder;
+
+    FillValve    AT %I* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    HopperLow    AT %Q* : BOOL;
+
+    Piston       : LREAL;           // mm
+    LastPiston   : LREAL;
+    i            : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[NozzleLift();
+HopperLow := HopperIsLow;
+
+IF NOT __ISVALIDREF(Dosing.McToPlc.Act) THEN
+    RETURN;
+END_IF
+
+// What the piston pushes out goes into the cups
+Piston := Dosing.McToPlc.Act.Position;
+IF Piston > LastPiston THEN
+    FOR i := 1 TO CUPS_PER_ROW DO
+        IF FillValve[i] AND Plates.Cups[Position][i].Present THEN
+            Plates.Cups[Position][i].Weight := Plates.Cups[Position][i].Weight
+                + (Piston - LastPiston) * GRAMS_PER_MM * Plates.Cups[Position][i].FillFactor;
+        END_IF
+    END_FOR
+END_IF
+LastPiston := Piston;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

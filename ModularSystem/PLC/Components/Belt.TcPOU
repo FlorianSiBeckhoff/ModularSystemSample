@@ -1,14 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="Belt" Id="{bf70d11d-0953-4e5f-a296-bebbf4d9fe41}" SpecialFunc="None">
-    <Declaration><![CDATA[// EXAMPLE of a component: a belt with one motor. Can be used by every module.
-FUNCTION_BLOCK Belt EXTENDS ComponentBase
+    <Declaration><![CDATA[// A belt with one motor. Can be used by every module.
+FUNCTION_BLOCK Belt EXTENDS Device
 VAR_INPUT
     Run        : BOOL;          // TRUE = switch the belt on
 END_VAR
 VAR_OUTPUT
     Running    : BOOL;          // the belt is at full speed
-    Fault      : BOOL;
 END_VAR
 VAR
     Overload   AT %I* : BOOL;
@@ -17,8 +16,10 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[]]></ST>
+      <ST><![CDATA[
+]]></ST>
     </Implementation>
+    <Folder Name="HMI" Id="{23cad367-b998-5431-8010-72cd51bf4075}" />
     <Method Name="Cyclic" Id="{b5eabc3b-a509-4dc2-ac41-c79e69015847}">
       <Declaration><![CDATA[METHOD Cyclic
 ]]></Declaration>
@@ -28,8 +29,68 @@ END_VAR
 Fault := Overload;
 Motor := Run AND NOT Overload;
 
+IF Fault THEN
+    FaultText := CONCAT(Name, ': motor overload');
+ELSE
+    FaultText := '';
+END_IF
+
 StartTimer(IN := Motor, PT := T#2S);
-Running := StartTimer.Q;]]></ST>
+Running := StartTimer.Q;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualEnd" Id="{10fec15d-cab7-594d-b967-49376755c5a3}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD ManualEnd
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Run := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualOperation" Id="{a3159099-937a-55a4-87e3-7254703c3997}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD ManualOperation
+VAR_IN_OUT
+    Panel   : HmiDevice;
+END_VAR
+VAR_INPUT
+    Allowed : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE Panel.Command OF
+    DeviceCommand.On:
+        IF Allowed THEN Run := TRUE; END_IF
+
+    DeviceCommand.Off, DeviceCommand.Stop:
+        Run := FALSE;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UpdatePanel" Id="{691ea527-9217-5713-9df9-c21bde7eae9e}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD UpdatePanel
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Panel.Kind       := DeviceType.Motor;
+Panel.On         := Motor;
+Panel.Moving     := Motor;
+Panel.Signals[1] := Motor;
+Panel.Signals[2] := Overload;
+
+IF Overload THEN
+    Panel.StatusText := 'Overload';
+ELSIF Running THEN
+    Panel.StatusText := 'Running';
+ELSIF Motor THEN
+    Panel.StatusText := 'Starting';
+ELSE
+    Panel.StatusText := 'Off';
+END_IF
+]]></ST>
       </Implementation>
     </Method>
   </POU>

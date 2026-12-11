@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="WeighModule" Id="{de04995c-2a02-54ed-9342-34ffc65badde}" SpecialFunc="None">
+    <Declaration><![CDATA[// Lifts the cups out of the plates and weighs them. A cup with the wrong weight is bad.
+FUNCTION_BLOCK WeighModule EXTENDS StationModule
+VAR
+    // ---- Devices ----
+    ScaleLift    : Cylinder := (Name := 'Scale lift');
+
+    // ---- One per cup of the row ----
+    LoadCell     : ARRAY[1..CUPS_PER_ROW] OF AnalogInput;
+
+    // ---- Internal ----
+    TargetWeight : LREAL;           // g
+    BadRows      : INT;             // rows with a bad cup, one after the other
+END_VAR
+VAR CONSTANT
+    MAX_BAD      : INT := 5;        // then the machine holds
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="Station" Id="{a4a59469-fb31-55f0-a739-76a0a392d3cb}" />
+    <Folder Name="States" Id="{089be2a6-573a-5d43-a8ce-10fe65d5fc6b}" />
+    <Method Name="CheckWeight" Id="{27f0243e-2fe6-5497-af84-f6829572feb1}">
+      <Declaration><![CDATA[METHOD CheckWeight
+VAR
+    i      : INT;
+    AnyBad : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO CUPS_PER_ROW DO
+    IF Line.Rows[Position][i].Present THEN
+        Line.Rows[Position][i].Weight  := LoadCell[i].Value;
+        Line.Rows[Position][i].Weighed := ABS(LoadCell[i].Value - TargetWeight) <= Line.Recipe.Tolerance;
+
+        IF NOT Line.Rows[Position][i].Weighed AND NOT Line.Rows[Position][i].Bad THEN
+            Line.Rows[Position][i].Bad := TRUE;
+            AnyBad := TRUE;
+        END_IF
+    END_IF
+END_FOR
+
+IF AnyBad THEN
+    BadRows := BadRows + 1;
+ELSE
+    BadRows := 0;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{0b22f4db-0e39-5adc-b111-26c3b007fec6}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GoHome := ScaleLift.Retract();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{04f32bd9-e5bb-5355-a255-e3b5b7dc6ca8}">
+      <Declaration><![CDATA[METHOD Initialize
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(ScaleLift);
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    LoadCell[i].Name   := 'Load cell';
+    LoadCell[i].Cup    := i;
+    LoadCell[i].Factor := 0.01;     // g per digit
+    LoadCell[i].Unit   := 'g';
+    Register(LoadCell[i]);
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{fd94dd43-35c0-5de2-b5a5-ef48c5343269}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := ScaleLift.Retracted;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{dceee639-cad8-5938-9750-0a69e4b34ae4}">
+      <Declaration><![CDATA[METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF ScaleLift.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, ScaleLift.FaultText);
+END_IF
+
+// Again and again a wrong weight: the operator has to look
+IF BadRows >= MAX_BAD THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.TooManyBadCups);
+    Module.HoldRequest := TRUE;
+END_IF
+
+IF Line.ChainMoving THEN
+    ScaleLift.Block('The plate chain is moving');
+END_IF
+
+// What should a cup weigh?
+TargetWeight := Line.Recipe.CupWeight + Line.Recipe.MainAmount;
+IF Modules[ModuleId.FillAdd].Installed THEN
+    TargetWeight := TargetWeight + Line.Recipe.AddAmount;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Starting" Id="{36db3973-0f1c-545a-853e-698a01f72302}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Starting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[BadRows  := 0;
+Starting := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{d4848924-9762-5262-b455-c83eab9e3c14}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ScaleLift.Off();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unholding" Id="{c6dce9dd-44e2-5eae-9175-59f6e656784a}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Unholding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[BadRows   := 0;         // the operator has taken care of it
+Unholding := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{39451f43-f606-5677-a433-d7c65239d887}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:  // Is there anything to weigh?
+        IF RowHasCups(Position) THEN
+            NextStep(SequenceStep);
+        ELSE
+            Station.RowDone := TRUE;
+        END_IF
+
+    10: // Lift the cups
+        IF ScaleLift.Extend() THEN NextStep(SequenceStep); END_IF
+
+    20: // Wait until the scale is calm, then read it
+        IF StepTimer.ET > T#500MS THEN
+            CheckWeight();
+            NextStep(SequenceStep);
+        END_IF
+
+    30: // Back down
+        IF ScaleLift.Retract() THEN
+            Station.RowDone := TRUE;
+            SetStep(SequenceStep, 0);
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

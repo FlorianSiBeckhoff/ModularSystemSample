@@ -1,0 +1,175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FoilSealModule" Id="{fa9aaec4-77fa-5c31-bc03-6ca32b799ef3}" SpecialFunc="None">
+    <Declaration><![CDATA[// Seals the cups with foil from a roll. The hot head presses the foil on and cuts it out in one stroke.
+FUNCTION_BLOCK FoilSealModule EXTENDS StationModule
+VAR
+    // ---- Devices ----
+    FoilFeed        : ServoAxis     := (Name := 'Foil feed', Velocity := 400, Acceleration := 2000, Jerk := 20000);
+    SealHead        : Cylinder      := (Name := 'Seal head');
+    Heater          : DigitalOutput := (Name := 'Heater');
+    HeadTemperature : AnalogInput   := (Name := 'Head temperature', Factor := 0.01, Unit := 'C');
+    FoilEmpty       : DigitalInput  := (Name := 'Foil torn or empty');
+
+    // ---- Internal ----
+    UseFoil         : BOOL;         // the recipe wants foil
+    HeatingOn       : BOOL;
+    HeadIsHot       : BOOL;
+    FoilTarget      : LREAL;        // mm
+END_VAR
+VAR CONSTANT
+    MAX_TEMPERATURE : LREAL := 220.0;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="Station" Id="{4e14507d-ea3b-59a7-882a-3fbc684b51fa}" />
+    <Folder Name="States" Id="{bb5676f2-bfae-52ff-b749-9c726e16f40c}" />
+    <Method Name="Clearing" Id="{be72c3ac-bd26-5e84-816c-1744a877473e}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := FoilFeed.Reset();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{e9b23868-856b-5943-8a62-951672d7272d}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+VAR
+    HeadUp : BOOL;
+    FeedOn : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[HeadUp := SealHead.Retract();
+FeedOn := FoilFeed.On();
+GoHome := HeadUp AND FeedOn;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{a9c15361-90a2-5889-a84b-954856d1a6b7}">
+      <Declaration><![CDATA[METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(FoilFeed);
+Register(SealHead);
+Register(Heater);
+Register(HeadTemperature);
+Register(FoilEmpty);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{b9652bdb-dcff-5963-a485-49effbd8bd65}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := SealHead.Retracted;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{5ce68d91-0173-5c96-833c-11038e3c180e}">
+      <Declaration><![CDATA[METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF FoilFeed.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, FoilFeed.FaultText);
+END_IF
+
+IF SealHead.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, SealHead.FaultText);
+END_IF
+
+UseFoil := Line.Recipe.Seal = SealType.Foil OR Line.Recipe.Seal = SealType.FoilAndLid;
+
+// No foil: the operator has to put in a new roll
+IF FoilEmpty.On AND UseFoil THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.FoilEmpty);
+    Module.HoldRequest := TRUE;
+END_IF
+
+// ---- Temperature. In manual mode the operator switches the heater ----
+IF NOT Heater.ManualEnabled THEN
+    IF NOT HeatingOn OR NOT UseFoil OR HeadTemperature.Value > Line.Recipe.SealTemperature + 2.0 THEN
+        Heater.On := FALSE;
+    ELSIF HeadTemperature.Value < Line.Recipe.SealTemperature - 2.0 THEN
+        Heater.On := TRUE;
+    END_IF
+END_IF
+
+IF HeadTemperature.Value > MAX_TEMPERATURE THEN
+    Heater.On := FALSE;
+    Heater.Block('The head is too hot');
+END_IF
+
+HeadIsHot := HeadTemperature.Value > Line.Recipe.SealTemperature - 10.0;
+
+IF Line.ChainMoving THEN
+    SealHead.Block('The plate chain is moving');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Starting" Id="{0458b7cf-e7db-55df-88c6-a2a58df9885e}" FolderPath="States\">
+      <Declaration><![CDATA[// Wait until the head is hot
+METHOD Starting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[HeatingOn := TRUE;
+Starting  := HeadIsHot OR NOT UseFoil;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{0a5a1c9a-b576-5d5a-a515-0f5e645dc355}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[HeatingOn := FALSE;
+Heater.On := FALSE;
+SealHead.Off();
+FoilFeed.Off();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{9e1154c4-3c85-5dcd-b6d8-a27921c631cc}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:  // Is there anything to seal?
+        IF RowHasCups(Position) AND UseFoil THEN
+            NextStep(SequenceStep);
+        ELSE
+            Station.RowDone := TRUE;
+        END_IF
+
+    10: // Head down, as soon as it is hot
+        IF HeadIsHot THEN
+            IF SealHead.Extend() THEN NextStep(SequenceStep); END_IF
+        END_IF
+
+    20: // Seal
+        IF StepTimer.ET >= Line.Recipe.SealTime THEN NextStep(SequenceStep); END_IF
+
+    30: // Head up
+        IF SealHead.Retract() THEN
+            FOR i := 1 TO CUPS_PER_ROW DO
+                Line.Rows[Position][i].Foil := TRUE;
+            END_FOR
+            Station.RowDone := TRUE;        // the chain may go on
+            FoilTarget := FoilFeed.Position + PLATE_PITCH;
+            NextStep(SequenceStep);
+        END_IF
+
+    40: // Meanwhile: pull new foil
+        IF FoilFeed.MoveTo(FoilTarget) THEN SetStep(SequenceStep, 0); END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

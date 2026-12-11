@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="CupData" Id="{866137c0-3bba-5034-9480-fd8338805da7}">
+    <Declaration><![CDATA[// What the machine knows about one cup. The data moves along with the cup, see Line.Rows.
+TYPE CupData :
+	STRUCT
+		Present	  : BOOL;  // there is a cup
+		Filled	  : BOOL;  // filling main has filled it
+		AddFilled : BOOL;  // filling add has filled it
+		Weighed	  : BOOL;  // the weight is good
+		Weight	  : LREAL; // g, with the cup
+		Foil	  : BOOL;
+		Lid		  : BOOL;
+		Bad		  : BOOL; // is left in the plate and falls into the bin
+	END_STRUCT
+END_TYPE]]></Declaration>
+  </DUT>
+</TcPlcObject>

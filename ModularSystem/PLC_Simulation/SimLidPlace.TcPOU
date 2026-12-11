@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimLidPlace" Id="{ab45d79b-b768-5284-9523-504a11c58646}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimLidPlace
+VAR
+    LidSeparator : SimCylinder;
+    LidPress     : SimCylinder;
+    LidOnCup     AT %Q* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    StackLow     AT %Q* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    i            : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[LidSeparator();
+LidPress();
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF LidSeparator.Extended AND NOT Sim.LidsEmpty THEN
+        Plates.Cups[POSITION_LID][i].Lid := Plates.Cups[POSITION_LID][i].Present;
+    END_IF
+
+    LidOnCup[i] := Plates.Cups[POSITION_LID_CHECK][i].Lid;
+    StackLow[i] := Sim.LidsLow OR Sim.LidsEmpty;
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

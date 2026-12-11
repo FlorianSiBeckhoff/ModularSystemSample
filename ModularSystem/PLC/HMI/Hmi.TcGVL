@@ -13,10 +13,31 @@ VAR_GLOBAL
     {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
     Modules : ARRAY[1..MAX_MODULES] OF HmiUnit;
 
-    // ---- Extra values of single modules: add them here ----
+    // ---- The same for every device: cylinders, axes, valves, sensors ... ----
+    // Every device takes the next free place by itself, as soon as it is registered.
     {attribute 'TcHmiSymbol.AddSymbol'}
     {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
-    InfeedPartCount : UDINT;
+    Devices : ARRAY[1..MAX_DEVICES] OF HmiDevice;
+
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    DeviceCount : INT;
+
+    // ---- The cup line ----
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    Line : HmiLine;
+
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    Rows : ARRAY[1..LAST_POSITION] OF ARRAY[1..CUPS_PER_ROW] OF CupData;
+
+    // Is used from the next Reset of the machine on
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    Recipe : RecipeData;
+
+    // ---- Extra values of single modules: add them here ----
 END_VAR
 ]]></Declaration>
   </GVL>

@@ -1,0 +1,202 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="IndexerModule" Id="{a032720d-95e4-5d00-b651-a8501043b05b}" SpecialFunc="None">
+    <Declaration><![CDATA[// The plate chain. It carries all rows one plate further, as soon as every station is ready.
+FUNCTION_BLOCK IndexerModule EXTENDS PackMLModule
+VAR
+    // ---- Devices ----
+    PlateChain   : ServoAxis := (Name := 'Plate chain', Velocity := 600, Acceleration := 4000, Jerk := 40000);
+
+    // ---- Internal ----
+    Target       : LREAL;           // mm, where the chain stands after the movement
+    SequenceStep : UDINT;           // 10 = the chain is moving
+    WaitTimer    : TON;
+    CycleTimer   : TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="States" Id="{a001e8dd-fcef-512f-8a55-79da0585227f}" />
+    <Method Name="Aborting" Id="{ecfe5f86-e4ff-5dbe-927c-f9a1094becb7}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Aborting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[PlateChain.Off();
+Aborting := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clearing" Id="{ea5b6a2d-2fd6-5605-83c7-59587ae94f90}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := PlateChain.Reset();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Completing" Id="{f1d28a52-58a2-5b98-ac9b-d1380b1c09d6}" FolderPath="States\">
+      <Declaration><![CDATA[// Go on until the machine is empty
+METHOD Completing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 OR (Line.AllReady AND NOT Line.Empty) THEN
+    MoveChain();
+END_IF
+Completing := Line.Empty AND SequenceStep = 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Execute" Id="{8799563f-8676-5487-be9d-dfd66e2f18d3}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Execute
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 OR Line.AllReady THEN
+    MoveChain();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{59759538-9f85-5419-8df3-82ee47d2adac}" FolderPath="States\">
+      <Declaration><![CDATA[// Finish the movement first
+METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 THEN
+    MoveChain();
+END_IF
+Holding := SequenceStep = 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{8c9853a0-fc48-5a69-a31f-4a5364e0e419}">
+      <Declaration><![CDATA[METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(PlateChain);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{3f89d70e-cf19-5fab-a1fc-a6ea9057b355}">
+      <Declaration><![CDATA[METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Without the chain nothing works: this event is critical and aborts the machine
+IF PlateChain.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.IndexerFault, PlateChain.FaultText);
+END_IF
+
+// A movement that was cut off by Abort (SequenceStep > 0) counts only while the module runs.
+// In Stopped and Aborted the chain stands still, so the tools may be moved by hand.
+// Resetting finishes the movement later, as soon as all tools are out of the way.
+Line.ChainMoving := PlateChain.Moving
+                 OR (SequenceStep > 0
+                     AND Module.State <> E_PMLState.Stopped
+                     AND Module.State <> E_PMLState.Aborted);
+
+// The chain has been waiting for a long time: tell the operator for which module
+WaitTimer(IN := Module.State = E_PMLState.Execute AND SequenceStep = 0 AND Line.WaitingFor <> '', PT := T#10S);
+IF WaitTimer.Q THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.StationNotReady, Line.WaitingFor);
+END_IF
+
+CycleTimer(IN := Module.State = E_PMLState.Execute, PT := T#1H);
+
+IF NOT Line.AllClear THEN
+    PlateChain.Block(CONCAT('A tool is in the way: ', Line.WaitingFor));
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="MoveChain" Id="{7ad26e19-fbbd-5f43-9f4d-3daad2fbd366}">
+      <Declaration><![CDATA[// Moves the chain one plate further. Returns TRUE when it is there.
+METHOD MoveChain : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:  // The next plate, counted from where the chain really is
+        Target := DINT_TO_LREAL(LREAL_TO_DINT(PlateChain.Position / PLATE_PITCH) + 1) * PLATE_PITCH;
+        NextStep(SequenceStep);
+
+    10: // Move
+        IF PlateChain.MoveTo(Target) THEN
+            ShiftRows();
+            SetStep(SequenceStep, 0);
+            MoveChain := TRUE;
+
+            Line.CycleTime := CycleTimer.ET;
+            CycleTimer(IN := FALSE);
+        END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resetting" Id="{e71ba802-e117-5999-89ea-bd5e88b355ac}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Resetting : BOOL
+VAR
+    p : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE Module.Step OF
+    0:  // Switch on
+        IF PlateChain.On() THEN NextStep(Module.Step); END_IF
+
+    10: // Where is the chain?
+        IF SequenceStep > 0 THEN
+            SetStep(Module.Step, 20);           // it was interrupted in the middle of a movement
+        ELSE
+            IF ABS(PlateChain.Position - Target) > 1.0 THEN
+                // It was moved by hand: nobody knows where the cups are, so they are all bad
+                FOR p := 1 TO LAST_POSITION DO
+                    RejectRow(p);
+                END_FOR
+                Target := DINT_TO_LREAL(LREAL_TO_DINT(PlateChain.Position / PLATE_PITCH)) * PLATE_PITCH;
+            END_IF
+            SetStep(Module.Step, 30);
+        END_IF
+
+    20: // Finish the movement, as soon as all tools are out of the way
+        IF Line.AllClear OR PlateChain.Moving THEN
+            MoveChain();
+        END_IF
+        IF SequenceStep = 0 THEN SetStep(Module.Step, 40); END_IF
+
+    30: // A plate has to be exactly below the stations
+        IF Line.AllClear OR PlateChain.Moving THEN
+            IF PlateChain.MoveTo(Target) THEN NextStep(Module.Step); END_IF
+        END_IF
+
+    40: // Ready
+        Resetting := TRUE;
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Stopping" Id="{bae2dfd2-2ecd-5fba-9114-f8c14379d90f}" FolderPath="States\">
+      <Declaration><![CDATA[// Finish the movement first, so that the cups are not lost
+METHOD Stopping : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 THEN
+    MoveChain();
+END_IF
+Stopping := SequenceStep = 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspending" Id="{1ee2f78b-4c2e-5bb6-9d36-469f24fe8887}" FolderPath="States\">
+      <Declaration><![CDATA[// Finish the movement first
+METHOD Suspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep > 0 THEN
+    MoveChain();
+END_IF
+Suspending := SequenceStep = 0;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimWeigh" Id="{6e898f9f-3029-5bdc-8a6a-69e1773708b0}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimWeigh
+VAR
+    ScaleLift : SimCylinder;
+    LoadCell  AT %Q* : ARRAY[1..CUPS_PER_ROW] OF INT;       // 0.01 g
+    i         : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ScaleLift();
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF ScaleLift.Extended AND Plates.Cups[POSITION_WEIGH][i].Present THEN
+        LoadCell[i] := LREAL_TO_INT(LIMIT(-320.0, Plates.Cups[POSITION_WEIGH][i].Weight, 320.0) * 100.0);
+    ELSE
+        LoadCell[i] := 0;
+    END_IF
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

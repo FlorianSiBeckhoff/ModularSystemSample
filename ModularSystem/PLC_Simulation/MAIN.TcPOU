@@ -1,12 +1,31 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="MAIN" Id="{9a7ad832-d39c-4e88-8118-bcb6e8bc307a}" SpecialFunc="None">
-    <Declaration><![CDATA[PROGRAM MAIN
+    <Declaration><![CDATA[// Simulates everything around the PLC: cylinders, sensors, scales, the heater ...
+// The inputs and outputs here are linked to those of the project PLC. Later, real terminals take over:
+// link the PLC to the terminals instead, and this project is not needed any more.
+// The axes are simulated by the motion project (MOTION in the tree). Here they are only watched.
+PROGRAM MAIN
 VAR
+    FillMain : SimFill := (Position := POSITION_FILL_MAIN, HopperIsLow := FALSE);
+    FillAdd  : SimFill := (Position := POSITION_FILL_ADD,  HopperIsLow := FALSE);
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[]]></ST>
+      <ST><![CDATA[FillMain.HopperIsLow := Sim.HopperMainLow;
+FillAdd.HopperIsLow  := Sim.HopperAddLow;
+
+SimMachine();
+SimIndexer();       // first: it moves the cups
+SimCupInfeed();
+FillMain();
+FillAdd();
+SimWeigh();
+SimFoilSeal();
+SimLidPlace();
+SimDischarge();
+SimConveyor();
+]]></ST>
     </Implementation>
   </POU>
 </TcPlcObject>

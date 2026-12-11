@@ -9,5 +9,13 @@ INTERFACE CyclicObject
 METHOD Cyclic
 ]]></Declaration>
     </Method>
+    <Method Name="SetModule" Id="{0a231328-a4cc-4d07-a540-1dd9949205c3}">
+      <Declaration><![CDATA[// Which module does it belong to? Is called by Register.
+METHOD SetModule
+VAR_INPUT
+    Number : INT;       // 0 = the machine itself
+END_VAR
+]]></Declaration>
+    </Method>
   </Itf>
 </TcPlcObject>

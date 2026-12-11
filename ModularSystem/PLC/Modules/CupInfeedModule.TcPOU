@@ -1,0 +1,246 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="CupInfeedModule" Id="{21c28afd-f171-5b60-80fc-349613740cd6}" SpecialFunc="None">
+    <Declaration><![CDATA[// Takes one cup from every stack and puts it into the plates.
+// The cup lifter comes up from below, sucks the cups on and pulls them down into the plates.
+FUNCTION_BLOCK CupInfeedModule EXTENDS StationModule
+VAR
+    // ---- Devices ----
+    Separator     : Cylinder      := (Name := 'Cup separator');
+    Lifter        : Cylinder      := (Name := 'Cup lifter');
+    Vacuum        : DigitalOutput := (Name := 'Vacuum');
+
+    // ---- One per cup of the row ----
+    VacuumReached : ARRAY[1..CUPS_PER_ROW] OF DigitalInput;
+    StackLow      : ARRAY[1..CUPS_PER_ROW] OF DigitalInput;
+    CupInPlate    : ARRAY[1..CUPS_PER_ROW] OF DigitalInput;
+
+    // ---- Internal ----
+    Picked        : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    CupMissed     : BOOL;
+    MissedRows    : INT;            // rows with a missing cup, one after the other
+END_VAR
+VAR CONSTANT
+    MAX_MISSED    : INT := 3;       // then the machine holds
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="States" Id="{808b7f52-5b41-5889-83ce-2c4c77fae42f}" />
+    <Folder Name="Station" Id="{5d964713-2878-54af-863b-70bca91dbb67}" />
+    <Method Name="AllPicked" Id="{a82a6521-e9cd-5cb3-bbf3-47389795ddd1}">
+      <Declaration><![CDATA[// Is there a cup on every sucker?
+METHOD AllPicked : BOOL
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AllPicked := TRUE;
+FOR i := 1 TO CUPS_PER_ROW DO
+    AllPicked := AllPicked AND VacuumReached[i].On;
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckCups" Id="{e9ebb7a0-18e6-55a5-9024-7ad16d8683b0}">
+      <Declaration><![CDATA[// Compares what the sensors see with what should be there.
+METHOD CheckCups
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CupMissed := FALSE;
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF CupInPlate[i].On AND NOT Line.Rows[POSITION_CUP_CHECK][i].Present THEN
+        // Nobody knows where this cup comes from
+        Line.Rows[POSITION_CUP_CHECK][i].Present := TRUE;
+        Line.Rows[POSITION_CUP_CHECK][i].Bad     := TRUE;
+
+    ELSIF Line.Rows[POSITION_CUP_CHECK][i].Present AND NOT CupInPlate[i].On THEN
+        // It was not put in properly
+        Line.Rows[POSITION_CUP_CHECK][i].Present := FALSE;
+        CupMissed := TRUE;
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{8df531f1-245c-5bac-8f8a-914c6e4a335c}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+VAR
+    LifterHome    : BOOL;
+    SeparatorHome : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Vacuum.On     := FALSE;
+LifterHome    := Lifter.Retract();
+SeparatorHome := Separator.Retract();
+GoHome        := LifterHome AND SeparatorHome;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{2a331faa-900f-5dfd-a86e-1feefcd2a953}">
+      <Declaration><![CDATA[METHOD Initialize
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(Separator);
+Register(Lifter);
+Register(Vacuum);
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    VacuumReached[i].Name := 'Vacuum reached';
+    VacuumReached[i].Cup  := i;
+    Register(VacuumReached[i]);
+
+    StackLow[i].Name := 'Cup stack low';
+    StackLow[i].Cup  := i;
+    Register(StackLow[i]);
+
+    CupInPlate[i].Name := 'Cup in the plate';
+    CupInPlate[i].Cup  := i;
+    Register(CupInPlate[i]);
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{d4bf696d-4002-5289-a28f-7a2f6ad26ffa}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := Lifter.Retracted;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{cf2480d1-657f-5bbd-832a-31843c619e8c}">
+      <Declaration><![CDATA[METHOD Monitoring
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Separator.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Separator.FaultText);
+END_IF
+
+IF Lifter.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Lifter.FaultText);
+END_IF
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF StackLow[i].On THEN
+        RaiseEvent(Module, TC_EVENTS.MachineEvents.CupsLow);
+    END_IF
+END_FOR
+
+// Again and again a cup is missing: the operator has to look
+IF MissedRows >= MAX_MISSED THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CupMissing);
+    Module.HoldRequest := TRUE;
+END_IF
+
+IF Line.ChainMoving THEN
+    Lifter.Block('The plate chain is moving');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Starting" Id="{8e0007e1-3d57-5309-8e82-24cabfcae3b3}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Starting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MissedRows := 0;
+Starting   := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{eba8f0bd-2750-5608-82a4-23919eb1d3f1}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Vacuum.On := FALSE;
+Lifter.Off();
+Separator.Off();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unholding" Id="{c58de296-dee6-5567-9f77-b809fb929055}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Unholding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MissedRows := 0;        // the operator has taken care of it
+Unholding  := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{c6503ef3-aaac-5929-ad34-e5a8020713d6}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:
+        NextStep(SequenceStep);
+
+    10: // The row from before is under the sensors now: are the cups there?
+        IF StepTimer.ET > T#50MS THEN
+            CheckCups();
+            IF Module.State = E_PMLState.Completing OR Line.EnoughCups THEN
+                SetStep(SequenceStep, 70);          // production is over: no new cups
+            ELSE
+                NextStep(SequenceStep);
+            END_IF
+        END_IF
+
+    20: // Let one cup of every stack go
+        IF Separator.Extend() THEN NextStep(SequenceStep); END_IF
+
+    30: // Lifter up
+        Vacuum.On := TRUE;
+        IF Lifter.Extend() THEN NextStep(SequenceStep); END_IF
+
+    40: // Wait for the vacuum. A cup that is missing must not stop the machine
+        IF StepTimer.ET > T#500MS OR AllPicked() THEN
+            FOR i := 1 TO CUPS_PER_ROW DO
+                Picked[i] := VacuumReached[i].On;
+            END_FOR
+
+            IF CupMissed OR NOT AllPicked() THEN
+                MissedRows := MissedRows + 1;
+            ELSE
+                MissedRows := 0;
+            END_IF
+            NextStep(SequenceStep);
+        END_IF
+
+    50: // Pull the cups into the plates
+        IF Lifter.Retract() THEN
+            Vacuum.On := FALSE;
+            FOR i := 1 TO CUPS_PER_ROW DO
+                Line.Rows[Position][i].Present := Picked[i];
+            END_FOR
+            NextStep(SequenceStep);
+        END_IF
+
+    60: // Hold the stacks again
+        IF Separator.Retract() THEN NextStep(SequenceStep); END_IF
+
+    70: // Done
+        Station.RowDone := TRUE;
+        SetStep(SequenceStep, 0);
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

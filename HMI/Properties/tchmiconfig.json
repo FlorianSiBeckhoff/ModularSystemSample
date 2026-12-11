@@ -15,7 +15,7 @@
     "websocketSubscriptionMode": null,
     "disableOptionalSystemSubscriptions": false
   },
-  "activeTheme": "Base",
+  "activeTheme": "Base-Dark",
   "themes": {
     "Base-Dark": {
       "resources": [
@@ -55,11 +55,39 @@
       "name": "Fonts/Fonts.css",
       "description": "",
       "type": "Stylesheet"
+    },
+    {
+      "name": "Styles/CupLine.css",
+      "description": "",
+      "type": "Stylesheet"
+    },
+    {
+      "name": "Lib/three-cupline.js",
+      "description": "",
+      "type": "JavaScript"
+    },
+    {
+      "name": "CodeBehind/CupLine3D.js",
+      "description": "",
+      "type": "JavaScript"
+    },
+    {
+      "name": "Functions/FormatTimespan.js",
+      "description": "",
+      "type": "JavaScript"
     }
   ],
   "userControls": [],
   "controls": [],
-  "content": [],
+  "content": [
+    {
+      "url": "Viewer3D.content",
+      "preload": false,
+      "keepAlive": false,
+      "loadSync": false,
+      "preloadBindings": false
+    }
+  ],
   "views": [
     {
       "url": "Desktop.view",
@@ -68,9 +96,80 @@
       "preloadBindings": false
     }
   ],
-  "userFunctions": [],
+  "userFunctions": [
+    {
+      "url": "Functions/FormatTimespan.js"
+    }
+  ],
   "symbols": {
-    "internal": {},
+    "internal": {
+      "SelectedDevice": {
+        "value": 0.0,
+        "type": "tchmi:general#/definitions/Number",
+        "persist": false,
+        "readonly": false
+      },
+      "CalloutVisibility": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "DevicePanelVisibility": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "MessagesVisibility": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "ShowCylinderCommands": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "ShowSwitchCommands": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "ShowAxisCommands": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "ShowNoCommands": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "ShowCardValue": {
+        "value": "Collapsed",
+        "type": "tchmi:framework#/definitions/Visibility",
+        "persist": false,
+        "readonly": false
+      },
+      "ShowGuard": {
+        "value": true,
+        "type": "tchmi:general#/definitions/Boolean",
+        "persist": false,
+        "readonly": false
+      },
+      "CameraView": {
+        "value": "",
+        "type": "tchmi:general#/definitions/String",
+        "persist": false,
+        "readonly": false
+      }
+    },
     "themedResources": {},
     "timer": {},
     "package": {}

@@ -1,0 +1,24 @@
+<div
+  id="Viewer3D"
+  data-tchmi-type="TcHmi.Controls.System.TcHmiContent"
+  data-tchmi-top="0"
+  data-tchmi-left="0"
+  data-tchmi-width="100"
+  data-tchmi-width-unit="%"
+  data-tchmi-height="100"
+  data-tchmi-height-unit="%"
+>
+  <!-- The 3D view of the cup line. CodeBehind/CupLine3D.js draws into the element with the class cupline-stage. -->
+  <div
+    id="Viewer3DHost"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiHtmlHost"
+    data-tchmi-top="0"
+    data-tchmi-left="0"
+    data-tchmi-width="100"
+    data-tchmi-width-unit="%"
+    data-tchmi-height="100"
+    data-tchmi-height-unit="%"
+  >
+    <div class="cupline-stage"></div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimMachine" Id="{da4fb30a-69d3-5a40-b23c-9c47062a7339}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimMachine
+VAR
+    EmergencyStop AT %Q* : BOOL;        // TRUE = not pressed
+    GuardDoors    AT %Q* : BOOL;        // TRUE = closed
+    AirPressure   AT %Q* : BOOL;        // TRUE = good
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[EmergencyStop := NOT Sim.EmergencyStopPressed;
+GuardDoors    := NOT Sim.GuardDoorOpen;
+AirPressure   := NOT Sim.NoAirPressure;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

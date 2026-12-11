@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimConveyor" Id="{d62d70f2-3f3c-5702-8022-1aeb1977a839}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimConveyor
+VAR
+    Motor    AT %I* : BOOL;
+    Overload AT %Q* : BOOL;
+    Full     AT %Q* : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Overload := Sim.BeltOverload;
+Full     := Sim.ConveyorFull;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

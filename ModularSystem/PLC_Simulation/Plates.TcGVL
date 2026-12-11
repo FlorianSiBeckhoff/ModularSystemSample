@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="Plates" Id="{7a38f312-c80c-56a5-bac9-2eafe32952ad}">
+    <Declaration><![CDATA[// The cups that are really in the plates. The PLC does not know this data, it only has its sensors.
+{attribute 'qualified_only'}
+VAR_GLOBAL
+    Cups     : ARRAY[1..LAST_POSITION] OF ARRAY[1..CUPS_PER_ROW] OF SimCup;
+    RowCount : UDINT;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

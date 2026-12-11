@@ -1,0 +1,178 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="LidPlaceModule" Id="{b8652e7a-4d8d-5369-b591-027e3cf1652c}" SpecialFunc="None">
+    <Declaration><![CDATA[// Puts a lid on every cup, presses it on one plate later and checks it one more plate later.
+FUNCTION_BLOCK LidPlaceModule EXTENDS StationModule
+VAR
+    // ---- Devices ----
+    LidSeparator : Cylinder := (Name := 'Lid separator');
+    LidPress     : Cylinder := (Name := 'Lid press');
+
+    // ---- One per cup of the row ----
+    LidOnCup     : ARRAY[1..CUPS_PER_ROW] OF DigitalInput;
+    StackLow     : ARRAY[1..CUPS_PER_ROW] OF DigitalInput;
+
+    // ---- Internal ----
+    UseLid       : BOOL;        // the recipe wants lids
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="Station" Id="{848b116d-0aac-5355-8728-e9f89c5aa939}" />
+    <Method Name="CheckLids" Id="{077e9da0-b302-55ce-983a-671f82d037fd}">
+      <Declaration><![CDATA[// A cup that has lost its lid is bad.
+METHOD CheckLids
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO CUPS_PER_ROW DO
+    IF Line.Rows[POSITION_LID_CHECK][i].Lid AND NOT LidOnCup[i].On THEN
+        Line.Rows[POSITION_LID_CHECK][i].Lid := FALSE;
+        Line.Rows[POSITION_LID_CHECK][i].Bad := TRUE;
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{871b75cf-e278-5279-8b39-86f8e512f196}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+VAR
+    LidsHeld : BOOL;
+    PressUp  : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LidsHeld := LidSeparator.Retract();
+PressUp  := LidPress.Retract();
+GoHome   := LidsHeld AND PressUp;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{415730f4-ff3f-57c2-9512-f1e5dede31a3}">
+      <Declaration><![CDATA[METHOD Initialize
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(LidSeparator);
+Register(LidPress);
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    LidOnCup[i].Name := 'Lid on the cup';
+    LidOnCup[i].Cup  := i;
+    Register(LidOnCup[i]);
+
+    StackLow[i].Name := 'Lid stack low';
+    StackLow[i].Cup  := i;
+    Register(StackLow[i]);
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{ad2cf10c-eede-5ddf-a91e-54c6d970c1ac}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := LidPress.Retracted;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{fb04d40e-93d1-5a51-a881-89bbed963288}">
+      <Declaration><![CDATA[METHOD Monitoring
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF LidSeparator.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, LidSeparator.FaultText);
+END_IF
+
+IF LidPress.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, LidPress.FaultText);
+END_IF
+
+UseLid := Line.Recipe.Seal = SealType.Lid OR Line.Recipe.Seal = SealType.FoilAndLid;
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF StackLow[i].On AND UseLid THEN
+        RaiseEvent(Module, TC_EVENTS.MachineEvents.LidsLow);
+    END_IF
+END_FOR
+
+IF Line.ChainMoving THEN
+    LidPress.Block('The plate chain is moving');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{755b5dec-74c0-5118-80a4-ad7f3b938366}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[LidSeparator.Off();
+LidPress.Off();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{25743b82-9af2-569a-817e-333066da6169}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+VAR
+    i         : INT;
+    LidsOff   : BOOL;
+    PressDown : BOOL;
+    LidsHeld  : BOOL;
+    PressUp   : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:  // Is there anything to do?
+        IF UseLid THEN
+            NextStep(SequenceStep);
+        ELSE
+            Station.RowDone := TRUE;
+        END_IF
+
+    10: // Are the lids still on?
+        IF StepTimer.ET > T#50MS THEN
+            CheckLids();
+            IF RowHasCups(POSITION_LID) OR RowHasCups(POSITION_LID_PRESS) THEN
+                NextStep(SequenceStep);
+            ELSE
+                SetStep(SequenceStep, 40);
+            END_IF
+        END_IF
+
+    20: // Let the lids go, and press on the lids of the row before
+        LidsOff := TRUE;
+        IF RowHasCups(POSITION_LID) THEN
+            LidsOff := LidSeparator.Extend();
+        END_IF
+        PressDown := LidPress.Extend();
+        IF LidsOff AND PressDown THEN NextStep(SequenceStep); END_IF
+
+    30: // Back
+        LidsHeld := LidSeparator.Retract();
+        PressUp  := LidPress.Retract();
+        IF LidsHeld AND PressUp THEN
+            FOR i := 1 TO CUPS_PER_ROW DO
+                Line.Rows[POSITION_LID][i].Lid := Line.Rows[POSITION_LID][i].Present;
+            END_FOR
+            NextStep(SequenceStep);
+        END_IF
+
+    40: // Done
+        Station.RowDone := TRUE;
+        SetStep(SequenceStep, 0);
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -144,6 +144,7 @@ METHOD LinkData : BOOL
       <Implementation>
         <ST><![CDATA[IF Id >= 1 AND Id <= MAX_MODULES THEN
     Module REF= Modules[Id];
+    ModuleNumber := Id;
     LinkData := TRUE;
 ELSIF NOT IdErrorLogged THEN
     IdErrorLogged := TRUE;

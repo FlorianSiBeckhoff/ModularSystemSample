@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DigitalInput" Id="{df560b16-ed39-55e7-a6bc-619fac3c0ec1}" SpecialFunc="None">
+    <Declaration><![CDATA[// One input: a sensor, a switch.
+// How to use it in a module:   IF CupSensor.On THEN ...
+FUNCTION_BLOCK DigitalInput EXTENDS Device
+VAR_OUTPUT
+    On     : BOOL;
+END_VAR
+VAR
+    Signal AT %I* : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="HMI" Id="{074ec868-8119-5063-8283-2871bda5c14e}" />
+    <Method Name="Cyclic" Id="{dda87970-e163-59be-9a9e-64a3a61a662a}">
+      <Declaration><![CDATA[METHOD Cyclic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+On := Signal;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UpdatePanel" Id="{a7f6d9e7-ec9a-57ce-865d-ceff2052e9d1}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD UpdatePanel
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Panel.Kind       := DeviceType.Sensor;
+Panel.On         := Signal;
+Panel.Signals[1] := Signal;
+IF Signal THEN
+    Panel.StatusText := 'On';
+ELSE
+    Panel.StatusText := 'Off';
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -2,9 +2,10 @@
 <TcPlcObject Version="1.1.0.1">
   <GVL Name="MachineData" Id="{dbccbe15-4a46-48ea-8e92-79eefa90b283}">
     <Declaration><![CDATA[// The data of the machine and of all its modules.
-// Example: Machine.State    Modules[ModuleId.Infeed].State
+// Example: Machine.State    Modules[ModuleId.CupInfeed].State
 VAR_GLOBAL CONSTANT
-    MAX_MODULES : INT := 20;    // slots, not every slot has to be used
+    MAX_MODULES : INT := 20;                        // slots, not every slot has to be used
+    MAX_DEVICES : INT := 40 + 12 * CUPS_PER_ROW;    // devices the HMI can show, see Hmi.Devices
 END_VAR
 
 VAR_GLOBAL

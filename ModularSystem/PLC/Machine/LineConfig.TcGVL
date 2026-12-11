@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="LineConfig" Id="{a4f6c802-01ef-53c2-8ffe-a7c0a4366650}">
+    <Declaration><![CDATA[// The size of the cup line. After a change: build, then activate the configuration.
+// If you change a position, also change it in LineConfig of the project PLC_Simulation.
+VAR_GLOBAL CONSTANT
+    // *** How many cups stand side by side in one row? 1 to 12 ***
+    // All lists and all inputs and outputs "per cup" get longer or shorter automatically.
+    CUPS_PER_ROW         : INT := 2;
+
+    // ---- The plate chain. Positions are counted from the infeed ----
+    PLATE_PITCH          : LREAL := 200.0;  // mm from one row to the next
+    POSITION_INFEED      : INT := 1;
+    POSITION_CUP_CHECK   : INT := 2;        // sensors "cup in the plate"
+    POSITION_FILL_MAIN   : INT := 4;
+    POSITION_FILL_ADD    : INT := 6;
+    POSITION_WEIGH       : INT := 8;
+    POSITION_FOIL        : INT := 10;
+    POSITION_LID         : INT := 12;
+    POSITION_LID_PRESS   : INT := 13;
+    POSITION_LID_CHECK   : INT := 14;       // sensors "lid on the cup"
+    POSITION_DISCHARGE   : INT := 16;
+    LAST_POSITION        : INT := 16;       // after this one the plates turn over: what is left falls into the bin
+
+    // ---- Mechanics ----
+    GRAMS_PER_MM         : LREAL := 2.0;    // so much one dosing piston pushes out
+    TRANSFER_DISTANCE    : LREAL := 800.0;  // mm from the plates to the conveyor
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

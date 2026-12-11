@@ -24,6 +24,61 @@
 				<DisplayName TxtId=""><![CDATA[Air pressure is too low]]></DisplayName>
 				<Severity>Critical</Severity>
 			</EventId>
+			<EventId>
+				<Name Id="5">AxisFault</Name>
+				<DisplayName TxtId=""><![CDATA[Axis fault: {0}]]></DisplayName>
+				<Severity>Error</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="6">IndexerFault</Name>
+				<DisplayName TxtId=""><![CDATA[Plate chain: {0}]]></DisplayName>
+				<Severity>Critical</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="7">EmergencyStop</Name>
+				<DisplayName TxtId=""><![CDATA[Emergency stop is pressed]]></DisplayName>
+				<Severity>Critical</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="8">GuardDoorOpen</Name>
+				<DisplayName TxtId=""><![CDATA[A guard door is open]]></DisplayName>
+				<Severity>Critical</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="9">CupsLow</Name>
+				<DisplayName TxtId=""><![CDATA[Put in new cups]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="10">CupMissing</Name>
+				<DisplayName TxtId=""><![CDATA[Cups are missing in the plates]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="11">LidsLow</Name>
+				<DisplayName TxtId=""><![CDATA[Put in new lids]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="12">FoilEmpty</Name>
+				<DisplayName TxtId=""><![CDATA[The foil is torn or empty]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="13">TooManyBadCups</Name>
+				<DisplayName TxtId=""><![CDATA[Too many cups have the wrong weight]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="14">ConveyorFull</Name>
+				<DisplayName TxtId=""><![CDATA[The conveyor is full]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="15">StationNotReady</Name>
+				<DisplayName TxtId=""><![CDATA[The plate chain waits for: {0}]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
 			<Hides>
 				<Hide GUID="{5760DE62-8BD5-4B5F-9006-4B3E7D9A886D}"/>
 			</Hides>

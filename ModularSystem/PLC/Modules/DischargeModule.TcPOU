@@ -1,0 +1,270 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="DischargeModule" Id="{f1d6ebcb-1010-5759-b1e7-7cf06760e623}" SpecialFunc="None">
+    <Declaration><![CDATA[// Takes the good cups out of the plates and puts them on the conveyor. Bad cups stay in the plates.
+FUNCTION_BLOCK DischargeModule EXTENDS StationModule
+VAR
+    // ---- Devices ----
+    Transfer     : ServoAxis := (Name := 'Transfer', Velocity := 1800, Acceleration := 10000, Jerk := 100000,
+                                 MinPosition := 0, MaxPosition := TRANSFER_DISTANCE);
+    GripperLift  : Cylinder  := (Name := 'Gripper lift');
+
+    // ---- One per cup of the row ----
+    Gripper      : ARRAY[1..CUPS_PER_ROW] OF DigitalOutput;
+    CupInGripper : ARRAY[1..CUPS_PER_ROW] OF DigitalInput;
+
+    // ---- Internal ----
+    HasCups      : BOOL;        // there are cups in the grippers
+END_VAR
+VAR CONSTANT
+    AT_PLATES    : LREAL := 0.0;        // mm
+    CLEAR_FROM   : LREAL := 400.0;      // mm, from here on the grippers do not hang over the plates
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Folder Name="States" Id="{0d01e723-6add-5706-9319-bea405d4aa26}" />
+    <Folder Name="Station" Id="{4be50e44-26cf-5320-8119-752b4d6f82a6}" />
+    <Method Name="AnyGoodCup" Id="{fdd143a9-d4ea-5306-83de-e02c74eaafcf}">
+      <Declaration><![CDATA[METHOD AnyGoodCup : BOOL
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO CUPS_PER_ROW DO
+    IF CupIsGood(Line.Rows[Position][i]) THEN
+        AnyGoodCup := TRUE;
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Clearing" Id="{caec14eb-3129-5e33-93ca-85011a90a056}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Clearing : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Clearing := Transfer.Reset();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GoHome" Id="{946ea5b4-15e9-534e-a987-b14a33624908}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD GoHome : BOOL
+VAR
+    GripperUp  : BOOL;
+    TransferOn : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT HasCups THEN
+    OpenGrippers();
+END_IF
+
+GripperUp  := GripperLift.Retract();
+TransferOn := Transfer.On();
+
+IF GripperUp AND TransferOn THEN
+    IF HasCups THEN
+        GoHome := Transfer.Stop();          // goes to the conveyor after the next start
+    ELSE
+        GoHome := Transfer.MoveTo(AT_PLATES);
+    END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{6a854cf9-47aa-42ec-a94b-2111a5a0f542}">
+      <Declaration><![CDATA[// Finish this row first. But if the conveyor stands still already, the cups have to wait in the gripper.
+METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+Holding := Station.RowDone OR (SequenceStep = 60 AND NOT Line.ConveyorReady);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{965fdb7f-4915-5186-9aeb-9df6ae512616}">
+      <Declaration><![CDATA[METHOD Initialize
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(Transfer);
+Register(GripperLift);
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    Gripper[i].Name := 'Gripper';
+    Gripper[i].Cup  := i;
+    Register(Gripper[i]);
+
+    CupInGripper[i].Name := 'Cup in the gripper';
+    CupInGripper[i].Cup  := i;
+    Register(CupInGripper[i]);
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsClear" Id="{0f1baed9-98bb-5346-a7c5-a81016b9e973}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD IsClear : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsClear := GripperLift.Retracted OR Transfer.Position > CLEAR_FROM;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Monitoring" Id="{da26f758-5f2e-50e1-b8da-a0fb4d45a1c5}">
+      <Declaration><![CDATA[METHOD Monitoring
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Transfer.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, Transfer.FaultText);
+END_IF
+
+IF GripperLift.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, GripperLift.FaultText);
+END_IF
+
+// The batch is finished
+IF Line.Recipe.BatchSize > 0 AND Line.GoodCups >= Line.Recipe.BatchSize THEN
+    Module.CompleteRequest := TRUE;
+END_IF
+
+IF NOT GripperLift.Retracted THEN
+    Transfer.Block('The gripper is down');
+END_IF
+
+IF Line.ChainMoving AND Transfer.Position < CLEAR_FROM THEN
+    GripperLift.Block('The plate chain is moving');
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="OpenGrippers" Id="{b7d41353-9ecc-569c-9a34-d283270a3516}">
+      <Declaration><![CDATA[METHOD OpenGrippers
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO CUPS_PER_ROW DO
+    Gripper[i].On := FALSE;
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resetting" Id="{9a358328-4c00-4323-94fc-51e10762846b}">
+      <Declaration><![CDATA[METHOD Resetting : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF SequenceStep >= 10 AND SequenceStep <= 30 AND NOT Station.RowDone THEN
+    RejectRow(Position);            // interrupted while taking the cups: they are bad
+    Station.RowDone := TRUE;
+END_IF
+SequenceStep := 0;
+
+Resetting := GoHome();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Suspending" Id="{68e601fc-322a-457f-b8a0-64c0b89252da}">
+      <Declaration><![CDATA[// Like Holding
+METHOD Suspending : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+Suspending := Station.RowDone OR (SequenceStep = 60 AND NOT Line.ConveyorReady);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{833e41fd-5ac0-5d4d-8c3f-ed004425d410}" FolderPath="Station\">
+      <Declaration><![CDATA[// The grippers stay as they are, so that no cup falls down
+METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[GripperLift.Off();
+Transfer.Off();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="WorkOnRow" Id="{6e745439-737d-53f8-ad23-03081be65c14}" FolderPath="Station\">
+      <Declaration><![CDATA[METHOD WorkOnRow
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE SequenceStep OF
+    0:  // Is there anything to take?
+        IF HasCups THEN
+            SetStep(SequenceStep, 50);      // still from before the stop
+        ELSIF AnyGoodCup() THEN
+            NextStep(SequenceStep);
+        ELSE
+            Station.RowDone := TRUE;
+        END_IF
+
+    10: // Gripper down
+        IF GripperLift.Extend() THEN NextStep(SequenceStep); END_IF
+
+    20: // Grip the good cups
+        FOR i := 1 TO CUPS_PER_ROW DO
+            Gripper[i].On := CupIsGood(Line.Rows[Position][i]);
+        END_FOR
+        IF StepTimer.ET > T#150MS THEN NextStep(SequenceStep); END_IF
+
+    30: // Gripper up. From now on the cups are out of the plates
+        IF GripperLift.Retract() THEN
+            FOR i := 1 TO CUPS_PER_ROW DO
+                IF CupInGripper[i].On THEN
+                    Line.Rows[Position][i].Present := FALSE;
+                    Line.CupsInGripper := Line.CupsInGripper + 1;
+                    HasCups := TRUE;
+                END_IF
+            END_FOR
+            Station.RowDone := TRUE;        // the chain may go on
+            NextStep(SequenceStep);
+        END_IF
+
+    40: // Nothing in the grippers?
+        IF HasCups THEN
+            NextStep(SequenceStep);
+        ELSE
+            OpenGrippers();
+            SetStep(SequenceStep, 0);
+        END_IF
+
+    50: // To the conveyor
+        IF Transfer.MoveTo(TRANSFER_DISTANCE) THEN NextStep(SequenceStep); END_IF
+
+    60: // Down, as soon as the conveyor runs
+        IF Line.ConveyorReady THEN
+            IF GripperLift.Extend() THEN NextStep(SequenceStep); END_IF
+        END_IF
+
+    70: // Let go
+        FOR i := 1 TO CUPS_PER_ROW DO
+            IF CupInGripper[i].On THEN
+                Line.GoodCups := Line.GoodCups + 1;
+            END_IF
+        END_FOR
+        HasCups := FALSE;
+        Line.CupsInGripper := 0;
+        OpenGrippers();
+        NextStep(SequenceStep);
+
+    80: // Up again
+        IF StepTimer.ET > T#100MS THEN
+            IF GripperLift.Retract() THEN NextStep(SequenceStep); END_IF
+        END_IF
+
+    90: // Back to the plates
+        IF Transfer.MoveTo(AT_PLATES) THEN SetStep(SequenceStep, 0); END_IF
+END_CASE
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

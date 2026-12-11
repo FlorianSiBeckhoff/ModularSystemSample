@@ -1,0 +1,97 @@
+/* Cup line HMI - only what the control attributes cannot do.
+   Colours, sizes and corner radius of the controls are attributes in Desktop.view.
+   TcHMI writes a class name "glass" from the attribute Class Names as "tchmi-class-glass". */
+
+/* the page behind the 3D view */
+#Desktop {
+    background: #16171a;
+}
+
+/* the system font, like the draft (Segoe UI on Windows, SF Pro on Apple) */
+#Desktop .tchmi-control,
+#Desktop .tchmi-control * {
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+}
+
+/* Class Names "glass": frosted glass panel (the colour is the Background Color of the container).
+   The blur is drawn again for every frame of the 3D view behind it: keep it small. */
+.tchmi-class-glass {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 0.5px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Class Names "pill", "round", "chip": buttons that react like the draft */
+.tchmi-class-pill,
+.tchmi-class-round,
+.tchmi-class-chip {
+    transition: transform 0.12s ease, filter 0.15s ease, opacity 0.2s ease;
+}
+.tchmi-class-pill:active:not(.tchmi-control-disabled),
+.tchmi-class-round:active:not(.tchmi-control-disabled) {
+    transform: scale(0.96);
+}
+.tchmi-class-pill:hover:not(.tchmi-control-disabled),
+.tchmi-class-round:hover:not(.tchmi-control-disabled) {
+    filter: brightness(1.18);
+}
+.tchmi-class-round:hover:not(.tchmi-control-disabled),
+.tchmi-class-chip:hover {
+    background-color: rgba(120, 120, 128, 0.14) !important;
+}
+/* buttons that cannot be pressed now */
+.tchmi-class-pill.tchmi-control-disabled,
+.tchmi-class-round.tchmi-control-disabled {
+    opacity: 0.32;
+}
+/* the guard button is light while the guard is shown */
+.tchmi-class-round.tchmi-toggle-button-active,
+.tchmi-class-round[data-tchmi-toggle-state="Active"] {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Class Names "passthrough": texts on top of a button; the click goes to the button */
+.tchmi-class-passthrough {
+    pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ the 3D view in Viewer3D.content */
+.cupline-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #16171a;
+}
+.cupline-stage.hover {
+    cursor: pointer;
+}
+.cupline-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+/* the line from the selected part to its status card */
+.cupline-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.cupline-label {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(34, 34, 37, 0.80);
+    border: 0.5px solid rgba(255, 255, 255, 0.13);
+    color: #f5f5f7;
+    font: 600 13px/1.2 "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
+    pointer-events: none;
+    white-space: nowrap;
+}

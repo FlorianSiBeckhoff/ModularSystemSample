@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimCupInfeed" Id="{6d62ea14-c736-56cc-9ad5-c7281ecf2e22}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimCupInfeed
+VAR
+    Separator     : SimCylinder;
+    Lifter        : SimCylinder;
+
+    Vacuum        AT %I* : BOOL;
+    VacuumReached AT %Q* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    StackLow      AT %Q* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+    CupInPlate    AT %Q* : ARRAY[1..CUPS_PER_ROW] OF BOOL;
+
+    OnLifter      : ARRAY[1..CUPS_PER_ROW] OF BOOL;     // a cup hangs on the sucker
+    i             : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Separator();
+Lifter();
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    // At the top: sucks a cup out of the stack
+    IF Lifter.Extended AND Separator.Extended AND Vacuum AND NOT Sim.CupsEmpty THEN
+        OnLifter[i] := TRUE;
+    END_IF
+
+    // At the bottom, without vacuum: the cup stays in the plate
+    IF OnLifter[i] AND NOT Vacuum THEN
+        OnLifter[i] := FALSE;
+        IF Lifter.Retracted THEN
+            Plates.Cups[POSITION_INFEED][i].Present    := TRUE;
+            Plates.Cups[POSITION_INFEED][i].Weight     := 12.0;
+            Plates.Cups[POSITION_INFEED][i].FillFactor := 1.0;
+            Plates.Cups[POSITION_INFEED][i].Foil       := FALSE;
+            Plates.Cups[POSITION_INFEED][i].Lid        := FALSE;
+
+            IF i = 1 THEN
+                Plates.RowCount := Plates.RowCount + 1;
+                IF Sim.BadRowEvery > 0 THEN
+                    IF Plates.RowCount MOD Sim.BadRowEvery = 0 THEN
+                        Plates.Cups[POSITION_INFEED][i].FillFactor := 0.85;
+                    END_IF
+                END_IF
+            END_IF
+        END_IF
+    END_IF
+
+    VacuumReached[i] := OnLifter[i];
+    StackLow[i]      := Sim.CupsLow OR Sim.CupsEmpty;
+    CupInPlate[i]    := Plates.Cups[POSITION_CUP_CHECK][i].Present;
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

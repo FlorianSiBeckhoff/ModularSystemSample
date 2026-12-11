@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="LineConfig" Id="{06f25840-b3c3-4ddc-a354-661f3fcc1fb8}">
+    <Declaration><![CDATA[// The positions of the stations, as in LineConfig of the project PLC.
+// After a change of the positions there: make the same change here.
+VAR_GLOBAL CONSTANT
+    // Always 12: the simulation is ready for every machine. Set the real number in the project PLC.
+    CUPS_PER_ROW         : INT := 12;
+
+    // ---- The plate chain. Positions are counted from the infeed ----
+    PLATE_PITCH          : LREAL := 200.0;  // mm from one row to the next
+    POSITION_INFEED      : INT := 1;
+    POSITION_CUP_CHECK   : INT := 2;        // sensors "cup in the plate"
+    POSITION_FILL_MAIN   : INT := 4;
+    POSITION_FILL_ADD    : INT := 6;
+    POSITION_WEIGH       : INT := 8;
+    POSITION_FOIL        : INT := 10;
+    POSITION_LID         : INT := 12;
+    POSITION_LID_PRESS   : INT := 13;
+    POSITION_LID_CHECK   : INT := 14;       // sensors "lid on the cup"
+    POSITION_DISCHARGE   : INT := 16;
+    LAST_POSITION        : INT := 16;       // after this one the plates turn over: what is left falls into the bin
+
+    // ---- Mechanics ----
+    GRAMS_PER_MM         : LREAL := 2.0;    // so much one dosing piston pushes out
+    TRANSFER_DISTANCE    : LREAL := 800.0;  // mm from the plates to the conveyor
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

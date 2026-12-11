@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ShiftRows" Id="{dd352912-2c35-5d88-af4a-bb32b1097111}" SpecialFunc="None">
+    <Declaration><![CDATA[// The plate chain has moved by one plate: so does the data of the cups.
+FUNCTION ShiftRows
+VAR
+    i        : INT;
+    p        : INT;
+    EmptyCup : CupData;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// What is still in the last plate falls into the bin now
+FOR i := 1 TO CUPS_PER_ROW DO
+    IF Line.Rows[LAST_POSITION][i].Present THEN
+        Line.BadCups := Line.BadCups + 1;
+    END_IF
+END_FOR
+
+FOR p := LAST_POSITION TO 2 BY -1 DO
+    Line.Rows[p] := Line.Rows[p - 1];
+END_FOR
+
+FOR i := 1 TO CUPS_PER_ROW DO
+    Line.Rows[1][i] := EmptyCup;
+END_FOR
+
+// New row, new work for every station
+FOR i := 1 TO MAX_MODULES DO
+    Line.Stations[i].RowDone := FALSE;
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

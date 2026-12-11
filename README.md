@@ -22,4 +22,4 @@ It explains step by step:
 1. Open `ModularSystem.sln` and build.
 2. Follow chapter 2 of the documentation, "Run the sample first".
 
-The code has not been tested on a controller yet.
+The code has been tested with the simulation on a TwinCAT PC, but not on a real machine yet.

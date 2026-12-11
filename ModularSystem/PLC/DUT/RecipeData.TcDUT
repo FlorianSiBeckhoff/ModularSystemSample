@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="RecipeData" Id="{429b9d65-213c-58ba-a2cf-d5ce985852f8}">
+    <Declaration><![CDATA[// What the machine makes
+TYPE RecipeData :
+STRUCT
+    Seal            : SealType := SealType.FoilAndLid;
+    CupWeight       : LREAL := 12.0;        // g, the empty cup
+    MainAmount      : LREAL := 200.0;       // g
+    AddAmount       : LREAL := 38.0;        // g
+    Tolerance       : LREAL := 6.0;         // g, more or less is bad
+    SealTemperature : LREAL := 180.0;       // degrees C
+    SealTime        : TIME  := T#600MS;
+    BatchSize       : UDINT := 0;           // the machine completes after so many good cups, 0 = never
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

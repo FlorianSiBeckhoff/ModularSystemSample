@@ -1,0 +1,88 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="LineControl" Id="{459a00ff-ea56-575b-860e-bd6499d89f7a}" SpecialFunc="None">
+    <Declaration><![CDATA[// Brings the stations and the plate chain together. Is called in every scan, before the modules.
+PROGRAM LineControl
+VAR
+    BatchFinished : BOOL;
+    Working       : BOOL;
+    CupsOnTheWay  : UDINT;      // good cups in the machine
+    i             : INT;
+    p             : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// ======== 1. A reset of the machine takes over the recipe ========
+IF Machine.State = E_PMLState.Resetting THEN
+    Line.Recipe := Hmi.Recipe;
+    IF BatchFinished THEN
+        BatchFinished := FALSE;
+        Line.GoodCups := 0;
+        Line.BadCups  := 0;
+    END_IF
+END_IF
+
+IF Machine.State = E_PMLState.Completed THEN
+    BatchFinished := TRUE;
+END_IF
+
+
+// ======== 2. May the plate chain move? ========
+Line.AllClear   := TRUE;
+Line.AllReady   := TRUE;
+Line.WaitingFor := '';
+
+FOR i := 1 TO MAX_MODULES DO
+    IF Modules[i].Installed AND Line.Stations[i].IsStation THEN
+
+        // A module that does not run only has to be out of the way
+        CASE Modules[i].State OF
+            E_PMLState.Undefined,
+            E_PMLState.Aborting,
+            E_PMLState.Aborted,
+            E_PMLState.Clearing,
+            E_PMLState.Stopped,
+            E_PMLState.Idle:
+                Working := FALSE;
+        ELSE
+            Working := TRUE;
+        END_CASE
+
+        IF NOT Line.Stations[i].Clear THEN
+            Line.AllClear := FALSE;
+        END_IF
+
+        IF NOT Line.Stations[i].Clear OR (Working AND NOT Line.Stations[i].RowDone) THEN
+            Line.AllReady   := FALSE;
+            Line.WaitingFor := Modules[i].Name;
+        END_IF
+    END_IF
+END_FOR
+
+
+// ======== 3. Are there any cups? ========
+Line.Empty   := TRUE;
+CupsOnTheWay := Line.CupsInGripper;
+
+FOR p := 1 TO LAST_POSITION DO
+    FOR i := 1 TO CUPS_PER_ROW DO
+        IF Line.Rows[p][i].Present THEN
+            Line.Empty := FALSE;
+            IF NOT Line.Rows[p][i].Bad THEN
+                CupsOnTheWay := CupsOnTheWay + 1;
+            END_IF
+        END_IF
+    END_FOR
+END_FOR
+
+// A cup that turns out to be bad later is replaced: then there are not enough any more
+Line.EnoughCups := Line.Recipe.BatchSize > 0 AND Line.GoodCups + CupsOnTheWay >= Line.Recipe.BatchSize;
+
+// Without a conveyor the cups can always be put down
+IF NOT Modules[ModuleId.Conveyor].Installed THEN
+    Line.ConveyorReady := TRUE;
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

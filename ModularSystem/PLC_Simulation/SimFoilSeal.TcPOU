@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimFoilSeal" Id="{a1f75972-102c-5571-86e6-acd48a62bb8c}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM SimFoilSeal
+VAR
+    SealHead        : SimCylinder;
+    Heater          AT %I* : BOOL;
+    HeadTemperature AT %Q* : INT;           // 0.01 degrees C
+    FoilEmpty       AT %Q* : BOOL;
+
+    Temperature     : LREAL := 20.0;        // degrees C
+    i               : INT;
+END_VAR
+VAR CONSTANT
+    HEAT_UP         : LREAL := 0.15;        // per cycle: hot after about 12 s
+    COOL_DOWN       : LREAL := 0.0005;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[SealHead();
+
+IF Heater THEN
+    Temperature := Temperature + HEAT_UP;
+END_IF
+Temperature     := Temperature - (Temperature - 20.0) * COOL_DOWN;
+Temperature     := LIMIT(0.0, Temperature, 300.0);
+HeadTemperature := LREAL_TO_INT(Temperature * 100.0);
+FoilEmpty       := Sim.FoilTorn;
+
+IF SealHead.Extended AND Temperature > 150.0 THEN
+    FOR i := 1 TO CUPS_PER_ROW DO
+        Plates.Cups[POSITION_FOIL][i].Foil := Plates.Cups[POSITION_FOIL][i].Present;
+    END_FOR
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

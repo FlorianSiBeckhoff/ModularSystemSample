@@ -1,0 +1,31 @@
+{
+  "$schema": "../../Packages/Beckhoff.TwinCAT.HMI.Framework.14.9.48/runtimes/native1.12-tchmi/Schema/FunctionDescription.Schema.json",
+  "apiVersion": 1,
+  "dependencyFiles": [
+    {
+      "name": "FormatTimespan.js",
+      "type": "JavaScript"
+    }
+  ],
+  "function": {
+    "name": "FormatTimespan",
+    "namespace": "TcHmi.Functions.CupLine",
+    "displayName": "FormatTimespan",
+    "visible": true,
+    "description": "Shows a PLC TIME as short text, e.g. 2.66 s or 1:30 min.",
+    "category": "Formatting",
+    "returnValue": {
+      "type": "tchmi:general#/definitions/String"
+    },
+    "arguments": [
+      {
+        "name": "value",
+        "displayName": "Value",
+        "type": "tchmi:general#/definitions/String",
+        "description": "Time span (ISO 8601), e.g. from a PLC variable of type TIME",
+        "required": true,
+        "bindable": true
+      }
+    ]
+  }
+}

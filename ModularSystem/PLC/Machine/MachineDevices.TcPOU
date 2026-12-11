@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MachineDevices" Id="{08d1aef8-ebe8-50f3-91e8-a6a00c8398b9}" SpecialFunc="None">
+    <Declaration><![CDATA[// Devices that belong to no module: emergency stop, guard doors, air and the stack light.
+FUNCTION_BLOCK MachineDevices EXTENDS ComponentBase
+VAR
+    // ---- Inputs: TRUE = everything is all right. A broken wire stops the machine ----
+    // Emergency stop and doors come from the safety controller. The PLC only shows them.
+    EmergencyStop : DigitalInput  := (Name := 'Emergency stop');
+    GuardDoors    : DigitalInput  := (Name := 'Guard doors');
+    AirPressure   : DigitalInput  := (Name := 'Air pressure');
+
+    // ---- Stack light ----
+    RedLamp       : DigitalOutput := (Name := 'Red lamp');
+    YellowLamp    : DigitalOutput := (Name := 'Yellow lamp');
+    GreenLamp     : DigitalOutput := (Name := 'Green lamp');
+
+    AnyLeftOut    : BOOL;       // a module has aborted alone
+    StartUpTimer  : TON;        // right after the start the inputs are not there yet
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+]]></ST>
+    </Implementation>
+    <Method Name="Cyclic" Id="{55bc21c2-a90a-5aec-abbb-9ee939823f72}">
+      <Declaration><![CDATA[METHOD Cyclic
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.Cyclic();
+
+// ---- Events of the whole machine ----
+StartUpTimer(IN := TRUE, PT := T#2S);
+
+IF StartUpTimer.Q AND NOT EmergencyStop.On THEN
+    RaiseEvent(Machine, TC_EVENTS.MachineEvents.EmergencyStop);
+END_IF
+
+IF StartUpTimer.Q AND NOT GuardDoors.On THEN
+    RaiseEvent(Machine, TC_EVENTS.MachineEvents.GuardDoorOpen);
+END_IF
+
+IF StartUpTimer.Q AND NOT AirPressure.On THEN
+    RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);
+END_IF
+
+// ---- Stack light. In manual mode the operator can test the lamps ----
+AnyLeftOut := FALSE;
+FOR i := 1 TO MAX_MODULES DO
+    AnyLeftOut := AnyLeftOut OR Modules[i].LeftOut;
+END_FOR
+
+IF NOT RedLamp.ManualEnabled THEN
+    RedLamp.On    := Machine.State = E_PMLState.Aborting OR Machine.State = E_PMLState.Aborted;
+    YellowLamp.On := Machine.State = E_PMLState.Held OR Machine.State = E_PMLState.Suspended OR AnyLeftOut;
+    GreenLamp.On  := Machine.State = E_PMLState.Execute;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Initialize" Id="{2f4b74c6-6474-5fae-8c32-e6dc444df638}">
+      <Declaration><![CDATA[METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(EmergencyStop);
+Register(GuardDoors);
+Register(AirPressure);
+Register(RedLamp);
+Register(YellowLamp);
+Register(GreenLamp);
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

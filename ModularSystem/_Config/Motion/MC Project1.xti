@@ -73,15 +73,41 @@
 				</Parameter>
 				<Parameter HideParameter="true" ReadOnly="true">
 					<Name>DataAreaSizes</Name>
-					<BitSize>0</BitSize>
+					<BitSize>256</BitSize>
 					<BaseType GUID="{C636B456-B483-42A5-BD8A-58753433F375}" Namespace="IO">TcIoDataAreaSize</BaseType>
 					<ArrayInfo>
 						<LBound>0</LBound>
-						<Elements Min="0" MaxUnbounded="true">0</Elements>
+						<Elements Min="0" MaxUnbounded="true">4</Elements>
 					</ArrayInfo>
 					<PTCID>#x0300002a</PTCID>
 				</Parameter>
 			</Parameters>
+			<DataAreas>
+				<DataArea>
+					<AreaNo AreaType="InputDst" AllowChildAreas="true">0</AreaNo>
+					<Name>PlcToMc</Name>
+					<ContextId>0</ContextId>
+					<ByteSize X64="40">20</ByteSize>
+				</DataArea>
+				<DataArea>
+					<AreaNo AreaType="OutputSrc" AllowChildAreas="true">1</AreaNo>
+					<Name>McToPlc</Name>
+					<ContextId>0</ContextId>
+					<ByteSize X64="120">60</ByteSize>
+				</DataArea>
+				<DataArea>
+					<AreaNo AreaType="OutputSrc">2</AreaNo>
+					<Name>FromPlc</Name>
+					<ContextId>0</ContextId>
+					<ByteSize X64="40">20</ByteSize>
+				</DataArea>
+				<DataArea>
+					<AreaNo AreaType="InputDst">3</AreaNo>
+					<Name>ToPlc</Name>
+					<ContextId>0</ContextId>
+					<ByteSize X64="120">60</ByteSize>
+				</DataArea>
+			</DataAreas>
 			<Properties>
 				<Property>
 					<Name>TcViewId</Name>
@@ -153,8 +179,41 @@
 						<Name>Job-Task OID (MJT)</Name>
 						<Value>33620048</Value>
 					</Value>
+					<Value>
+						<Name>DataAreaSizes[0].size</Name>
+						<Value>40</Value>
+					</Value>
+					<Value>
+						<Name>DataAreaSizes[1].area</Name>
+						<Value>1</Value>
+					</Value>
+					<Value>
+						<Name>DataAreaSizes[1].size</Name>
+						<Value>120</Value>
+					</Value>
+					<Value>
+						<Name>DataAreaSizes[2].area</Name>
+						<Value>2</Value>
+					</Value>
+					<Value>
+						<Name>DataAreaSizes[2].size</Name>
+						<Value>40</Value>
+					</Value>
+					<Value>
+						<Name>DataAreaSizes[3].area</Name>
+						<Value>3</Value>
+					</Value>
+					<Value>
+						<Name>DataAreaSizes[3].size</Name>
+						<Value>120</Value>
+					</Value>
 				</ParameterValues>
 			</TmcDesc>
 		</Instance>
+		<Axis File="PlateChain (Axis).xti"/>
+		<Axis File="DosingMain (Axis).xti"/>
+		<Axis File="DosingAdd (Axis).xti"/>
+		<Axis File="FoilFeed (Axis).xti"/>
+		<Axis File="Transfer (Axis).xti"/>
 	</MC>
 </TcSmItem>

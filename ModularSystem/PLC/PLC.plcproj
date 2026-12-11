@@ -54,13 +54,7 @@
     <Compile Include="MAIN.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Modules\InfeedModule.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="Modules\ModuleTemplate.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Modules\OutfeedModule.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="PlcTask.TcTTO">
@@ -126,6 +120,99 @@
     <Compile Include="_Internal\Trace\TraceSettings.TcGVL">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Machine\LineConfig.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Machine\Line.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\CupData.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\StationData.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\RecipeData.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\SealType.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\DeviceType.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\DeviceCommand.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\HmiDevice.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUT\HmiLine.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Machine\LineControl.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Machine\MachineDevices.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Base\Device.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Base\ManualAllowed.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Components\DigitalOutput.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Components\DigitalInput.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Components\AnalogInput.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Components\ServoAxis.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Line\StationModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Line\RejectRow.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Line\RowHasCups.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Line\ShiftRows.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Line\CupIsGood.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\CupInfeedModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\IndexerModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\FillModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\WeighModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\FoilSealModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\LidPlaceModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\DischargeModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Modules\ConveyorModule.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc2_Standard">
@@ -135,6 +222,14 @@
     <PlaceholderReference Include="Tc2_System">
       <DefaultResolution>Tc2_System, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc2_System</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Mc3Base">
+      <DefaultResolution>Tc3_Mc3Base, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Mc3Base</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Mc3Ptp">
+      <DefaultResolution>Tc3_Mc3Ptp, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Mc3Ptp</Namespace>
     </PlaceholderReference>
     <PlaceholderReference Include="Tc3_Module">
       <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
@@ -151,6 +246,7 @@
     <Folder Include="_Internal" />
     <Folder Include="_Internal\Base" />
     <Folder Include="_Internal\Events" />
+    <Folder Include="_Internal\Line" />
     <Folder Include="_Internal\PackML" />
     <Folder Include="_Internal\Steps" />
     <Folder Include="_Internal\Trace" />
@@ -204,7 +300,10 @@
               <d n="Values" t="Hashtable" />
             </o>
           </d>
-          <d n="Values" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>PerformStaticAnalyse</v>
+            <v>False</v>
+          </d>
         </o>
         <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
         <o>

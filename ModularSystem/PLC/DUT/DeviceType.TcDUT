@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="DeviceType" Id="{fc0bc441-4347-5626-86fa-8db143a9ba1a}">
+    <Declaration><![CDATA[// The HMI uses it to choose the right panel for a device.
+{attribute 'qualified_only'}
+TYPE DeviceType :
+(
+    Unknown  := 0,
+    Cylinder := 1,
+    Axis     := 2,
+    Motor    := 3,
+    Output   := 4,      // valve, heater, lamp ...
+    Sensor   := 5,
+    Analog   := 6
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

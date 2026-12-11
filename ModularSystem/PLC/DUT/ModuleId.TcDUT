@@ -5,8 +5,15 @@
 {attribute 'qualified_only'}
 TYPE ModuleId :
 (
-    Infeed  := 1,
-    Outfeed := 2
+    CupInfeed := 1,
+    Indexer   := 2,
+    FillMain  := 3,
+    FillAdd   := 4,
+    Weigh     := 5,
+    FoilSeal  := 6,
+    LidPlace  := 7,
+    Discharge := 8,
+    Conveyor  := 9
 );
 END_TYPE
 ]]></Declaration>

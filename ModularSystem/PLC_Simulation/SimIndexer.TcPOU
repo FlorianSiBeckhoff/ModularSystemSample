@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="SimIndexer" Id="{455d5f85-6c6e-55ff-b70d-fd3b356606cd}" SpecialFunc="None">
+    <Declaration><![CDATA[// The plate chain: moves the cups along when the axis moves
+PROGRAM SimIndexer
+VAR
+    PlateChain : AXIS_REF;      // the same axis as in the PLC, only to read its position
+    FirstScan  : BOOL := TRUE;
+    Plate      : DINT;
+    NewPlate   : DINT;
+    i          : INT;
+    p          : INT;
+    EmptyCup   : SimCup;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT __ISVALIDREF(PlateChain.McToPlc.Act) THEN
+    RETURN;
+END_IF
+
+NewPlate := LREAL_TO_DINT(PlateChain.McToPlc.Act.Position / PLATE_PITCH);
+
+IF NewPlate = Plate + 1 AND NOT FirstScan THEN
+    FOR p := LAST_POSITION TO 2 BY -1 DO
+        Plates.Cups[p] := Plates.Cups[p - 1];
+    END_FOR
+    FOR i := 1 TO CUPS_PER_ROW DO
+        Plates.Cups[1][i] := EmptyCup;
+    END_FOR
+END_IF
+
+Plate     := NewPlate;
+FirstScan := FALSE;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

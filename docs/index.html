@@ -210,14 +210,14 @@ svg .head { fill: var(--muted); }
 <h1>Configure your machine</h1>
 <p class="lead">How to get from this sample to your own machine. You fill in lists and write normal IF and CASE code. You need no object-oriented programming for it.</p>
 
-<div class="note warn"><strong>Not tested on a controller yet</strong><p>The code compiles. Do the first tests without drives and air.</p></div>
+<div class="note warn"><strong>Tested with the simulation only</strong><p>The sample runs on a TwinCAT PC with simulated axes and I/O. It has not run on a real machine yet. Do the first tests without drives and air.</p></div>
 
 <section id="how-it-works">
 <h2>How it works</h2>
 <p>A machine consists of modules. Not every machine has every module: one list decides what is installed. The machine and every module run on PackML.</p>
 
 <figure class="pic">
-<svg viewBox="0 0 780 345" role="img" aria-label="The HMI is connected to the machine. The machine sends commands down to its modules Infeed, Outfeed and your module. The modules send reports up. Each module has its own components.">
+<svg viewBox="0 0 780 345" role="img" aria-label="The HMI is connected to the machine. The machine sends commands down to its modules Cup infeed, Filling main and your module. The modules send reports up. Each module has its own components.">
   <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="box" x="20" y="25" width="150" height="62" rx="8"/>
   <text class="t" x="95" y="52" text-anchor="middle">HMI</text><text class="m" x="95" y="73" text-anchor="middle">screens</text>
@@ -229,18 +229,37 @@ svg .head { fill: var(--muted); }
   <path class="line" d="M140 140V188" marker-end="url(#ar)"/><path class="line" d="M390 140V188" marker-end="url(#ar)"/><path class="line" d="M640 140V188" marker-end="url(#ar)"/>
   <path class="line dash" d="M450 188V94" marker-end="url(#ar)"/>
   <text class="m" x="350" y="122" text-anchor="end">commands go down</text><text class="m" x="462" y="122">reports go up</text>
-  <rect class="box" x="40" y="190" width="200" height="62" rx="8"/><text class="t" x="140" y="217" text-anchor="middle">Infeed</text><text class="m" x="140" y="238" text-anchor="middle">module, PackML</text>
-  <rect class="box" x="290" y="190" width="200" height="62" rx="8"/><text class="t" x="390" y="217" text-anchor="middle">Outfeed</text><text class="m" x="390" y="238" text-anchor="middle">module, PackML</text>
+  <rect class="box" x="40" y="190" width="200" height="62" rx="8"/><text class="t" x="140" y="217" text-anchor="middle">Cup infeed</text><text class="m" x="140" y="238" text-anchor="middle">module, PackML</text>
+  <rect class="box" x="290" y="190" width="200" height="62" rx="8"/><text class="t" x="390" y="217" text-anchor="middle">Filling main</text><text class="m" x="390" y="238" text-anchor="middle">module, PackML</text>
   <rect class="box dash" x="540" y="190" width="200" height="62" rx="8"/><text class="t" x="640" y="217" text-anchor="middle">Your module</text><text class="m" x="640" y="238" text-anchor="middle">module, PackML</text>
   <path class="line" d="M140 252V285M390 252V285M640 252V285"/>
-  <rect class="box" x="80" y="285" width="120" height="42" rx="8"/><text x="140" y="311" text-anchor="middle">Belt</text>
-  <rect class="box" x="330" y="285" width="120" height="42" rx="8"/><text x="390" y="311" text-anchor="middle">Belt</text>
+  <rect class="box" x="80" y="285" width="120" height="42" rx="8"/><text x="140" y="311" text-anchor="middle">Cylinders</text>
+  <rect class="box" x="330" y="285" width="120" height="42" rx="8"/><text x="390" y="311" text-anchor="middle">Axis, valves</text>
   <rect class="box dash" x="580" y="285" width="120" height="42" rx="8"/><text x="640" y="311" text-anchor="middle">Cylinder</text>
 </svg>
 </figure>
 
 <p><strong>Commands go down.</strong> The operator commands the machine, the machine commands all installed modules. A state of the machine is complete when all modules have arrived in the next state. A module that has aborted alone is left out.</p>
 <p><strong>Reports go up.</strong> A module never changes the machine itself. It raises an event or sets a request, and the machine reacts. <a href="#plan">Chapter 3</a> shows which one to use.</p>
+
+<h3>The sample: a cup filling line</h3>
+<p>A chain carries plates with cups from one station to the next. The stations fill, weigh and close the cups. Open <code>design/cup-filling-line-3d.html</code> in the browser to see it in 3D.</p>
+<div class="scroll"><table>
+<thead><tr><th>No.</th><th>Module</th><th>What it does</th><th>Option?</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Cup infeed</td><td>Puts one cup from every stack into the plates</td><td></td></tr>
+<tr><td>2</td><td>Indexer</td><td>Moves the plate chain one plate further</td><td></td></tr>
+<tr><td>3</td><td>Filling main</td><td>Fills the cups</td><td></td></tr>
+<tr><td>4</td><td>Filling add</td><td>Fills a second product into the cups</td><td>yes</td></tr>
+<tr><td>5</td><td>Weighing</td><td>Lifts the cups and weighs them</td><td>yes</td></tr>
+<tr><td>6</td><td>Foil seal</td><td>Seals the cups with foil from a roll</td><td>yes</td></tr>
+<tr><td>7</td><td>Lid place</td><td>Puts lids on, presses them on and checks them</td><td>yes</td></tr>
+<tr><td>8</td><td>Cup discharge</td><td>Puts the good cups on the conveyor. Bad cups stay in the plates and fall into the bin</td><td></td></tr>
+<tr><td>9</td><td>Conveyor</td><td>Takes the cups away</td><td></td></tr>
+</tbody></table></div>
+<p><strong>The chain waits for the slowest station.</strong> Each station reports two things in <code>Line.Stations[n]</code>: <code>Clear</code> (its tools are out of the way) and <code>RowDone</code> (its work on this row is done). When every station has reported both, the chain moves. Then all stations work on their next row at the same time.</p>
+<p><strong>The data of a cup moves along with the cup.</strong> <code>Line.Rows[POSITION_WEIGH][2].Weight</code> is the weight of the second cup under the scale. When the chain moves, all rows in <code>Line.Rows</code> move one place further.</p>
+<p>The recipe <code>Hmi.Recipe</code> says how much is filled and how the cups are closed: with foil, with a lid, with both or not at all. A new recipe is used after the next Reset of the machine. With a <code>BatchSize</code> the machine completes after so many good cups. Bad cups are replaced.</p>
 </section>
 
 <section id="rockwell">
@@ -251,7 +270,7 @@ svg .head { fill: var(--muted); }
 <tr><td>Controller-scoped tags</td><td>Global variables: <code>MachineData</code>, <code>Hmi</code></td></tr>
 <tr><td>UDT</td><td>A structure in the folder <code>DUT</code></td></tr>
 <tr><td>Add-On Instruction</td><td>A function block, for example <code>Belt</code></td></tr>
-<tr><td>The backing tag of an AOI</td><td>A variable of that type: <code>InfeedBelt : Belt;</code></td></tr>
+<tr><td>The backing tag of an AOI</td><td>A variable of that type: <code>ConveyorBelt : Belt;</code></td></tr>
 <tr><td>Periodic task</td><td><code>PlcTask</code>, every 10 ms</td></tr>
 <tr><td>MainRoutine</td><td><code>MAIN</code></td></tr>
 <tr><td>Routine, called with JSR</td><td>A method. The state methods are called for you</td></tr>
@@ -259,6 +278,7 @@ svg .head { fill: var(--muted); }
 <tr><td>ALMD, alarm messages</td><td>Events: one list, and <code>RaiseEvent(...)</code>, see <a href="#events">chapter 6</a></td></tr>
 <tr><td>ONS</td><td><code>R_TRIG</code></td></tr>
 <tr><td>TON</td><td><code>TON</code></td></tr>
+<tr><td>Axis tag, MSO, MAM, MAJ</td><td>The block <code>ServoAxis</code>: <code>On</code>, <code>MoveTo</code>. For the HMI also jog</td></tr>
 <tr><td>Download</td><td>Activate Configuration, then Login</td></tr>
 <tr><td>Online edit</td><td>Online Change</td></tr>
 </tbody></table></div>
@@ -266,26 +286,27 @@ svg .head { fill: var(--muted); }
 <h3>A value stays until you change it</h3>
 <p>An OTE switches off when its rung is false. An assignment in a state method does not: it keeps its value after the state is left.</p>
 <figure class="code"><pre><code>// Starting
-InfeedBelt.Run := TRUE;     // still TRUE in Execute, and in every other state ...
+ConveyorBelt.Run := TRUE;     // still TRUE in Execute, and in every other state ...
 
 // Stopping
-InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></figure>
+ConveyorBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></figure>
 <p>So switch off everything you switched on in <code>Aborting</code>, <code>Stopping</code>, <code>Holding</code>, <code>Suspending</code> and <code>Completing</code>, unless it should keep running there.</p>
 
 <h3>A timer has to be called in every scan</h3>
-<p>A state method only runs in its state, so a timer in it stops in the middle. Call timers in <code>Monitoring</code> and only ask for the result in the state. <code>OutfeedModule</code> shows how, look for <code>RunEmptyTimer</code>.</p>
+<p>A state method only runs in its state, so a timer in it stops in the middle. Call timers in <code>Monitoring</code> and only ask for the result in the state. <code>ConveyorModule</code> shows how, look for <code>RunEmptyTimer</code>.</p>
 </section>
 
 <section id="run">
 <h2><b>2</b>Run the sample first</h2>
-<p>It needs no I/O. Use a test controller, not a machine.</p>
+<p>It needs no hardware. The project <code>PLC_Simulation</code> plays the cylinders and sensors, and the axes are simulated as well. Use a test controller, not a machine.</p>
 <ol>
 <li>Open <code>ModularSystem.sln</code>.</li>
 <li>Choose your controller as the target system.</li>
 <li>Click <strong>SYSTEM &gt; Real-Time &gt; Read from Target</strong>, then choose a core. The saved settings belong to the PC on which the sample was written and will not fit yours.</li>
 <li>Build. There must be no errors.</li>
+<li>The axes need the licenses <strong>TC3 MC3 Base</strong> and <strong>TC3 MC3 Axis</strong>. If you do not have them: <strong>SYSTEM &gt; License &gt; Order Information (Runtime) &gt; 7 Days Trial License</strong>. Type in the code you are shown.</li>
 <li>Activate the configuration, log in and start the PLC.</li>
-<li>Open <strong>View &gt; Other Windows &gt; TwinCAT Logged Events</strong>. You should see one line for the machine and one for each module, for example <code>Module Infeed initialized successfully</code>.</li>
+<li>Open <strong>View &gt; Other Windows &gt; TwinCAT Logged Events</strong>. You should see one line for the machine and one for each module, for example <code>Module Cup infeed initialized successfully</code>.</li>
 <li>Open <code>HMI/Hmi</code> online. Write these values to <code>Hmi.Machine.StateCommand</code>, one after the other, and watch <code>Hmi.Machine.CurrentState</code>.</li>
 </ol>
 <div class="scroll"><table>
@@ -294,7 +315,7 @@ InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></
 <tr><td>nothing yet</td><td><code>Aborted</code>. This is normal after power-up</td></tr>
 <tr><td><code>Clear</code></td><td><code>Stopped</code></td></tr>
 <tr><td><code>Reset</code></td><td><code>Idle</code></td></tr>
-<tr><td><code>Start</code></td><td><code>Execute</code>, after about 2 s because the belts have to start</td></tr>
+<tr><td><code>Start</code></td><td><code>Execute</code>, after about 15 s because the seal head has to get hot</td></tr>
 <tr><td><code>Stop</code></td><td><code>Stopped</code></td></tr>
 </tbody></table></div>
 
@@ -312,6 +333,19 @@ InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></
   <path class="line" d="M730 90V178H85V92" marker-end="url(#ar)"/><text x="408" y="170" text-anchor="middle">Abort, or a critical event: from every state</text>
 </svg>
 </figure>
+
+<h3>Make something go wrong</h3>
+<p>Write <code>TRUE</code> to one of these values in the project <code>PLC_Simulation</code>, and watch what the machine does. Write <code>FALSE</code> to repair it.</p>
+<div class="scroll"><table>
+<thead><tr><th>Value</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><code>Sim.HopperMainLow</code></td><td>The machine suspends and continues by itself</td></tr>
+<tr><td><code>Sim.CupsEmpty</code></td><td>After three rows without cups the machine holds</td></tr>
+<tr><td><code>Sim.FoilTorn</code></td><td>The machine holds</td></tr>
+<tr><td><code>Sim.BeltOverload</code></td><td>Only the conveyor aborts. The discharge waits for it</td></tr>
+<tr><td><code>Sim.NoAirPressure</code>, <code>Sim.GuardDoorOpen</code>, <code>Sim.EmergencyStopPressed</code></td><td>The machine aborts</td></tr>
+<tr><td><code>Sim.BadRowEvery</code></td><td>A number: in every so many rows the first cup gets too little product. The scale finds it. 0 switches this off</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="plan">
@@ -329,11 +363,11 @@ InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></
 <div class="scroll"><table>
 <thead><tr><th>Module</th><th>Number</th><th>On every machine?</th><th>Components</th><th>Starting is done when</th><th>Error</th><th>Critical</th><th>Hold</th><th>Suspend</th></tr></thead>
 <tbody>
-<tr><td>Infeed</td><td>1</td><td>yes</td><td>1 belt</td><td>belt is at speed</td><td>motor overload</td><td>none</td><td>part jammed</td><td>hopper empty</td></tr>
+<tr><td>Foil seal</td><td>6</td><td>no</td><td>1 axis, 1 cylinder, 1 heater</td><td>the head is hot</td><td>cylinder or axis fault</td><td>none</td><td>foil torn or empty</td><td>none</td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
-<p><strong>The number is fixed.</strong> Labeler is number 3 on every machine, even where module 2 does not exist. Do not use a number twice. There are 20 numbers (<code>MAX_MODULES</code> in <code>MachineData</code>).</p>
+<p><strong>The number is fixed.</strong> Foil seal is number 6 on every machine, even where number 5 does not exist. Do not use a number twice. There are 20 numbers (<code>MAX_MODULES</code> in <code>MachineData</code>).</p>
 
 <h3>Which reaction fits?</h3>
 <div class="scroll"><table>
@@ -352,15 +386,27 @@ InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></
 <section id="choose">
 <h2><b>4</b>Choose the modules of a machine</h2>
 <p>All machines share one project. Only one block is different from machine to machine: <code>MachineConfig</code>.</p>
-<figure class="code"><figcaption>Machine / MachineConfig</figcaption><pre><code>//              Module              Name        Does this machine have it?
-ConfigureModule(ModuleId.Infeed,    'Infeed',   TRUE);
-ConfigureModule(ModuleId.Outfeed,   'Outfeed',  FALSE);      // this machine has no outfeed</code></pre></figure>
+<figure class="code"><figcaption>Machine / MachineConfig</figcaption><pre><code>//              Module               Name             Does this machine have it?
+ConfigureModule(ModuleId.CupInfeed,  'Cup infeed',    TRUE);
+ConfigureModule(ModuleId.Weigh,      'Weighing',      FALSE);     // this machine has no scale</code></pre></figure>
 <ol>
 <li>Write <code>TRUE</code> or <code>FALSE</code> behind each module.</li>
 <li>Disable the terminals this machine does not have: in the I/O tree, right-click, <strong>Disable</strong>. <code>MachineConfig</code> does not do that.</li>
 <li>Restart the PLC. The list is only read at start-up.</li>
 </ol>
 <p>A module that is not installed is not called at all, and neither are its components. The HMI hides it with <code>Hmi.Modules[n].Installed</code>.</p>
+<p>The place of a missing station stays empty: the cups just pass it. Cup infeed, Indexer, Filling main and Cup discharge are always needed.</p>
+
+<h3>How many cups in a row?</h3>
+<p>From 1 to 12. Change one number. All lists, and all inputs and outputs for the single cups, get longer or shorter by themselves.</p>
+<figure class="code"><figcaption>Machine / LineConfig</figcaption><pre><code>    CUPS_PER_ROW         : INT := 2;</code></pre></figure>
+<ol>
+<li>Change the number in <code>LineConfig</code> of the project <code>PLC</code>.</li>
+<li>Build.</li>
+<li>Activate the configuration.</li>
+</ol>
+<p>The simulation is always ready for 12 cups: do not change the number there. With fewer cups TwinCAT keeps the spare links, and restores them when you need them.</p>
+<p>The distances and positions of the stations are in <code>LineConfig</code> as well. If you change one, also change it in <code>LineConfig</code> of <code>PLC_Simulation</code>.</p>
 </section>
 
 <section id="build">
@@ -368,9 +414,9 @@ ConfigureModule(ModuleId.Outfeed,   'Outfeed',  FALSE);      // this machine has
 <p>Example: a labeler. A stopper holds the part, a press puts the label on, the stopper lets it go.</p>
 
 <h3>Step 1: Give it a number</h3>
-<figure class="code"><figcaption>DUT / ModuleId</figcaption><pre><code>    Infeed  := 1,
-    Outfeed := 2,
-    Labeler := 3</code></pre></figure>
+<figure class="code"><figcaption>DUT / ModuleId</figcaption><pre><code>    Discharge := 8,
+    Conveyor  := 9,
+    Labeler   := 10</code></pre></figure>
 
 <h3>Step 2: Copy the template</h3>
 <p>Copy <code>Modules/ModuleTemplate</code> and name the copy <code>LabelerModule</code>. Delete the state methods you do not need: the state is then simply passed through.</p>
@@ -450,13 +496,53 @@ Aborting := TRUE;</code></pre></figure>
 <figure class="code"><figcaption>MAIN, below the other Register lines</figcaption><pre><code>    Manager.Register(Labeler);</code></pre></figure>
 
 <h3>Step 6: Switch it on</h3>
-<figure class="code"><figcaption>Machine / MachineConfig</figcaption><pre><code>ConfigureModule(ModuleId.Labeler,   'Labeler',  TRUE);</code></pre></figure>
+<figure class="code"><figcaption>Machine / MachineConfig</figcaption><pre><code>ConfigureModule(ModuleId.Labeler,    'Labeler',       TRUE);</code></pre></figure>
 
 <h3>Step 7: Build and restart the PLC</h3>
 <p>The logged events must now show <code>Module Labeler initialized successfully</code>.</p>
 
+<h3>A module that works on the cups</h3>
+<p>The labeler above runs on its own. A module at the plate chain has to work together with the chain. Use <code>StationModule</code> instead of <code>PackMLModule</code>: it already contains all states. You write up to four methods.</p>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>What you write</th></tr></thead>
+<tbody>
+<tr><td><code>WorkOnRow</code></td><td>The work on one row. It ends with <code>Station.RowDone := TRUE;</code></td></tr>
+<tr><td><code>IsClear</code></td><td><code>TRUE</code>: no tool is in the way, the chain may move</td></tr>
+<tr><td><code>GoHome</code></td><td>Moves everything out of the way. <code>TRUE</code>: it is there</td></tr>
+<tr><td><code>SwitchOff</code></td><td>Switches everything off, when the module aborts</td></tr>
+</tbody></table></div>
+<p>Example: a printer. It prints the date on every row of cups and has no moving tool, so two methods are enough.</p>
+<figure class="code"><figcaption>PrinterModule</figcaption><pre><code>FUNCTION_BLOCK PrinterModule EXTENDS StationModule
+VAR
+    PrintHead : DigitalOutput := (Name := 'Print head');
+END_VAR</code></pre></figure>
+<figure class="code"><figcaption>PrinterModule / Initialize</figcaption><pre><code>Register(PrintHead);</code></pre></figure>
+<figure class="code"><figcaption>PrinterModule / WorkOnRow</figcaption><pre><code>CASE SequenceStep OF
+    0:  // Are there any cups?
+        IF RowHasCups(Position) THEN
+            NextStep(SequenceStep);
+        ELSE
+            Station.RowDone := TRUE;
+        END_IF
+
+    10: // Print. StepTimer.ET is the time in this step
+        PrintHead.On := TRUE;
+        IF StepTimer.ET &gt; T#300MS THEN
+            PrintHead.On := FALSE;
+            NextStep(SequenceStep);
+        END_IF
+
+    20: // Done: the chain may go on
+        Station.RowDone := TRUE;
+        SetStep(SequenceStep, 0);
+END_CASE</code></pre></figure>
+<figure class="code"><figcaption>PrinterModule / SwitchOff</figcaption><pre><code>PrintHead.On := FALSE;</code></pre></figure>
+<p>In <code>MAIN</code>, also say at which plate it stands:</p>
+<figure class="code"><figcaption>MAIN, declaration</figcaption><pre><code>    Printer   : PrinterModule := (Id := ModuleId.Printer, Position := 11);</code></pre></figure>
+<div class="note"><strong>A row that was interrupted is bad</strong><p>After Stop or Abort in the middle of the work, <code>StationModule</code> marks the cups of this row as bad at the next Reset. They fall into the bin.</p></div>
+
 <h3>Remove the sample modules</h3>
-<p>When your own modules work, delete Infeed and Outfeed in four places: <code>MAIN</code> (declaration and <code>Register</code>), <code>MachineConfig</code>, <code>ModuleId</code>, and the folder <code>Modules</code>. Your own modules keep their numbers. <code>Hmi.InfeedPartCount</code> can go as well.</p>
+<p>When your own modules work, delete those of the sample in four places: <code>MAIN</code> (declaration and <code>Register</code>), <code>MachineConfig</code>, <code>ModuleId</code>, and the folder <code>Modules</code>. If your machine has no plate chain, also delete <code>LineControl</code>, <code>Line</code>, <code>LineConfig</code>, the folder <code>_Internal/Line</code>, and what uses them in <code>MAIN</code>, <code>HmiExchange</code> and <code>Hmi</code>. Build after every step: the errors show what is left. Your own modules keep their numbers.</p>
 </section>
 
 <section id="events">
@@ -466,17 +552,17 @@ Aborting := TRUE;</code></pre></figure>
 <h3>The severity decides</h3>
 <div class="demo" id="demo">
   <fieldset>
-    <legend>The Infeed raises an event. Choose its severity:</legend>
+    <legend>The Conveyor raises an event. Choose its severity:</legend>
     <label><input type="radio" name="sev" value="warning">Warning</label>
     <label><input type="radio" name="sev" value="error" checked>Error</label>
     <label><input type="radio" name="sev" value="critical">Critical</label>
   </fieldset>
   <div class="units">
     <div class="unit run" data-unit="machine"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Machine</b><span class="state">running</span></div></div>
-    <div class="unit abort" data-unit="infeed"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Infeed</b><span class="state">aborted, left out</span></div></div>
-    <div class="unit run" data-unit="outfeed"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Outfeed</b><span class="state">running</span></div></div>
+    <div class="unit abort" data-unit="conveyor"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Conveyor</b><span class="state">aborted, left out</span></div></div>
+    <div class="unit run" data-unit="filling"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Filling main</b><span class="state">running</span></div></div>
   </div>
-  <output>Only the Infeed aborts. The machine goes on without it. The operator clears and restarts the Infeed with its own buttons: Reset, Reset, Start.</output>
+  <output>Only the Conveyor aborts. The machine goes on without it. The operator clears and restarts the Conveyor with its own buttons: Reset, Reset, Start.</output>
 </div>
 
 <div class="scroll"><table>
@@ -497,7 +583,7 @@ Aborting := TRUE;</code></pre></figure>
 <thead><tr><th>Field</th><th>Example</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td>Name</td><td><code>GlueEmpty</code></td><td>The name in the code. No spaces</td></tr>
-<tr><td>ID</td><td>5</td><td>Every event has its own number</td></tr>
+<tr><td>ID</td><td>16</td><td>Every event has its own number</td></tr>
 <tr><td>Display text</td><td>Glue tank is empty</td><td>What the operator reads</td></tr>
 <tr><td>Severity</td><td><span class="sev o">Error</span></td><td>Decides what happens</td></tr>
 </tbody></table></div>
@@ -531,12 +617,12 @@ END_IF</code></pre></figure>
 </svg>
 </figure>
 
-<h3>Step by step: the belt of the Infeed is overloaded</h3>
+<h3>Step by step: the belt of the Conveyor is overloaded</h3>
 <p><code>BeltOverload</code> is an Error. One scan is 10 ms.</p>
 <ol class="scans">
-<li><b>Scan 1</b><span><strong>The event is raised.</strong> <code>Monitoring</code> of the Infeed calls <code>RaiseEvent</code>. This sets <code>Module.Fault</code>. At the end of <code>MAIN</code>, <code>UpdateEvents</code> sends the event to the event logger, with &ldquo;Infeed&rdquo; as its source.</span></li>
-<li><b>Scan 2</b><span><strong>The module aborts.</strong> The Infeed goes to <code>Aborting</code> and your method <code>Aborting</code> runs. When it returns <code>TRUE</code>, the module goes to <code>Aborted</code>.</span></li>
-<li><b>Scan 3</b><span><strong>The machine reacts.</strong> It leaves the Infeed out and goes on. The Outfeed keeps running. If the event were Critical, the machine would abort now and send Abort to all other modules.</span></li>
+<li><b>Scan 1</b><span><strong>The event is raised.</strong> <code>Monitoring</code> of the Conveyor calls <code>RaiseEvent</code>. This sets <code>Module.Fault</code>. At the end of <code>MAIN</code>, <code>UpdateEvents</code> sends the event to the event logger, with &ldquo;Conveyor&rdquo; as its source.</span></li>
+<li><b>Scan 2</b><span><strong>The module aborts.</strong> The Conveyor goes to <code>Aborting</code> and your method <code>Aborting</code> runs. When it returns <code>TRUE</code>, the module goes to <code>Aborted</code>.</span></li>
+<li><b>Scan 3</b><span><strong>The machine reacts.</strong> It leaves the Conveyor out and goes on. The stations keep working until the cup discharge has to wait for the Conveyor. If the event were Critical, the machine would abort now and send Abort to all other modules.</span></li>
 </ol>
 
 <h3>How it is cleared</h3>
@@ -563,16 +649,40 @@ END_IF</code></pre></figure>
 <li><strong>With the machine:</strong> Stop, Reset, Start. The Reset of the machine also clears the module.</li>
 </ul>
 <p>If the fault still exists, the module aborts again and stays left out. A module that is left out can only run while the machine is in <code>Execute</code>. When the machine stops or holds, the module stops as well.</p>
+<p>The plate chain does not wait for a station that is left out, as long as its tools are out of the way. The cups it has not worked on are bad and fall into the bin.</p>
 <div class="note danger"><strong>Other modules keep moving</strong><p>They do not stop while the operator works on the aborted one. Protect the people with safety hardware.</p></div>
 
 <h3>Events of the machine</h3>
-<p>Something that belongs to no module, like the air supply, is raised for the machine itself. Here Error and Critical both abort everything.</p>
-<figure class="code"><figcaption>MAIN, before UpdateEvents();</figcaption><pre><code>RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);</code></pre></figure>
+<p>Something that belongs to no module, like the air supply, is raised for the machine itself. Here Error and Critical both abort everything. The sample does this in <code>MachineDevices</code>, together with the stack light.</p>
+<figure class="code"><figcaption>Machine / MachineDevices / Cyclic</figcaption><pre><code>IF NOT AirPressure.On THEN
+    RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);
+END_IF</code></pre></figure>
 
 <h3>Details in the text</h3>
 <p>Write <code>{0}</code> where the detail belongs, for example <code>Cylinder fault: {0}</code>, and pass it as third value:</p>
 <figure class="code"><pre><code>RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText);</code></pre></figure>
 <p>The same event in the same module is shown only once. If both cylinders of the labeler fail together, the operator reads the detail of the first one. Make two events if you need to see both.</p>
+
+<h3>The events of the sample</h3>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Severity</th><th>The machine also</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>BeltOverload</code></td><td><span class="sev o">Error</span></td><td></td></tr>
+<tr><td>2</td><td><code>HopperEmpty</code></td><td><span class="sev y">Warning</span></td><td>suspends</td></tr>
+<tr><td>3</td><td><code>CylinderFault</code></td><td><span class="sev o">Error</span></td><td></td></tr>
+<tr><td>4</td><td><code>AirPressureLow</code></td><td><span class="sev r">Critical</span></td><td></td></tr>
+<tr><td>5</td><td><code>AxisFault</code></td><td><span class="sev o">Error</span></td><td></td></tr>
+<tr><td>6</td><td><code>IndexerFault</code></td><td><span class="sev r">Critical</span></td><td></td></tr>
+<tr><td>7</td><td><code>EmergencyStop</code></td><td><span class="sev r">Critical</span></td><td></td></tr>
+<tr><td>8</td><td><code>GuardDoorOpen</code></td><td><span class="sev r">Critical</span></td><td></td></tr>
+<tr><td>9</td><td><code>CupsLow</code></td><td><span class="sev y">Warning</span></td><td></td></tr>
+<tr><td>10</td><td><code>CupMissing</code></td><td><span class="sev y">Warning</span></td><td>holds</td></tr>
+<tr><td>11</td><td><code>LidsLow</code></td><td><span class="sev y">Warning</span></td><td></td></tr>
+<tr><td>12</td><td><code>FoilEmpty</code></td><td><span class="sev y">Warning</span></td><td>holds</td></tr>
+<tr><td>13</td><td><code>TooManyBadCups</code></td><td><span class="sev y">Warning</span></td><td>holds</td></tr>
+<tr><td>14</td><td><code>ConveyorFull</code></td><td><span class="sev y">Warning</span></td><td>suspends</td></tr>
+<tr><td>15</td><td><code>StationNotReady</code></td><td><span class="sev y">Warning</span></td><td></td></tr>
+</tbody></table></div>
 
 <h3>Where the events are shown</h3>
 <ul>
@@ -589,14 +699,34 @@ END_IF</code></pre></figure>
 
 <section id="io">
 <h2><b>7</b>Link the inputs and outputs</h2>
-<p>A variable with <code>AT %I*</code> is an input, one with <code>AT %Q*</code> is an output. They belong to the module or component, so each belt brings its own.</p>
+<p>A variable with <code>AT %I*</code> is an input, one with <code>AT %Q*</code> is an output. They belong to the module or component, so each belt brings its own. In the sample they are linked to the project <code>PLC_Simulation</code>.</p>
 <ol>
 <li>Build. Only then the variables appear in the tree under <strong>PLC &gt; PLC Instance</strong>.</li>
-<li>Open <strong>PlcTask Inputs</strong> or <strong>PlcTask Outputs</strong>. The name shows where a variable belongs: <code>MAIN.Infeed.InfeedBelt.Motor</code>.</li>
+<li>Open <strong>PlcTask Inputs</strong> or <strong>PlcTask Outputs</strong>. The name shows where a variable belongs: <code>MAIN.Conveyor.ConveyorBelt.Motor</code>.</li>
 <li>Double-click it, choose <strong>Linked to...</strong> and the channel of the terminal.</li>
 <li>Activate the configuration.</li>
 </ol>
-<div class="note"><strong>An input that is not linked is FALSE</strong><p>In the sample, <code>TRUE</code> means there is a problem (<code>Overload</code>, <code>HopperEmpty</code>). If your contact is normally closed, turn it around in the code: <code>NOT Overload</code>.</p></div>
+<div class="note"><strong>An input that is not linked is FALSE</strong><p>For most inputs <code>TRUE</code> means there is a problem (<code>Overload</code>, <code>HopperLow</code>). Emergency stop, guard doors and air pressure are the other way round: <code>TRUE</code> means everything is fine, so a broken wire stops the machine. If your contact is different, turn it around in the code: <code>NOT Overload</code>.</p></div>
+
+<h3>From the simulation to real terminals</h3>
+<ol>
+<li>Add the terminals to the I/O tree.</li>
+<li>Link each variable of <code>PLC</code> to its terminal. The old link to the simulation is replaced.</li>
+<li>When nothing is linked to <code>PLC_Simulation</code> any more, disable or delete that project.</li>
+</ol>
+
+<h3>Link an axis</h3>
+<p>The axes are in the tree under <strong>MOTION &gt; MC Project1 &gt; Axes</strong>. They are MC3 axes and simulated. Each one is linked to the variable <code>Axis</code> of a <code>ServoAxis</code>:</p>
+<div class="scroll"><table>
+<thead><tr><th>Axis</th><th>Variable in the PLC</th></tr></thead>
+<tbody>
+<tr><td>PlateChain</td><td><code>MAIN.Indexer.PlateChain.Axis</code></td></tr>
+<tr><td>DosingMain</td><td><code>MAIN.FillMain.Dosing.Axis</code></td></tr>
+<tr><td>DosingAdd</td><td><code>MAIN.FillAdd.Dosing.Axis</code></td></tr>
+<tr><td>FoilFeed</td><td><code>MAIN.FoilSeal.FoilFeed.Axis</code></td></tr>
+<tr><td>Transfer</td><td><code>MAIN.Discharge.Transfer.Axis</code></td></tr>
+</tbody></table></div>
+<p>Four groups of data are linked for each axis: <code>McToPlc</code> <code>Std</code>, <code>Set</code> and <code>Act</code> (inputs), and <code>PlcToMc</code> <code>Std</code> (output). For a new axis copy this from an existing one.</p>
 </section>
 
 <section id="test">
@@ -606,8 +736,34 @@ END_IF</code></pre></figure>
 <li>Bring the machine to <code>Stopped</code>.</li>
 <li>Write <code>3</code> to <code>Hmi.Machine.ModeCommand</code>. <code>CurrentMode</code> becomes 3 for the machine and all modules. (1 is Production, 2 Maintenance, 3 Manual.)</li>
 <li>Reset and Start the machine. Nothing moves yet.</li>
-<li>Now operate the module: write <code>Reset</code>, then <code>Start</code> to <code>Hmi.Modules[3].StateCommand</code>.</li>
+<li>Now operate the module: write <code>Reset</code>, then <code>Start</code> to <code>Hmi.Modules[n].StateCommand</code>, <code>n</code> is the number of the module.</li>
 </ol>
+<h3>Move one device by hand</h3>
+<p>Every cylinder, axis, motor, valve and sensor has its own place in <code>Hmi.Devices</code>. You find it by <code>Name</code>, <code>ModuleNumber</code> and <code>Cup</code>. The buttons work when three things are true:</p>
+<ul>
+<li>The mode is Manual or Maintenance.</li>
+<li>The machine is not aborted.</li>
+<li>The module of this device is in <code>Stopped</code>.</li>
+</ul>
+<p>Then <code>ManualEnabled</code> is <code>TRUE</code>. If not, <code>BlockedText</code> says which of the three is missing, so the operator sees why the buttons are grey. Write one of these numbers to <code>Hmi.Devices[n].Command</code>. The PLC sets it back to 0.</p>
+<div class="scroll"><table>
+<thead><tr><th>Command</th><th>For</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>1 <code>On</code>, 2 <code>Off</code></td><td>valve, heater, lamp, motor, axis</td><td>switches on or off. A cylinder only has 2: both valves off</td></tr>
+<tr><td>3 <code>Extend</code>, 4 <code>Retract</code></td><td>cylinder</td><td>moves out or in</td></tr>
+<tr><td>5 <code>MoveTo</code></td><td>axis</td><td>moves to the position in <code>Target</code></td></tr>
+<tr><td>6 <code>Stop</code></td><td>axis, motor</td><td>stops</td></tr>
+<tr><td>7 <code>SetZero</code></td><td>axis</td><td>the position here is now 0</td></tr>
+<tr><td>8 <code>Reset</code></td><td>axis</td><td>clears the error</td></tr>
+</tbody></table></div>
+<p>To jog an axis, switch it on and set <code>JogForward</code> or <code>JogBackward</code>. It stops after 10 s at the latest.</p>
+<p>If something is in the way, the device does not move and <code>BlockedText</code> says why. Example: the gripper is down, so the transfer does not move. In your own module, call <code>Block</code> in <code>Monitoring</code>:</p>
+<figure class="code"><pre><code>IF NOT GripperLift.Retracted THEN
+    Transfer.Block('The gripper is down');
+END_IF</code></pre></figure>
+<div class="note warn"><strong>Block only works by hand</strong><p>In production your sequence has to take care of it.</p></div>
+<p>After an Abort the plate chain can stand still in the middle of a movement. In <code>Stopped</code> and <code>Aborted</code> this does not block the tools: <code>Line.ChainMoving</code> is only <code>TRUE</code> when the chain really moves, or while the indexer runs. The next Reset finishes the movement, as soon as all tools are out of the way.</p>
+
 <h3>Check in Manual</h3>
 <ul class="check">
 <li><label><input type="checkbox"><span>It starts and reaches <code>Execute</code></span></label></li>
@@ -637,7 +793,7 @@ END_IF</code></pre></figure>
 <tr><td>Stays in <code>Starting</code>, <code>Resetting</code>, ...</td><td>Its method never becomes <code>TRUE</code>. Find the module whose <code>Hmi.Modules[n].CurrentState</code> is different</td></tr>
 <tr><td>Aborts again right after Clear</td><td>The fault still exists. After an Error only the module aborts again, the machine can run without it</td></tr>
 <tr><td>Aborts with &ldquo;Clearing takes too long&rdquo;</td><td>A module does not finish <code>Clearing</code> within 5 s</td></tr>
-<tr><td>Goes to <code>Suspended</code> or <code>Held</code> on its own</td><td>A module requests it. In the sample: hopper empty, part jammed</td></tr>
+<tr><td>Goes to <code>Suspended</code> or <code>Held</code> on its own</td><td>A module requests it. In the sample: hopper low or conveyor full (<code>Suspended</code>), cups missing, foil empty or too many bad cups (<code>Held</code>)</td></tr>
 <tr><td>&ldquo;initialized successfully&rdquo; is missing</td><td>Not installed, not registered, or a fault was raised in <code>Initialize</code></td></tr>
 <tr><td>The buttons of a module do nothing</td><td>Only active in Manual or Maintenance while the machine is in <code>Execute</code>, or after the module has aborted alone</td></tr>
 <tr><td>The machine runs, but one module stands still</td><td>It is left out after an Error: look at <code>Hmi.Modules[n].LeftOut</code> and <code>FaultText</code>, see <a href="#events">chapter 6</a></td></tr>
@@ -647,6 +803,17 @@ END_IF</code></pre></figure>
 <tr><td>The mode does not change</td><td>Only possible in <code>Stopped</code> or <code>Aborted</code></td></tr>
 <tr><td>A change in <code>MachineConfig</code> has no effect</td><td>Restart the PLC</td></tr>
 <tr><td>A component does nothing</td><td><code>Register(...)</code> is missing in <code>Initialize</code>, or <code>SUPER^.Cyclic();</code> in its <code>Cyclic</code></td></tr>
+<tr><td>Stays in <code>Starting</code> for a while</td><td>The seal head has to get hot. This takes about 15 s</td></tr>
+<tr><td>TwinCAT stays in Config after activating, &ldquo;License Violation&rdquo;</td><td>The licenses for the MC3 axes are missing, see <a href="#run">chapter 2</a></td></tr>
+<tr><td>The plate chain does not move</td><td><code>Hmi.Line.WaitingFor</code> names the module it waits for. After 10 s there is an event</td></tr>
+<tr><td>&ldquo;is not linked to an axis&rdquo;</td><td>The variable <code>Axis</code> has no link, see <a href="#io">chapter 7</a></td></tr>
+<tr><td>All cups fall into the bin</td><td>The weight does not fit the recipe, or a station is left out. Look at <code>Hmi.Rows</code></td></tr>
+<tr><td>After a Reset all cups are bad</td><td>The plate chain was moved by hand, so nobody knows where the cups are</td></tr>
+<tr><td>The buttons of a device do nothing</td><td><code>BlockedText</code> says why: wrong mode, machine aborted (press Reset), machine not stopped, or something in the way. See <a href="#test">chapter 8</a></td></tr>
+<tr><td>An axis does not jog or move by hand</td><td>It is switched off. Send <code>On</code> first (the On button on the status panel)</td></tr>
+<tr><td>A device is missing in <code>Hmi.Devices</code></td><td>It is not registered, its module is not installed, or the list is full: increase <code>MAX_DEVICES</code> in <code>MachineData</code></td></tr>
+<tr><td>Cups are missing after <code>CUPS_PER_ROW</code> was changed</td><td>The links of the new cups are missing. In <code>PLC_Simulation</code> the number has to be 12. Build again, and activate</td></tr>
+<tr><td>A new recipe has no effect</td><td>It is used after the next Reset of the machine</td></tr>
 <tr><td>Something stays switched on</td><td>No state switches it off, see <a href="#rockwell">chapter 1</a></td></tr>
 <tr><td>Pressing Stop aborts the machine</td><td>It was already stopped. A second Stop aborts</td></tr>
 <tr><td><code>TC_EVENTS.MachineEvents.xyz</code> is unknown</td><td>Save the event list, then build again</td></tr>
@@ -658,10 +825,9 @@ END_IF</code></pre></figure>
 <section id="missing">
 <h2><b>10</b>What is not included yet</h2>
 <ul>
-<li><strong>Safety.</strong> Emergency stop and guard doors have to be added with TwinSAFE.</li>
-<li><strong>Handing over parts</strong> between two modules. There is no standard for it yet.</li>
-<li><strong>I/O and drives.</strong> The project has no hardware configured.</li>
-<li><strong>HMI screens.</strong> The data is ready (<code>Hmi</code>), the screens are not.</li>
+<li><strong>Safety.</strong> Emergency stop and guard doors have to be added with TwinSAFE. The PLC of the sample only shows them.</li>
+<li><strong>Real I/O and drives.</strong> Both are simulated.</li>
+<li><strong>HMI screens.</strong> The data is ready (<code>Hmi</code>), the screens and the 3D model are not.</li>
 </ul>
 </section>
 
@@ -671,12 +837,13 @@ END_IF</code></pre></figure>
 <thead><tr><th>Folder</th><th>Content</th></tr></thead>
 <tbody>
 <tr><td><code>MAIN</code></td><td>Registers the modules and calls the machine</td></tr>
-<tr><td><code>Machine</code></td><td><code>MachineConfig</code> (installed modules), <code>MachineData</code> (global variables), <code>MachineManager</code></td></tr>
-<tr><td><code>Modules</code></td><td>One block per module. Infeed and Outfeed are examples</td></tr>
-<tr><td><code>Components</code></td><td>Parts that several modules use. Belt and Cylinder are examples</td></tr>
-<tr><td><code>DUT</code></td><td>Data types: <code>ModuleId</code> (module numbers), <code>PackMLUnit</code>, <code>HmiUnit</code>, <code>TraceLevel</code></td></tr>
+<tr><td><code>Machine</code></td><td><code>MachineConfig</code> (installed modules), <code>LineConfig</code> (cups in a row, positions), <code>MachineData</code> and <code>Line</code> (global variables), <code>MachineManager</code>, <code>MachineDevices</code> (emergency stop, air, stack light), <code>LineControl</code> (stations and plate chain)</td></tr>
+<tr><td><code>Modules</code></td><td>One block per module. <code>FillModule</code> is used twice: for Filling main and Filling add</td></tr>
+<tr><td><code>Components</code></td><td>Devices that several modules use: <code>Cylinder</code>, <code>Belt</code>, <code>ServoAxis</code>, <code>DigitalInput</code>, <code>DigitalOutput</code>, <code>AnalogInput</code></td></tr>
+<tr><td><code>DUT</code></td><td>Data types: <code>ModuleId</code> (module numbers), <code>PackMLUnit</code>, <code>HmiUnit</code>, <code>HmiDevice</code>, <code>CupData</code>, <code>RecipeData</code>, <code>TraceLevel</code></td></tr>
 <tr><td><code>HMI</code></td><td><code>Hmi</code> (everything the HMI can see), <code>HmiExchange</code></td></tr>
 <tr><td><code>_Internal</code></td><td>Base code, normally no need to open it</td></tr>
+<tr><td><code>PLC_Simulation</code></td><td>A second PLC project. It plays the machine: one block per station, and <code>Sim</code> with the switches for tests</td></tr>
 </tbody></table></div>
 </section>
 
@@ -696,22 +863,28 @@ END_IF</code></pre></figure>
 
 <section id="blocks">
 <h2>Building blocks</h2>
-<figure class="code"><pre><code>CyclicObject            has one method: Cyclic
+<figure class="code"><pre><code>CyclicObject            has the methods Cyclic and SetModule
   ComponentBase         + Register: calls everything that is registered to it
-    Belt, Cylinder ...  components
+    Device              + status panel and manual mode in the HMI
+      Cylinder ...      devices
     PackMLModule        + PackML, every state is a method
-      InfeedModule ...  modules: contain only the states they need
+      ConveyorModule ...  modules: contain only the states they need
+      StationModule     + works together with the plate chain
+        FillModule ...  stations
       MachineManager    the machine itself</code></pre></figure>
-<p>Each line contains everything of the line above it. That is what <code>EXTENDS</code> means: an InfeedModule is a PackMLModule plus its own code.</p>
-<p><code>MAIN</code> calls <code>HmiExchange</code>, <code>Manager.Cyclic()</code> and <code>UpdateEvents</code>. All modules and components are called automatically because they are registered:</p>
-<figure class="code"><pre><code>Manager.Register(Infeed);       // in MAIN:                     machine to module
-Register(InfeedBelt);           // in InfeedModule.Initialize:  module to component</code></pre></figure>
+<p>Each line contains everything of the line above it. That is what <code>EXTENDS</code> means: a ConveyorModule is a PackMLModule plus its own code.</p>
+<p><code>MAIN</code> calls <code>HmiExchange</code>, <code>LineControl</code>, <code>Manager.Cyclic()</code> and <code>UpdateEvents</code>. All modules and components are called automatically because they are registered:</p>
+<figure class="code"><pre><code>Manager.Register(Conveyor);     // in MAIN:                       machine to module
+Register(ConveyorBelt);         // in ConveyorModule.Initialize:  module to component</code></pre></figure>
 <p>Modules can also be registered to other modules. They still follow the machine, and run only if the module above them is installed.</p>
-<h3>Add a component</h3>
+<h3>Add a device</h3>
 <ol>
-<li>Create a block that extends <code>ComponentBase</code> and has a method <code>Cyclic</code>. First line: <code>SUPER^.Cyclic();</code></li>
-<li>Declare it in the module and register it in the method <code>Initialize</code> of the module.</li>
+<li>Copy the device that is closest, for example <code>DigitalOutput</code>. It extends <code>Device</code>.</li>
+<li>Write the method <code>Cyclic</code>. First line: <code>SUPER^.Cyclic();</code></li>
+<li>For the status panel, fill in <code>UpdatePanel</code>. For the manual mode, fill in <code>ManualOperation</code> and <code>ManualEnd</code>.</li>
+<li>Declare it in the module with a <code>Name</code> and register it in the method <code>Initialize</code> of the module.</li>
 </ol>
+<p>It then appears in <code>Hmi.Devices</code> by itself.</p>
 </section>
 
 <section id="hmi">
@@ -721,7 +894,11 @@ Register(InfeedBelt);           // in InfeedModule.Initialize:  module to compon
 <li>Hide a module with <code>Hmi.Modules[n].Installed</code>.</li>
 <li><code>Hmi.Modules[n].LeftOut</code>: this module has aborted alone. Its buttons are active, so it can be restarted.</li>
 <li>Buttons: <code>StartPressed</code>, <code>StopPressed</code>, <code>ResetPressed</code>. Or write <code>StateCommand</code> and <code>ModeCommand</code>.</li>
-<li>Values that only one module has go into <code>Hmi</code> as well, for example <code>Hmi.InfeedPartCount</code>.</li>
+<li><code>Hmi.Devices[1..DeviceCount]</code>: one place per device, all with the same structure. One status panel fits all, <code>Kind</code> says which picture and buttons to show. The 3D model finds a device by <code>ModuleNumber</code>, <code>Name</code> and <code>Cup</code>.</li>
+<li><code>Hmi.Line</code>: counters and cycle time. <code>Hmi.Line.CupsPerRow</code> tells the 3D model how many cups to draw.</li>
+<li><code>Hmi.Rows</code>: what is in the plates, row by row.</li>
+<li><code>Hmi.Recipe</code>: what the machine makes.</li>
+<li>Values that only one module has go into <code>Hmi</code> as well.</li>
 <li><code>PackTags</code> holds the PackML standard data for line control or MES (OPC UA).</li>
 </ul>
 </section>
@@ -729,9 +906,9 @@ Register(InfeedBelt);           // in InfeedModule.Initialize:  module to compon
 <section id="trace">
 <h2>Trace</h2>
 <p>Trace is for the programmer, events are for the operator. Both go to the TwinCAT event logger.</p>
-<figure class="code"><pre><code>Trace('Infeed', 'Part arrived',  TraceLevel.Message);
-Trace('Infeed', 'Belt is slow',  TraceLevel.Warning);
-Trace('Infeed', 'Belt is stuck', TraceLevel.Error);</code></pre></figure>
+<figure class="code"><pre><code>Trace('Conveyor', 'Part arrived',  TraceLevel.Message);
+Trace('Conveyor', 'Belt is slow',  TraceLevel.Warning);
+Trace('Conveyor', 'Belt is stuck', TraceLevel.Error);</code></pre></figure>
 <ul>
 <li>The start-up of each module, <code>SetFault</code>, rejected mode changes and modules that are left out are traced automatically.</li>
 <li><code>TraceSettings.MaxPerCycle</code> (default 30) limits how many traces are sent in one PLC cycle, for all modules together. The rest is dropped and counted in <code>TraceSettings.Dropped</code>. 0 switches trace off.</li>
@@ -775,11 +952,11 @@ Trace('Infeed', 'Belt is stuck', TraceLevel.Error);</code></pre></figure>
 
   // ---- Stack lights ----
   var scenes = {
-    warning:  { machine: ['run', 'running'],   infeed: ['shown', 'running, event is shown'], outfeed: ['run', 'running'],
+    warning:  { machine: ['run', 'running'],   conveyor: ['shown', 'running, event is shown'], filling: ['run', 'running'],
                 text: 'Everything keeps running. The event is only shown and goes away by itself when the problem is gone.' },
-    error:    { machine: ['run', 'running'],   infeed: ['abort', 'aborted, left out'],       outfeed: ['run', 'running'],
-                text: 'Only the Infeed aborts. The machine goes on without it. The operator clears and restarts the Infeed with its own buttons: Reset, Reset, Start.' },
-    critical: { machine: ['abort', 'aborted'], infeed: ['abort', 'aborted'],                 outfeed: ['abort', 'aborted'],
+    error:    { machine: ['run', 'running'],   conveyor: ['abort', 'aborted, left out'],       filling: ['run', 'running'],
+                text: 'Only the Conveyor aborts. The machine goes on without it. The operator clears and restarts the Conveyor with its own buttons: Reset, Reset, Start.' },
+    critical: { machine: ['abort', 'aborted'], conveyor: ['abort', 'aborted'],                 filling: ['abort', 'aborted'],
                 text: 'Everything aborts. The operator clears and restarts the machine: Reset, Reset, Start.' }
   };
   var demo = document.getElementById('demo');

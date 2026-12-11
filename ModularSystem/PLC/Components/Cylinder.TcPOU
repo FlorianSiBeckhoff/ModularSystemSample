@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="Cylinder" Id="{2159da81-a3d2-40ec-b709-1b8bd9d3fd78}" SpecialFunc="None">
-    <Declaration><![CDATA[// EXAMPLE of a component: a cylinder with two valves and two end position sensors.
+    <Declaration><![CDATA[// A cylinder with two valves and two end position sensors.
 //
 // How to use it in a module:
 //   Declaration:  Stopper : Cylinder := (Name := 'Stopper', MoveTimeout := T#2S);
@@ -9,17 +9,14 @@
 //   Monitoring:   IF Stopper.Fault THEN RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText); END_IF
 //   Resetting:    Resetting := Stopper.Retract();      // done when the sensor confirms it
 //   Aborting:     Stopper.Off();                       // also ends the monitoring, so the fault can be cleared
-FUNCTION_BLOCK Cylinder EXTENDS ComponentBase
+FUNCTION_BLOCK Cylinder EXTENDS Device
 VAR_INPUT
-    Name             : STRING(40) := 'Cylinder';    // is shown in the fault text
     MoveTimeout      : TIME := T#2S;                // longest time for one movement
 END_VAR
 VAR_OUTPUT
     Extended         : BOOL;
     Retracted        : BOOL;
     Moving           : BOOL;
-    Fault            : BOOL;                        // TRUE as long as the problem exists
-    FaultText        : STRING(120);
 END_VAR
 VAR
     // ---- Inputs ----
@@ -45,8 +42,10 @@ VAR CONSTANT
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[]]></ST>
+      <ST><![CDATA[
+]]></ST>
     </Implementation>
+    <Folder Name="HMI" Id="{86d07a2a-fc12-5e24-955f-cb163a9ade71}" />
     <Method Name="Cyclic" Id="{5fbbc494-8dc3-4f79-a53e-d366c5f8e510}">
       <Declaration><![CDATA[METHOD Cyclic
 ]]></Declaration>
@@ -99,7 +98,8 @@ ELSIF MoveTimer.Q THEN
     END_IF
 END_IF
 
-Fault := FaultText <> '';]]></ST>
+Fault := FaultText <> '';
+]]></ST>
       </Implementation>
     </Method>
     <Method Name="Extend" Id="{ab2dff86-2631-49ad-a6ef-e140480d4525}">
@@ -114,7 +114,31 @@ METHOD Extend : BOOL
     MoveTimer(IN := FALSE);     // new movement, new time
 END_IF
 
-Extend := ExtendedSensor AND NOT RetractedSensor;]]></ST>
+Extend := ExtendedSensor AND NOT RetractedSensor;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ManualOperation" Id="{3e1788c9-4fba-574b-b251-c9e7c21f9b64}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD ManualOperation
+VAR_IN_OUT
+    Panel   : HmiDevice;
+END_VAR
+VAR_INPUT
+    Allowed : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE Panel.Command OF
+    DeviceCommand.Extend:
+        IF Allowed THEN Extend(); END_IF
+
+    DeviceCommand.Retract:
+        IF Allowed THEN Retract(); END_IF
+
+    DeviceCommand.Off:
+        Off();
+END_CASE
+]]></ST>
       </Implementation>
     </Method>
     <Method Name="Off" Id="{a1356f78-143a-4cd7-aa9c-08a5d1b5d34f}">
@@ -124,7 +148,8 @@ METHOD Off
       <Implementation>
         <ST><![CDATA[ExtendCommand  := FALSE;
 RetractCommand := FALSE;
-Reached        := FALSE;]]></ST>
+Reached        := FALSE;
+]]></ST>
       </Implementation>
     </Method>
     <Method Name="Retract" Id="{1324c6eb-c0f5-46e2-a287-2d88d5074911}">
@@ -139,7 +164,35 @@ METHOD Retract : BOOL
     MoveTimer(IN := FALSE);     // new movement, new time
 END_IF
 
-Retract := RetractedSensor AND NOT ExtendedSensor;]]></ST>
+Retract := RetractedSensor AND NOT ExtendedSensor;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UpdatePanel" Id="{32514b85-8a3e-54c2-a392-b78913716563}" FolderPath="HMI\">
+      <Declaration><![CDATA[METHOD UpdatePanel
+VAR_IN_OUT
+    Panel : HmiDevice;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Panel.Kind       := DeviceType.Cylinder;
+Panel.On         := Extended;
+Panel.Moving     := Moving;
+Panel.Signals[1] := ExtendedSensor;
+Panel.Signals[2] := RetractedSensor;
+Panel.Signals[3] := ExtendValve;
+Panel.Signals[4] := RetractValve;
+
+IF Extended THEN
+    Panel.StatusText := 'Extended';
+ELSIF Retracted THEN
+    Panel.StatusText := 'Retracted';
+ELSIF Moving THEN
+    Panel.StatusText := 'Moving';
+ELSE
+    Panel.StatusText := 'In between';
+END_IF
+]]></ST>
       </Implementation>
     </Method>
   </POU>

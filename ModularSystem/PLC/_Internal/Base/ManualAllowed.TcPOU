@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ManualAllowed" Id="{7502c67e-b842-5420-8efc-ea7630b48c63}" SpecialFunc="None">
+    <Declaration><![CDATA[// May the operator move the devices of this module by hand?
+// Yes, if the machine is in Manual or Maintenance and the module is stopped. So the manual mode and
+// the sequence of the module never move a device at the same time.
+// If not, Reason tells the operator what to do (it is shown on the status panel).
+FUNCTION ManualAllowed : BOOL
+VAR_INPUT
+    ModuleNumber : INT;         // 0 = the machine itself
+END_VAR
+VAR_OUTPUT
+    Reason       : STRING(80);  // empty if it is allowed
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Reason := '';
+IF Machine.Mode <> E_PMLProtectedUnitMode.Manual AND Machine.Mode <> E_PMLProtectedUnitMode.Maintenance THEN
+    ManualAllowed := FALSE;
+    Reason        := 'Only in Manual or Maintenance mode';
+ELSIF Machine.State = E_PMLState.Aborting OR Machine.State = E_PMLState.Aborted THEN
+    ManualAllowed := FALSE;
+    Reason        := 'The machine is aborted: press Reset first';
+ELSIF ModuleNumber >= 1 AND ModuleNumber <= MAX_MODULES THEN
+    ManualAllowed := Modules[ModuleNumber].State = E_PMLState.Stopped;
+    IF NOT ManualAllowed THEN
+        Reason := 'Only when the machine is stopped';
+    END_IF
+ELSE
+    ManualAllowed := TRUE;
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

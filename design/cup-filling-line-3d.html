@@ -45,6 +45,7 @@ th{color:var(--dim);border:0;font-size:13px}
 td:last-child,th:last-child{text-align:right;padding-right:0}
 .seg{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
 .seg div{display:flex;gap:4px;flex-wrap:wrap}.seg .b{min-height:36px;padding:0 11px}
+.seg .rg{flex-wrap:nowrap;gap:12px;align-items:center}.rg input{flex:1;accent-color:var(--hi);height:36px;margin:0}.rg output{font-size:20px;font-weight:600;min-width:26px;text-align:right}
 .tot{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--dim)}
 .tot b{display:block;font-size:24px;line-height:1.1;font-weight:600;color:var(--ink)}
 ol{margin:0;padding-left:20px}ol li{margin:0 0 7px}
@@ -73,14 +74,17 @@ ol{margin:0;padding-left:20px}ol li{margin:0 0 7px}
   <h2>Devices of the selected module</h2>
   <div class="card" id="info"></div>
   <h2>Settings of this view</h2>
+  <div class="seg"><label for="row">Cups per row</label><div class="rg"><input type="range" id="row" min="1" max="12" step="1" value="2"><output id="rown" for="row">2</output></div></div>
+  <p class="dim" id="size"></p>
   <div id="sets"></div>
   <h2>Please check</h2>
   <ol>
     <li>Cups run from right to left, as in your sketch.</li>
-    <li>Two cups side by side. Try 1, 2 or 4 lanes above.</li>
+    <li>1 to 12 cups per row, 2 as the default. All cups of a row share the cylinders and axes. Each cup has its own valve, load cell, gripper and sensors.</li>
     <li>The foil comes from a roll. One stroke seals it and cuts it.</li>
     <li>Foil or lid is chosen in the recipe. Both modules can be installed.</li>
     <li>A cup with a wrong weight is not picked up at the end. It drops into the red bin.</li>
+    <li>No control cabinet. Each module has its own small MX-System station on top, and one more serves the machine. A missing option also removes its station.</li>
     <li>If an option is missing, its place stays empty and the cups pass through. No other position changes.</li>
     <li>About 6.2 m long and 2.8 m high, 200 mm from cup to cup, 2.6 s per index. These numbers are guesses.</li>
   </ol>
@@ -1668,9 +1672,9 @@ const $=q=>document.querySelector(q), V3=THREE.Vector3;
 
 // ---------------------------------------------------------------- What the line consists of
 // Devices: [name, kind, one per lane?]
-const IO={axis:{a:1,t:'Axis (MC3)'},cyl:{i:2,o:2,t:'Cylinder'},di:{i:1,t:'Sensor'},do:{o:1,t:'Output'},ai:{n:1,t:'Analog input'},motor:{i:1,o:1,t:'Motor'}};
+const IO={axis:{a:1,t:'Axis (MC3)'},cyl:{i:2,o:2,t:'Cylinder'},di:{i:1,t:'Sensor'},do:{o:1,t:'Output'},ai:{n:1,t:'Analog input'},motor:{i:1,o:1,t:'Motor'},mx:{t:'MX-System'}};
 const MODS=[
- {id:'CupInfeed',n:'Cup infeed',c:'#e3c800',k:1,y:2.2,w:'Takes the lowest cup of each stack and pulls it down into the plate.',
+ {id:'CupInfeed',n:'Cup infeed',c:'#e3c800',k:1,y:2.5,w:'Takes the lowest cup of each stack and pulls it down into the plate.',
   d:[['Cup separator','cyl'],['Cup lifter','cyl'],['Vacuum','do'],['Vacuum reached','di',1],['Cup stack low','di',1],['Cup in the plate','di',1]]},
  {id:'Indexer',n:'Indexer',c:'#6d8764',k:8.75,y:.32,front:1,w:'The plate chain. It holds the cups and moves all of them one position further. It moves only when every module is clear.',
   d:[['Plate chain','axis']]},
@@ -1678,11 +1682,11 @@ const MODS=[
   d:[['Dosing pistons','axis'],['Nozzle lift','cyl'],['Fill valve','do',1],['Hopper low','di']]},
  {id:'FillAdd',n:'Filling add',c:'#008a00',k:6,y:2.72,opt:1,w:'Doses a second product on top, for example fruit.',
   d:[['Dosing pistons','axis'],['Nozzle lift','cyl'],['Fill valve','do',1],['Hopper low','di']]},
- {id:'Weigh',n:'Weight',c:'#1ba1e2',k:8,y:2.2,opt:1,w:'Lifts each cup out of the plate onto its own load cell. Marks cups that are too light or too heavy.',
+ {id:'Weigh',n:'Weight',c:'#1ba1e2',k:8,y:2.5,opt:1,w:'Lifts each cup out of the plate onto its own load cell. Marks cups that are too light or too heavy.',
   d:[['Scale lift','cyl'],['Load cell','ai',1]]},
- {id:'FoilSeal',n:'Foil seal',c:'#0050ef',k:10,y:2.2,opt:1,w:'Pulls new foil from the roll. Then the hot head seals it on the cup and cuts it.',
+ {id:'FoilSeal',n:'Foil seal',c:'#0050ef',k:10,y:2.5,opt:1,w:'Pulls new foil from the roll. Then the hot head seals it on the cup and cuts it.',
   d:[['Foil feed','axis'],['Seal head','cyl'],['Heater','do'],['Head temperature','ai'],['Foil torn or empty','di']]},
- {id:'LidPlace',n:'Lid place',c:'#d80073',k:12.5,y:2.2,opt:1,w:'Drops a lid on each cup and presses it on at the next position.',
+ {id:'LidPlace',n:'Lid place',c:'#d80073',k:12.5,y:2.5,opt:1,w:'Drops a lid on each cup and presses it on at the next position.',
   d:[['Lid separator','cyl'],['Lid press','cyl'],['Lid on the cup','di',1],['Lid stack low','di',1]]},
  {id:'Discharge',n:'Cup discharge',c:'#f0a30a',k:18.2,y:1.68,w:'Grips the finished cups, lifts them out of the plate and puts them on the conveyor.',
   d:[['Transfer axis','axis'],['Gripper lift','cyl'],['Gripper','do',1],['Cup in the gripper','di',1]]},
@@ -1691,7 +1695,8 @@ const MODS=[
 ];
 const MACHINE={id:'Machine',n:'Machine frame',c:'#b9b9b9',k:8,w:'Belongs to the whole machine, not to one module.',
   d:[['Emergency stop','di'],['Guard doors closed','di'],['Air pressure','di'],['Stack light red','do'],['Stack light yellow','do'],['Stack light green','do']]};
-const ALL=[...MODS,MACHINE], byId=Object.fromEntries(ALL.map(m=>[m.id,m]));
+const ALL=[...MODS,MACHINE]; for(const m of ALL)m.d.push(['I/O station','mx']);
+const byId=Object.fromEntries(ALL.map(m=>[m.id,m]));
 const cfg={on:Object.fromEntries(ALL.map(m=>[m.id,true])),lanes:2,seal:'foil',doors:true,tags:true,sel:'CupInfeed'};
 const useFoil=()=>cfg.on.FoilSeal&&cfg.seal!=='lid', useLid=()=>cfg.on.LidPlace&&cfg.seal!=='foil';
 
@@ -1718,6 +1723,7 @@ const steel=M('#b4b8bd',{metalness:.96,roughness:.27}), steel2=M('#84898f',{meta
  cupM=M('#ffffff',{transparent:true,opacity:.42,roughness:.25,metalness:0,side:THREE.DoubleSide,depthWrite:false}), cupS=M('#f1f1ee',{roughness:.4,metalness:0,side:THREE.DoubleSide}),
  mainM=M('#f6e2b4',{roughness:.45,metalness:0}), addM=M('#c01f45',{roughness:.3,metalness:0}), foilM=M('#cfd5dc',{metalness:.9,roughness:.28}), lidM=M('#d80073',{roughness:.35,metalness:0}),
  red=M('#ef4949'), yellow=M('#f5c400'), hot=M('#ff7a2b',{emissive:'#ff4d00',emissiveIntensity:.9});
+const mxAlu=M('#c6cace',{metalness:.85,roughness:.35}), mxBody=M('#6f757b',{metalness:.55,roughness:.42}), mxLed=M('#51d777',{emissive:'#51d777',emissiveIntensity:.9}), mxLine=M('#9aa0a6');
 const plateM=M('#a3a8ae',{metalness:.6,roughness:.5,envMapIntensity:.45});
 const modMat=Object.fromEntries(MODS.map(m=>[m.id,M(m.c,{roughness:.45,metalness:.15})]));
 
@@ -1749,12 +1755,18 @@ const cupGeo=new THREE.LatheGeometry(pts([[0,CB],[.031,CB],[.034,CB+.003],[cr(CT
 const H1=.058,H2=.022, mainGeo=new THREE.CylinderGeometry(cr(CB+H1)-.0015,.0325,H1,30).translate(0,H1/2,0),
  addGeo=new THREE.CylinderGeometry(cr(CB+H1+H2)-.0015,cr(CB+H1)-.0015,H2,30).translate(0,H2/2,0),
  foilGeo=new THREE.CylinderGeometry(.0505,.0505,.0016,36), lidGeo=new THREE.CylinderGeometry(.051,.0525,.011,36);
-const cupRoot=grp(scene); let cupNo=0;
+const cupRoot=new THREE.Group(); let cupNo=0;                                            // not drawn itself, see drawCups
+const MAXCUPS=12*40, part=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,MAXCUPS);m.castShadow=m.receiveShadow=!mat.transparent;m.frustumCulled=false;m.raycast=()=>{};m.count=0;scene.add(m);return m};
+const PARTS={m:part(mainGeo,mainM),a:part(addGeo,addM),f:part(foilGeo,foilM),l:part(lidGeo,lidM),b:part(cupGeo,cupM)}; PARTS.b.renderOrder=2;
 function newCup(lane){
   const g=grp(cupRoot), c={g,lane,no:++cupNo,main:0,add:0,foil:0,lid:0,bad:cfg.on.Weigh&&cupNo%17===0,mode:'plate'};
-  add(g,cupGeo,cupM,0,0,0).renderOrder=2;
-  c.m=add(g,mainGeo,mainM,0,CB+.002,0); c.a=add(g,addGeo,addM,0,0,0); c.f=add(g,foilGeo,foilM,0,CT+.001,0); c.l=add(g,lidGeo,lidM,0,CT,0);
+  c.b=grp(g); c.m=grp(g,0,CB+.002,0); c.a=grp(g); c.f=grp(g,0,CT+.001,0); c.l=grp(g,0,CT,0); g.cup=c;
   return c;
+}
+function drawCups(){
+  for(const k in PARTS)PARTS[k].count=0;
+  for(const g of cupRoot.children){g.updateMatrixWorld(true);for(const k in PARTS){const o=g.cup[k],p=PARTS[k];if(o.visible&&p.count<MAXCUPS)p.setMatrixAt(p.count++,o.matrixWorld)}}
+  for(const k in PARTS)PARTS[k].instanceMatrix.needsUpdate=true;
 }
 function showCup(c){
   const f=c.bad?.6:1; c.m.visible=c.main>.01; c.m.scale.y=Math.max(c.main*f,.01);
@@ -1775,6 +1787,48 @@ function build(){
   frame(g.Machine); indexer(g.Indexer); infeed(g.CupInfeed);
   filler(g.FillMain,'FillMain',px(4),.2,.6,mainM,0,H1); filler(g.FillAdd,'FillAdd',px(6),.15,.44,addM,H1,H2);
   weigh(g.Weigh); foil(g.FoilSeal); lid(g.LidPlace); discharge(g.Discharge); conveyor(g.Conveyor);
+  mxCable(g.Machine); for(const m of ALL)mxStation(g[m.id],m);
+  mergeStatic();
+}
+// Position of each MX-System station along the top of the machine
+const MX={Machine:1.24,CupInfeed:1.6,FillMain:.93,FillAdd:.55,Weigh:.17,FoilSeal:-.24,LidPlace:-.6,Indexer:-.92,Discharge:-1.22,Conveyor:-1.5};
+const mxZ=()=>-zf+.07, MXY=2.19;
+function mxCable(g){
+  const z=mxZ()-.075; cyl(g,.01,3.15,black,.05,MXY+.02,z,'x'); cyl(g,.008,3.15,dark,.05,MXY+.045,z,'x');
+}
+function mxStation(g,m){
+  const x=MX[m.id], z=mxZ(), n=m.d.reduce((s,[,k,l])=>s+((IO[k].i||0)+(IO[k].o||0)+(IO[k].n||0))*(l?cfg.lanes:1),0);
+  const slots=['head',...(m.d.some(d=>d[1]==='axis')?['drive']:[]),...(m.id==='Machine'?['power','ipc']:[]),...Array(Math.ceil(n/8)).fill('io')];
+  const wide=s=>s==='io'||s==='head'?.034:.062, W=slots.reduce((s,q)=>s+wide(q),0);
+  box(g,W+.03,.215,.018,mxAlu,x,MXY+.125,z-.03); for(const s of[-1,1])box(g,.018,.04,.06,steel2,x+s*(W/2-.02),MXY,z-.02);
+  let at=x-W/2; for(const s of slots){const w=wide(s), c=at+w/2; at+=w;
+    box(g,w-.004,.185,.07,mxBody,c,MXY+.125,z+.014); box(g,w-.012,s==='drive'||s==='ipc'?.1:.07,.004,black,c,MXY+.16,z+.051);
+    box(g,w-.02,.006,.003,s==='head'||s==='ipc'?mxLed:mxLine,c,MXY+.2,z+.053).castShadow=false;
+    for(const y of s==='io'?[.06,.095]:[.07])cyl(g,.009,.012,dark,c,MXY+y,z+.052,'z')}
+  if(modMat[m.id])box(g,W+.03,.012,.02,modMat[m.id],x,MXY+.238,z-.028);
+  cyl(g,.008,.2,black,x,MXY-.06,z-.06);
+}
+// Finds out what never moves by running one cycle, and draws all of that in one go
+function mergeStatic(){
+  const keep=[cfg.seal,{...cfg.on}]; cfg.seal='both'; for(const k in cfg.on)cfg.on[k]=true;
+  const list=[], snap=o=>{const m=o.matrixWorld.elements;return m.map(v=>v.toFixed(5)).join()+o.visible};
+  root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)list.push(o)});
+  const moved=new Set(); let was=null;
+  const look=()=>{root.updateMatrixWorld(true);const now=list.map(snap);if(was)now.forEach((s,i)=>{if(s!==was[i])moved.add(list[i])});else was=now};
+  for(let i=0;i<=20;i++){for(const f of onDwell)f(i/20);look()} for(let i=1;i<=4;i++){for(const f of onIndex)f(i/4.3);look()}
+  cfg.seal=keep[0]; Object.assign(cfg.on,keep[1]);
+  const sets=new Map(), edges=new Map();
+  for(const o of list){if(moved.has(o))continue;
+    let p=o.parent; while(p!==doors&&!p.userData.mod)p=p.parent;
+    const key=p.id+'/'+o.material.id; if(!sets.has(key))sets.set(key,{p,mat:o.material,geo:[]}); sets.get(key).geo.push([o.geometry,o.matrixWorld.clone()]);
+    for(const e of o.children)if(e.isLineSegments){if(!edges.has(p))edges.set(p,[]);edges.get(p).push([e.geometry,e.matrixWorld.clone()])}
+    o.userData.gone=true;
+  }
+  list.filter(o=>o.userData.gone).forEach(o=>o.removeFromParent());
+  const join=(geo,names)=>{const out=new THREE.BufferGeometry(), gs=geo.map(([g,m])=>{const q=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m);g.dispose();return q});
+    for(const n of names){const size=gs[0].attributes[n].itemSize, arr=new Float32Array(gs.reduce((s,g)=>s+g.attributes[n].array.length,0));let at=0;for(const g of gs){arr.set(g.attributes[n].array,at);at+=g.attributes[n].array.length}out.setAttribute(n,new THREE.BufferAttribute(arr,size))}return out};
+  for(const {p,mat,geo} of sets.values())add(p,join(geo,['position','normal','uv']),mat,0,0,0);
+  for(const [p,geo] of edges){const e=new THREE.LineSegments(join(geo,['position']),edgeM);e.raycast=()=>{};p.add(e)}
 }
 // A coloured column behind the plates shows which module a device belongs to
 function column(g,id,x,top=1.9,w=.15){
@@ -1813,8 +1867,6 @@ function frame(g){
   // Stack light
   const lx=1.9,lq=-zf+.06; cyl(g,.012,.2,steel,lx,2.25,lq);
   [['#2f8d4f','#51d777',1.3],['#7a5a10','#fba712',.05],['#6d1f1f','#ef4949',.05]].forEach(([c,e,i],n)=>cyl(g,.032,.07,M(c,{emissive:e,emissiveIntensity:i}),lx,2.39+n*.075,lq));
-  // Control cabinet behind the line
-  const kz=-zf-.36; box(g,1.1,1.8,.4,steel2,.75,1.0,kz); for(const q of[-.275,.275])box(g,.53,1.72,.01,steel,.75+q,1.0,kz-.205); box(g,1.1,.1,.36,dark,.75,.05,kz);
 }
 
 function indexer(g){
@@ -1878,8 +1930,11 @@ function weigh(g){
   act(u=>{const y=weighLift(u)-.006; pl.forEach(([a,b])=>{rodTo(a,.74,y);b.position.y=y})});
   drawWeight(lastW);
 }
-function drawWeight(v){if(!weighTxt)return;const{x,t}=weighTxt;x.fillStyle='#101214';x.fillRect(0,0,256,256);x.textAlign='center';x.textBaseline='middle';const n=Math.max(v.length,1),h=256/n;
-  (v.length?v:[null]).forEach((w,i)=>{x.fillStyle=w&&w.bad?'#ef4949':'#51d777';x.font=`600 ${Math.min(70,h*.62)}px Segoe UI`;x.fillText(w?w.g.toFixed(1)+' g':'-',128,h*(i+.5))});t.needsUpdate=true}
+function drawWeight(v){
+  if(!weighTxt)return; const{x,t}=weighTxt, list=v.length?v:[null], cols=list.length>4?2:1, n=Math.ceil(list.length/cols), h=256/n, w=256/cols;
+  x.fillStyle='#101214';x.fillRect(0,0,256,256);x.textAlign='center';x.textBaseline='middle';x.font=`600 ${Math.min(70/cols,h*.62)}px Segoe UI`;
+  list.forEach((q,i)=>{x.fillStyle=q&&q.bad?'#ef4949':'#51d777';x.fillText(q?q.g.toFixed(1)+(cols>1?'':' g'):'-',w*(Math.floor(i/n)+.5),h*(i%n+.5))}); t.needsUpdate=true;
+}
 
 function ribbon(g,ax,ay,bx,by,mat,v0){                                                   // a strip of foil from A to B, as wide as the plates
   const w=bed/2-.01, len=Math.hypot(bx-ax,by-ay)/P, q=new THREE.BufferGeometry();
@@ -1918,8 +1973,9 @@ function discharge(g){
   box(g,x0-x1,.09,.06,m,cx,1.58,z); for(const y of[1.6,1.56])box(g,x0-x1,.014,.012,chrome,cx,y,z+.036); servo(g,x1-.1,1.58,z,'x');
   for(const x of[-1.74,-2.46]){box(g,.05,1.54,.05,steel,x,.77,z-.05);box(g,.05,.04,.06,steel,x,1.56,z-.03);cyl(g,.04,.015,dark,x,.008,z-.05)}
   box(g,.7,.04,.04,steel,-2.1,.3,z-.05);
-  const c=grp(g), v=grp(c); box(c,.13,.15,.03,steel2,0,1.58,z+.055); airCyl(c,0,1.52,z+.095,.26,.022);
-  cyl(v,.009,.36,chrome,0,1.25,z+.095); box(v,.06,.03,bed/2+.02,m,0,1.09,z+.1+bed/4); box(v,.05,.035,bed-.02,m,0,1.075,0);
+  const wide=cfg.lanes>4, zr=bed/2+.16; if(wide){box(g,x0-x1,.06,.05,m,cx,1.58,zr);for(const x of[-1.74,-2.46]){box(g,.05,1.54,.05,steel,x,.77,zr);cyl(g,.04,.015,dark,x,.008,zr)}}
+  const c=grp(g), v=grp(c); box(c,.13,.15,.03,steel2,0,1.58,z+.055); airCyl(c,0,1.52,z+.095,.26,.022); if(wide){box(c,.1,.1,.08,steel2,0,1.58,zr-.02);airCyl(c,0,1.52,zr-.1,.26,.022)}
+  cyl(v,.009,.36,chrome,0,1.25,z+.095); if(wide){cyl(v,.009,.36,chrome,0,1.25,zr-.1);box(v,.06,.03,.14,m,0,1.09,bed/2)} box(v,.06,.03,bed/2+.02,m,0,1.09,z+.1+bed/4); box(v,.05,.035,bed-.02,m,0,1.075,0);
   const f=[]; for(const q of lz)for(const s of[-1,1])f.push([box(v,.014,.09,.03,steel2,s*.06,1.025,q),s]);
   // Bin for bad cups, under the end of the plate chain
   const b=grp(g,-1.95,0,0); for(const s of[-1,1]){box(b,.02,.3,bed+.1,red,s*.17,.2,0);box(b,.34,.3,.02,red,0,.2,s*(bed/2+.05))} box(b,.34,.02,bed+.1,red,0,.06,0);
@@ -1983,8 +2039,8 @@ function frameView(t,w,h,dir,now){
   const k=Math.tan(cam.fov*Math.PI/360), dist=Math.max(w/2/(k*cam.aspect),h/2/k), p=new V3(...dir).normalize().multiplyScalar(dist).add(t);
   if(now){cam.position.copy(p);ctl.target.copy(t);fly=null}else fly={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:t,t:0};
 }
-const go=(v,now)=>frameView(new V3(-.8,1.12,0),v==='top'?7:v==='overview'?7.1:7.6,4.2,DIR[v],now);
-const goMod=(id,now)=>{const m=byId[id];if(id==='Machine'||id==='Indexer')return go('overview',now);const f=id.startsWith('Fill');frameView(new V3(px(Math.min(m.k,23)),f?1.62:id==='Conveyor'?.85:1.33,0),f?2.2:1.9,f?3.1:id==='Conveyor'?1.8:2.2,DIR.module,now)};
+const go=(v,now)=>frameView(new V3(-.8,1.12,0),v==='top'?7:(v==='overview'?7.5:7.6)+(cfg.lanes-2)*(v==='top'?0:.13),Math.max(4.2,v==='top'?zf*2+1.6:0),DIR[v],now);
+const goMod=(id,now)=>{const m=byId[id];if(id==='Machine'||id==='Indexer')return go('overview',now);const f=id.startsWith('Fill');frameView(new V3(px(Math.min(m.k,23)),f?1.62:id==='Conveyor'?.85:1.33,0),(f?2.2:1.9)+(cfg.lanes-2)*.16,f?3.1:id==='Conveyor'?1.8:2.2,DIR.module,now)};
 
 // ---------------------------------------------------------------- Page
 const black1=c=>{const n=parseInt(c.slice(1),16);return (.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>125?'#111':'#fff'};
@@ -1996,7 +2052,8 @@ function ui(){
   const t=ALL.filter(m=>cfg.on[m.id]).map(io).reduce((a,b)=>({a:a.a+b.a,i:a.i+b.i,o:a.o+b.o,n:a.n+b.n}));
   $('#tot').innerHTML=[[t.a,'axes'],[t.i,'digital inputs'],[t.o,'digital outputs'],[t.n,'analog inputs']].map(([n,s])=>`<span><b>${n}</b>${s}</span>`).join('');
   const seg=(name,key,opts)=>`<div class="seg"><span>${name}</span><div>${opts.map(([v,s])=>`<button class="b" data-set="${key}" data-v="${v}" aria-pressed="${String(cfg[key])===String(v)}">${s}</button>`).join('')}</div></div>`;
-  $('#sets').innerHTML=seg('Seal with','seal',[['foil','Foil'],['lid','Lid'],['both','Both']])+seg('Lanes','lanes',[[1,'1'],[2,'2'],[4,'4']])+seg('Guard doors','doors',[[true,'Show'],[false,'Hide']])+seg('Labels','tags',[[true,'Show'],[false,'Hide']]);
+  $('#sets').innerHTML=seg('Seal with','seal',[['foil','Foil'],['lid','Lid'],['both','Both']])+seg('Guard doors','doors',[[true,'Show'],[false,'Hide']])+seg('Labels','tags',[[true,'Show'],[false,'Hide']]);
+  $('#rown').textContent=cfg.lanes; $('#row').value=cfg.lanes; $('#size').textContent=`The machine is then ${(cfg.lanes*LANE+.66).toFixed(2)} m deep.`;
   $('#rate').textContent=`${Math.round(60/T*cfg.lanes)} cups per minute`;
   $('#tags').innerHTML=cfg.tags?MODS.filter(m=>cfg.on[m.id]).map(m=>`<button class="tag ${cfg.sel===m.id?'sel':''}" data-mod="${m.id}" style="background:${m.c};color:${black1(m.c)}">${m.n}</button>`).join(''):'';
   tags=[...document.querySelectorAll('.tag')].map(el=>({el,m:byId[el.dataset.mod],w:el.offsetWidth,h:el.offsetHeight}));
@@ -2009,11 +2066,12 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button'); if(!b)return; const d=b.dataset;
   if(d.mod)select(d.mod);
   if(d.view)go(d.view);
-  if(d.set){const v=d.set==='lanes'?+d.v:d.v==='true'?true:d.v==='false'?false:d.v; cfg[d.set]=v;
-    if(d.set==='lanes'){build();restart()} if(d.set==='doors')doors.visible=v; ui();
+  if(d.set){const v=d.v==='true'?true:d.v==='false'?false:d.v; cfg[d.set]=v;
+    if(d.set==='doors')doors.visible=v; ui();
     document.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`)?.focus()}
 });
 document.addEventListener('change',ev=>{const id=ev.target.dataset.on;if(!id)return;cfg.on[id]=ev.target.checked;pick.find(g=>g.userData.mod===id).visible=cfg.on[id];ui();$('#on-'+id).focus()});
+$('#row').oninput=ev=>{cfg.lanes=+ev.target.value;build();restart();ui()};
 $('#play').onclick=()=>setPlay(!playing);
 $('#step').onclick=()=>{stopAtEnd=true;setPlay(true)};
 $('#speed').onclick=()=>{speed={1:2,2:.25,.25:.5,.5:1}[speed];$('#speed').textContent='Speed '+speed+'x'};
@@ -2045,7 +2103,7 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)retur
 let first=true; const ro=new ResizeObserver(()=>{resize();if(first){first=false;start()}});
 
 function start(){
-  const h=location.hash.slice(1); if(h.includes('lid'))cfg.seal='lid'; if(h.includes('nodoors'))cfg.doors=false; const l=h.match(/lanes(\d)/); if(l)cfg.lanes=+l[1];
+  const h=location.hash.slice(1); if(h.includes('lid'))cfg.seal='lid'; if(h.includes('nodoors'))cfg.doors=false; const l=h.match(/lanes(\d+)/); if(l)cfg.lanes=+l[1];
   build(); restart(); const id=ALL.find(m=>h.startsWith(m.id)); if(id)cfg.sel=id.id; ui(); setPlay(playing);
   const v=Object.keys(viewName).find(v=>h.startsWith(v)); if(id)goMod(id.id,true); else go(v||'overview',true);
   const at=h.match(/at(\d+)/); if(at){setPlay(false);const g=+at[1]/100;while(Math.abs(cyc/TD-g)>.03)tick(.05)}
@@ -2053,7 +2111,7 @@ function start(){
   ren.setAnimationLoop(now=>{
     const dt=Math.min((now-last)/1000,.1); last=now; if(playing)tick(dt*speed);
     if(fly){fly.t=Math.min(fly.t+dt/.8,1);const k=r(fly.t,0,1);cam.position.lerpVectors(fly.a,fly.b,k);ctl.target.lerpVectors(fly.c,fly.d,k);if(fly.t>=1)fly=null}
-    ctl.update(); ren.render(scene,cam); drawTags(stage.clientWidth,stage.clientHeight);
+    drawCups(); ctl.update(); ren.render(scene,cam); drawTags(stage.clientWidth,stage.clientHeight);
   });
 }
 ro.observe(stage);

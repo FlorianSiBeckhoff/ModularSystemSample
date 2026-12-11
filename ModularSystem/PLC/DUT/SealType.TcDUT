@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="SealType" Id="{a96d2c76-4aee-590f-869d-d2af0134c2a7}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+TYPE SealType :
+(
+    None       := 0,
+    Foil       := 1,
+    Lid        := 2,
+    FoilAndLid := 3
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

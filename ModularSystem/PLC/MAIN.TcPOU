@@ -7,10 +7,18 @@ VAR
 
     // ---- Machine ----
     Manager   : MachineManager;
+    Devices   : MachineDevices;
 
     // ---- Modules ----
-    Infeed    : InfeedModule  := (Id := ModuleId.Infeed);
-    Outfeed   : OutfeedModule := (Id := ModuleId.Outfeed);
+    CupInfeed : CupInfeedModule := (Id := ModuleId.CupInfeed, Position := POSITION_INFEED);
+    Indexer   : IndexerModule   := (Id := ModuleId.Indexer);
+    FillMain  : FillModule      := (Id := ModuleId.FillMain,  Position := POSITION_FILL_MAIN);
+    FillAdd   : FillModule      := (Id := ModuleId.FillAdd,   Position := POSITION_FILL_ADD);
+    Weigh     : WeighModule     := (Id := ModuleId.Weigh,     Position := POSITION_WEIGH);
+    FoilSeal  : FoilSealModule  := (Id := ModuleId.FoilSeal,  Position := POSITION_FOIL);
+    LidPlace  : LidPlaceModule  := (Id := ModuleId.LidPlace,  Position := POSITION_LID);
+    Discharge : DischargeModule := (Id := ModuleId.Discharge, Position := POSITION_DISCHARGE);
+    Conveyor  : ConveyorModule  := (Id := ModuleId.Conveyor);
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -20,18 +28,28 @@ IF FirstScan THEN
     PackMLModes();
     MachineConfig();                // which modules does this machine have?
 
-    Manager.Register(Infeed);
-    Manager.Register(Outfeed);
+    Manager.Register(Devices);      // emergency stop, air, stack light
+    Manager.Register(CupInfeed);
+    Manager.Register(Indexer);
+    Manager.Register(FillMain);
+    Manager.Register(FillAdd);
+    Manager.Register(Weigh);
+    Manager.Register(FoilSeal);
+    Manager.Register(LidPlace);
+    Manager.Register(Discharge);
+    Manager.Register(Conveyor);
 END_IF
 
 // ---- HMI ----
 HmiExchange();
 
+// ---- Stations and plate chain ----
+LineControl();
+
 // ---- Machine: calls itself and then everything that is registered ----
 Manager.Cyclic();
 
-// ---- Events of the whole machine: raise them here ----
-// IF NOT AirPressureOk THEN RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow); END_IF
+// ---- Events ----
 UpdateEvents();
 ]]></ST>
     </Implementation>

@@ -7,12 +7,13 @@ FUNCTION_BLOCK ABSTRACT ComponentBase IMPLEMENTS CyclicObject
 VAR
     RegisteredItems : ARRAY[1..MAX_REGISTERED] OF CyclicObject;
     RegisteredCount : INT;
+    ModuleNumber    : INT;      // the module it belongs to, 0 = the machine itself
     Initialized     : BOOL;
     CallingItems    : BOOL;
     LoopLogged      : BOOL;
 END_VAR
 VAR CONSTANT
-    MAX_REGISTERED  : INT := 30;
+    MAX_REGISTERED  : INT := 30 + 4 * CUPS_PER_ROW;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -86,7 +87,20 @@ IF RegisteredCount >= MAX_REGISTERED THEN
 END_IF
 
 RegisteredCount := RegisteredCount + 1;
-RegisteredItems[RegisteredCount] := Item;]]></ST>
+RegisteredItems[RegisteredCount] := Item;
+Item.SetModule(ModuleNumber);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetModule" Id="{04118e1f-3b32-5298-a697-f01c092c1341}">
+      <Declaration><![CDATA[// Which module does it belong to? Is called by Register.
+METHOD SetModule
+VAR_INPUT
+    Number : INT;       // 0 = the machine itself
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ModuleNumber := Number;
+]]></ST>
       </Implementation>
     </Method>
   </POU>

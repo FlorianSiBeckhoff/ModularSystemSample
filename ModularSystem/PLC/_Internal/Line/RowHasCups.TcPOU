@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="RowHasCups" Id="{2ed8b7df-57e6-5afa-bd73-30588e595e4e}" SpecialFunc="None">
+    <Declaration><![CDATA[// Is there at least one cup at this position that is worth the work?
+FUNCTION RowHasCups : BOOL
+VAR_INPUT
+    Position : INT;
+END_VAR
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[FOR i := 1 TO CUPS_PER_ROW DO
+    IF Line.Rows[Position][i].Present AND NOT Line.Rows[Position][i].Bad THEN
+        RowHasCups := TRUE;
+    END_IF
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

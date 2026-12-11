@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="Line" Id="{7aae9155-130a-5e3c-a22e-3f8c2e185b24}">
+    <Declaration><![CDATA[// The data of the cup line: what is in the plates, and how the stations work together.
+
+// Example: Line.Rows[POSITION_WEIGH][2].Weight    the second cup of the row under the scale
+{attribute 'qualified_only'}
+VAR_GLOBAL
+	// ---- What is in the plates ----
+	Rows  : ARRAY[1..LAST_POSITION] OF ARRAY[1..CUPS_PER_ROW] OF CupData;
+	Empty : BOOL; // no cup in any plate
+
+	// ---- Stations and plate chain ----
+	Stations	  : ARRAY[1..MAX_MODULES] OF StationData;
+	AllClear	  : BOOL;		// no tool is in the way: the chain may move
+	AllReady	  : BOOL;		// and every station is done with its row
+	WaitingFor	  : STRING(40); // name of the module the chain is waiting for
+	ChainMoving	  : BOOL;
+	ConveyorReady : BOOL; // cups can be put on the conveyor
+
+	// ---- Recipe: copied from Hmi.Recipe whenever the machine is reset ----
+	Recipe : RecipeData;
+
+	// ---- Counters ----
+	GoodCups  : UDINT;
+	BadCups	  : UDINT;
+	CupsInGripper : UDINT; // between the plates and the conveyor
+	EnoughCups : BOOL; // no new cups: the rest of the batch is already in the machine
+	CycleTime : TIME; // from one row to the next
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

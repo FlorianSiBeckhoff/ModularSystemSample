@@ -24,6 +24,48 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Sim.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Plates.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimCup.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimCylinder.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimMachine.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimIndexer.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimCupInfeed.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimFill.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimWeigh.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimFoilSeal.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimLidPlace.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimDischarge.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="SimConveyor.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="LineConfig.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc2_Standard">
@@ -34,11 +76,24 @@
       <DefaultResolution>Tc2_System, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc2_System</Namespace>
     </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Mc3Base">
+      <DefaultResolution>Tc3_Mc3Base, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Mc3Base</Namespace>
+    </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_Mc3Ptp">
+      <DefaultResolution>Tc3_Mc3Ptp, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_Mc3Ptp</Namespace>
+    </PlaceholderReference>
     <PlaceholderReference Include="Tc3_Module">
       <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc3_Module</Namespace>
       <SystemLibrary>true</SystemLibrary>
     </PlaceholderReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="PLC_Simulation.tmc">
+      <SubType>Content</SubType>
+    </None>
   </ItemGroup>
   <ProjectExtensions>
     <PlcProjectOptions>
@@ -76,7 +131,10 @@
               <d n="Values" t="Hashtable" />
             </o>
           </d>
-          <d n="Values" t="Hashtable" />
+          <d n="Values" t="Hashtable" ckt="String" cvt="Boolean">
+            <v>PerformStaticAnalyse</v>
+            <v>False</v>
+          </d>
         </o>
         <v>{40450F57-0AA3-4216-96F3-5444ECB29763}</v>
         <o>
