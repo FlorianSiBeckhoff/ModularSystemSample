@@ -9,14 +9,31 @@
 				<Task Id="3" Priority="20" CycleTime="100000" AmsPort="350" AdtTasks="true">
 					<Name>PlcTask</Name>
 				</Task>
+				<Task Id="4" Priority="21" CycleTime="100000" AmsPort="351" AdtTasks="true">
+					<Name>PlcTask1</Name>
+				</Task>
+				<Task Id="5" Priority="32" AdtTasks="true" JobTask="true">
+					<Name>Job Task</Name>
+					<ImageId>327</ImageId>
+				</Task>
+				<Task Id="6" Priority="3" CycleTime="20000" AmsPort="521" AdtTasks="true">
+					<Name>MC-Task (MET)</Name>
+				</Task>
+				<Task Id="7" Priority="8" CycleTime="100000" AmsPort="531" AdtTasks="true">
+					<Name>MC-Task (MPT)</Name>
+				</Task>
 			</Tasks>
 			<TypeSystem>
 				<AdditionalTmcFile Name="Events_Trace" File="Events_Trace.tmc"/>
 				<AdditionalTmcFile Name="Events_Machine" File="Events_Machine.tmc"/>
 			</TypeSystem>
 		</System>
+		<Motion>
+			<MC File="MC Project1.xti"/>
+		</Motion>
 		<Plc>
 			<Project File="PLC.xti"/>
+			<Project File="PLC_Simulation.xti"/>
 		</Plc>
 	</Project>
 </TcSmProject>

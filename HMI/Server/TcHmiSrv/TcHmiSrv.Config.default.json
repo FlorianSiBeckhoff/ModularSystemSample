@@ -4,12 +4,13 @@
     "ALLOW_SSL_CERTIFICATES_HOSTS_ORIGINS": true,
     "AUTO_LOGINUSER": "",
     "AUTO_LOGOFF": "P30D",
+    "AUTO_LOGOFF_WARNING_TIME": "PT30S",
     "BASE_HMI_URL": "",
     "CACHEENABLED": true,
     "CACHEMAXAGE": "P30D",
     "CACHEMAXENTRYSIZE": 1048576,
     "CACHEMAXSIZE": 2097152,
-    "CERTIFICATE": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVUakNDQXphZ0F3SUJBZ0lKQUlIZEtaUkdNeUdQTUEwR0NTcUdTSWIzRFFFQkN3VUFNRWd4Q3pBSkJnTlYKQkFZVEFrUkZNUnN3R1FZRFZRUUtEQkpVZDJsdVEwRlVJRWhOU1NCVFpYSjJaWEl4SERBYUJnTlZCQU1NRTBacwpiM0pwWVc1VGFTMXVZakF4WDNKdmIzUXdIaGNOTWpZeE1qRXhNVFl3TkRJeFdoY05Namt4TWpFeE1UQXdOREl4CldqQkRNUXN3Q1FZRFZRUUdFd0pFUlRFYk1Ca0dBMVVFQ2d3U1ZIZHBia05CVkNCSVRVa2dVMlZ5ZG1WeU1SY3cKRlFZRFZRUUREQTVHYkc5eWFXRnVVMmt0Ym1Jd01UQ0NBU0l3RFFZSktvWklodmNOQVFFQkJRQURnZ0VQQURDQwpBUW9DZ2dFQkFPTzJnTXJxUU9sVEVwZ05FcWI4Y1h4UWpneVd0RHFLU0tZM29RL3NpUnNSWlE3ZjBjdHQrTjJUCk9kN1JOckE4VUZtUGIrTHhXU0I5cERwbldYRFo3UitLeHk2dnEwNGZDT3JzN0lDNHhpTjcvV0FPQW1RNDRsSGsKdm10WUJWVnorMnM1c3UwR0pUZzd4Q003TjI4MGRjdi9aU2duekhGYlIxYjVFWG9GQzFiS1kwSU5SWS9wMW1qVwppVUswMS9QeE41eUM2NDFEc1I3ZDRManF0cHllMWpPY2xuMFF1cWNBei9hWmN6YUVyKzZTQTNXWFdoVXhvK1VsCmJOQU04SXNCVXlIS3F4L21MQXJBRzkxTmxuNmp1WWhNVlpJQkl6eE02OEUrZUpwZ2cxbndFc2VFaEVpTzRRZlYKbURjWXQ0Rm82NzN5YnloV3RiaVBqZ0NLeStZSy8vTUNBd0VBQWFPQ0FUNHdnZ0U2TUlIWkJnTlZIUkVFZ2RFdwpnYzZDQ1d4dlkyRnNhRzl6ZEljRWZ3QUFBWWNRQUFBQUFBQUFBQUFBQUFBQUFBQUFBWUlPUm14dmNtbGhibE5wCkxXNWlNREdDRzBac2IzSnBZVzVUYVMxdVlqQXhMbUpsWTJ0b2IyWm1MbU52YlljRUNneXlBNGNFd0tnQlZJY0UKd0tpSk1vY1FKZ0FYQUhvZ29jQUFBQUFBQUFBQVE0Y1FKZ0FYQUhvZ29jQ3ZZRHNSYml1K1FZY1FKZ0FYQUhvZwpvY0M1N3FIYVBxS2xPb2NRL29BQUFBQUFBQUMyUW56OVdjWFh6NGNRL29BQUFBQUFBQUFMMUU1S0xqQjVENGNRCi9vQUFBQUFBQUFEMGFNaVdQQ0ZlSkRBZEJnTlZIUTRFRmdRVXlZaXJ1ZzB1VTJLNkNUQkI5Sklmcmd6bHltMHcKSHdZRFZSMGpCQmd3Rm9BVW9nR3J3aVpRVG1IazNiTW9MQlM0NkJXU2pZUXdEQVlEVlIwVEFRSC9CQUl3QURBTwpCZ05WSFE4QkFmOEVCQU1DQmFBd0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFDVkJJWWE3VmMwK1UyTTFVcGxuCmNIQ0s3UGFPNHl3VEYwVmxleVpxcVRhTGN2OHhJemhNZjYzd1BTa2Y2MEZ5M0dHd1NVT2pQQWhHNGtBeVFsSVIKV2hlRG1EcFlDSUpEZHo3SEFMZTd1endUbVJFTDRWdW5iVzZabmFwZzFRTHd3ejNuaGI0WXVTOTVMMHlMeFRkeQowSTJ2RVV5bXUwMHdGdnFCNTlYMU94NyttSS9hamRkT1lkM2V5R2JZNnd3QnhMY0xhQXJRd3JTZ0ZBRnAydHdUCnZVUUhwMWRTdTh6b2FJaEFTNlAwWk9BNndQemZIZ0JnVThkb3ZCa3U0UWRqbXZiUEZIdUczSW8rNitMTEN3RjMKQVZlOGVBcFJvYkY1cXdiNmlYcS9Lb3NsQVdLRUxLbmJpZmx6OHdIZVJyVFhKWk9CdjRZMXJudDNzYnIxQUViTQpNM0E9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0KLS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVWakNDQXo2Z0F3SUJBZ0lKQU8rS29CODE0cG14TUEwR0NTcUdTSWIzRFFFQkN3VUFNRWd4Q3pBSkJnTlYKQkFZVEFrUkZNUnN3R1FZRFZRUUtEQkpVZDJsdVEwRlVJRWhOU1NCVFpYSjJaWEl4SERBYUJnTlZCQU1NRTBacwpiM0pwWVc1VGFTMXVZakF4WDNKdmIzUXdIaGNOTWpZeE1qRXhNVFl3TkRJeFdoY05Namt4TWpFeE1UQXdOREl4CldqQklNUXN3Q1FZRFZRUUdFd0pFUlRFYk1Ca0dBMVVFQ2d3U1ZIZHBia05CVkNCSVRVa2dVMlZ5ZG1WeU1Sd3cKR2dZRFZRUUREQk5HYkc5eWFXRnVVMmt0Ym1Jd01WOXliMjkwTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQwpBUThBTUlJQkNnS0NBUUVBMm1icTNVUWk5SXB2TTdDZUNBMGlaYkRYeUxkQVJoaDFJdWRiZk4rdHlWVVI4SEZ2Ckhtb0EzMERwVEZiVkcxZ01lYUNMRzNmOHRRMlptdVN1S1FuWjgxMFlRR2N1eCtUSW04dkxFYjlsR3JCNVJUeTgKNkF6S1dsMlZWdzg1SGxXYlpyZDJKOUxJQlpBdkxrVzhTWFFranZXS3NzQTAwQlI3VmtGRVN6M0JLVFdrTEJmQQo1aGxVdVlDZG9CL3ZlZXJ3Z3pneXY1cSsxY2s0ZUVaY25kWUYrRUl2R2ZyWm9NdFRianBBMm5PYngza21lZnhLCnZ2ZnNLaGEwaVd1aFVGc05UWHJRaWF3a1NNV1pWaG0ydVdiTlBXMkNPYnBDMjdoTHJzOCtkQnlXOWpRdS93dm8KR0ZTaTUyZGpOQi9aSXFVNGtXbU1SdVIxTHpGNlU5R2NJdHZQU3dJREFRQUJvNElCUVRDQ0FUMHdnZGtHQTFVZApFUVNCMFRDQnpvSUpiRzlqWVd4b2IzTjBod1IvQUFBQmh4QUFBQUFBQUFBQUFBQUFBQUFBQUFBQmdnNUdiRzl5CmFXRnVVMmt0Ym1Jd01ZSWJSbXh2Y21saGJsTnBMVzVpTURFdVltVmphMmh2Wm1ZdVkyOXRod1FLRExJRGh3VEEKcUFGVWh3VEFxSWt5aHhBbUFCY0FlaUNod0FBQUFBQUFBQUJEaHhBbUFCY0FlaUNod0s5Z094RnVLNzVCaHhBbQpBQmNBZWlDaHdMbnVvZG8rb3FVNmh4RCtnQUFBQUFBQUFMWkNmUDFaeGRmUGh4RCtnQUFBQUFBQUFBdlVUa291Ck1Ia1BoeEQrZ0FBQUFBQUFBUFJveUpZOElWNGtNQjBHQTFVZERnUVdCQlNpQWF2Q0psQk9ZZVRkc3lnc0ZMam8KRlpLTmhEQWZCZ05WSFNNRUdEQVdnQlNpQWF2Q0psQk9ZZVRkc3lnc0ZMam9GWktOaERBUEJnTlZIUk1CQWY4RQpCVEFEQVFIL01BNEdBMVVkRHdFQi93UUVBd0lCQmpBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQXFnV05mTkFGCnZqTkRDOW5LR0RVY1QzVlViK3RaRzFUQ1ltT2NNdUtZSHFOVk1ENzI0bDdqOExaSlFpNENoWnVLOUpiK0xGSjQKWHdlZXdMNzVYcitOVmozM0JyU0xKc1NsUkJRaUJNRUpMV0NpYnpsblVoTWdFYk53YXpjU0NMaFp4anR4QklHWQo1Qk52bFRHd1FEcXFiNnVOckl6QzdBL0R6VE16bGlJbGZMSkZTaEs4eWp6NDBmYzAzcFEvZW9EYW9FUE9mY1RoClJtMFhLRk52blJ0bVdpcy9nU0pmUlVSL0QrLzFCMlYwdWF1T3dlSndGMjRvZFNXaDRBMUxsMWN6MVlTR0pwT3IKRURubHRKYndtVzZsYWRCQ1VVTEpIazd0Wis0WGFUcUhGbmJqMXBDSzFSNlNMZytVNGg2N2FWdGF2NHRVanhGQgppRnpMaE12UXR0akJCdz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K",
+    "CERTIFICATE": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVUakNDQXphZ0F3SUJBZ0lKQVBPY3FQcWhzRTJxTUEwR0NTcUdTSWIzRFFFQkN3VUFNRWd4Q3pBSkJnTlYKQkFZVEFrUkZNUnN3R1FZRFZRUUtEQkpVZDJsdVEwRlVJRWhOU1NCVFpYSjJaWEl4SERBYUJnTlZCQU1NRTBacwpiM0pwWVc1VGFTMXVZakF4WDNKdmIzUXdIaGNOTWpZeE1qRXhNVFl4TkRBMFdoY05Namt4TWpFeE1UQXhOREEwCldqQkRNUXN3Q1FZRFZRUUdFd0pFUlRFYk1Ca0dBMVVFQ2d3U1ZIZHBia05CVkNCSVRVa2dVMlZ5ZG1WeU1SY3cKRlFZRFZRUUREQTVHYkc5eWFXRnVVMmt0Ym1Jd01UQ0NBU0l3RFFZSktvWklodmNOQVFFQkJRQURnZ0VQQURDQwpBUW9DZ2dFQkFOaUQwUXZkeWkvcmk1N3IrZmlQUTBldFFiY3daSzJkRXYra1ZRUTRUY3lIZjcwMUZhZU9nWHdSCnlyc2lCaHp4dHpZRzhBTmNoaVJCcSszK1hqRnlkYnN5dmp3Y01IL2M2ZVNKbUJEbWZQYUhwU2JWRVhVQnZlbEYKZ2VPdDM3c1NTVGlwZmlaQWFVOG8yZHAzYnJJZWEzdWVpcHBHVGlraUpQek1PemEzbmUwMG1Fb0Q0MkRobTZxYgpjbW8rNlRxblBQOXdkRUxWUSs3ZmdSM1ljZmsrWURrK21QaXAvb1NidEttdXBpL254di9MRTFEdkFlTTMrb3JMClE3VTd2bHYxT2g4dVJjY2FuRGxQSDBhTjBGUlVxVFgxWUFrUElGeGEzdEdnOGJCSDBzNlhwRUZDNnVwZTVYVEQKblZ0emdGQkFwZkRpdEVlVisvRkhvNys5R0RnYlpQVUNBd0VBQWFPQ0FUNHdnZ0U2TUlIWkJnTlZIUkVFZ2RFdwpnYzZDQ1d4dlkyRnNhRzl6ZEljRWZ3QUFBWWNRQUFBQUFBQUFBQUFBQUFBQUFBQUFBWUlPUm14dmNtbGhibE5wCkxXNWlNREdDRzBac2IzSnBZVzVUYVMxdVlqQXhMbUpsWTJ0b2IyWm1MbU52YlljRUNneXlBNGNFd0tnQlZJY0UKd0tpSk1vY1FKZ0FYQUhvZ29jQUFBQUFBQUFBQVE0Y1FKZ0FYQUhvZ29jQ3ZZRHNSYml1K1FZY1FKZ0FYQUhvZwpvY0M1N3FIYVBxS2xPb2NRL29BQUFBQUFBQUMyUW56OVdjWFh6NGNRL29BQUFBQUFBQUFMMUU1S0xqQjVENGNRCi9vQUFBQUFBQUFEMGFNaVdQQ0ZlSkRBZEJnTlZIUTRFRmdRVVBqUVZHd0RlWE5mcGRtaUdkckZWWGYwOTBGMHcKSHdZRFZSMGpCQmd3Rm9BVWcwWFBuK2QrMmZQcHFNcE1WWjVwNzVHVEVha3dEQVlEVlIwVEFRSC9CQUl3QURBTwpCZ05WSFE4QkFmOEVCQU1DQmFBd0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFBVGt5bWkwVWo1VVFxT0hEamJNCnFMT3NpcmptVkVYMEhmb2ZRWUlaTGc4aURNRmthK3dLdFNtbVY4RVpVMnZwTG5rcHRWN0pNUlNCKzNGaGFrdW8KSFAwcm92OTU5NUhuM3lLSTVjRGxLTmRiTE1uV1JpVWVBaGtpNDFTQ04yaDU2b2JZQ2tIWUg3UFo5N0IzZVpwMAppS1liYkgwM2trODU3TkoyclZySkg5WWl2ZGhTSnBJMXFZazVpbnJjQ0VVckZMU3JhVUVFVEtrNzJQRjRlSXgwCk1aU3JITEswMjlFOWd4dUx1T1RjTFo0Ymo1NkFMeDYzRU1QNG56VUZ4VncxWFBsSWNVRlNTK29HcGZqQWlCRnAKTHJhUU9KMXI1RUsxTldSZVIvcmxwOTQ0U1dhT1pFcU5hbnUvMmhOMG5oNjA0TSt1WnJzcU9RNkt3UFZxOEh6bwplQU09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0KLS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVWakNDQXo2Z0F3SUJBZ0lKQU0wc3FWOUNhQUJNTUEwR0NTcUdTSWIzRFFFQkN3VUFNRWd4Q3pBSkJnTlYKQkFZVEFrUkZNUnN3R1FZRFZRUUtEQkpVZDJsdVEwRlVJRWhOU1NCVFpYSjJaWEl4SERBYUJnTlZCQU1NRTBacwpiM0pwWVc1VGFTMXVZakF4WDNKdmIzUXdIaGNOTWpZeE1qRXhNVFl4TkRBMFdoY05Namt4TWpFeE1UQXhOREEwCldqQklNUXN3Q1FZRFZRUUdFd0pFUlRFYk1Ca0dBMVVFQ2d3U1ZIZHBia05CVkNCSVRVa2dVMlZ5ZG1WeU1Sd3cKR2dZRFZRUUREQk5HYkc5eWFXRnVVMmt0Ym1Jd01WOXliMjkwTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQwpBUThBTUlJQkNnS0NBUUVBa1UxRjFVdytWcmpjVGs4OHB2UVNTYWxJWFNJVmFmcE5CbFRSWkNPY05ha05yMEIvCllDbWpYWDVVUkdaYWZKbDNodk5MamxGb3BQSWhTU2IzZDI2anQ1ajFUeVZSZ2JNSVBuUW03aUpYUXZiZFdVcGYKR1Nxd1cwbk84Nm9KVkpFOFFwRWNVSkUxODVPc2QreDJwUVFSRmRvYll2N1JZZDM3WUJhUUcrbkw4cWd5U3NxcwpWZVdHeWxPQUpEUGJBRDRhMHJOalBLenYrSDI3Z0pWWG4rbjRaNXBNQ1V0SS8vNUpKOEY5V2RVbHZwbUZwb1pvCk56WFFzbnlUQVFnbVZlY1RhTDR2dTNiWlVMT1d5Y2hPTnR3WS92OWFuVEpObjZxeXlDTlh6eE9hMVUxR2dIdVkKdE85bkVOT0tCck5pZWRWY251V0cwYVo3Yzd3TlpFOG5VMm9lK1FJREFRQUJvNElCUVRDQ0FUMHdnZGtHQTFVZApFUVNCMFRDQnpvSUpiRzlqWVd4b2IzTjBod1IvQUFBQmh4QUFBQUFBQUFBQUFBQUFBQUFBQUFBQmdnNUdiRzl5CmFXRnVVMmt0Ym1Jd01ZSWJSbXh2Y21saGJsTnBMVzVpTURFdVltVmphMmh2Wm1ZdVkyOXRod1FLRExJRGh3VEEKcUFGVWh3VEFxSWt5aHhBbUFCY0FlaUNod0FBQUFBQUFBQUJEaHhBbUFCY0FlaUNod0s5Z094RnVLNzVCaHhBbQpBQmNBZWlDaHdMbnVvZG8rb3FVNmh4RCtnQUFBQUFBQUFMWkNmUDFaeGRmUGh4RCtnQUFBQUFBQUFBdlVUa291Ck1Ia1BoeEQrZ0FBQUFBQUFBUFJveUpZOElWNGtNQjBHQTFVZERnUVdCQlNEUmMrZjUzN1o4K21veWt4Vm5tbnYKa1pNUnFUQWZCZ05WSFNNRUdEQVdnQlNEUmMrZjUzN1o4K21veWt4Vm5tbnZrWk1ScVRBUEJnTlZIUk1CQWY4RQpCVEFEQVFIL01BNEdBMVVkRHdFQi93UUVBd0lCQmpBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQWppMjd1MC9kClNTaGFXWFFMMU9pL05wOWkrblNPUEt5ZWY0MlcrWTNRVi9NUEI4UWJrMjBHY2JVclRwSngvSHNIeENuOFFyUjAKMnZPK1hMTUhZc0Q5L3FjVkxFOHBzMHZuZlZmekY2YVN1aEVxZUhoSnBTQmRuVS96aGpUVGhlRitKSldlU0dZbQp4djh2NzRCRTg4OFd6Q1YwWmhUaTd4aWN1UnVQSUxyeldQSStFekNBSFVza1REMUIzcU1XVkdHSEowd0xSYi9QCnhMWEpTNXV6QmRybWtmWW9malBobmJuMm45OURpRzM1RmN5bFhsVzVZTG95bmc0cVc3SHRPNEVzejJ2QURpNVcKTFNZZzFXQXhJL2FWUzJlRjN2N0NBRnFLQ1ovOE1nV3NvblhLZlU5MmZFRUhqZ0ZwSEphUmcrdWNPSjhTMEVCOQpWWGZ5MUJiVEJEakhtQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K",
     "CERTIFICATEEXPIRATION": "P1095DT18H",
     "CHECKSUMENABLED": true,
     "CHUNKSIZE": 1048576,
@@ -36,7 +37,7 @@
     "DISCOVERY": 1,
     "ENDPOINTS": [
         "http://127.0.0.1:13000",
-        "http://127.0.0.1:3000"
+        "http://127.0.0.1:3001"
     ],
     "ETAGENABLED": true,
     "EXTENSIONS": {
@@ -61,6 +62,19 @@
             "PROCESSID": -1,
             "REQUIRED": true,
             "STARTUPTYPE": 0
+        },
+        "TcHmiMcpServer": {
+            "ENABLED": true,
+            "METADATA": {
+                "migrationVersion": "1.14",
+                "previousVersions": [
+                    "1.12"
+                ]
+            },
+            "NAME": "TcHmiMcpServer",
+            "PATH": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.McpServer.0.2.65\\runtimes\\any\\native\\",
+            "REQUIRED": false,
+            "STARTUPTYPE": 1
         },
         "TcHmiSqliteLogger": {
             "ENABLED": true,
@@ -243,7 +257,7 @@
     "HTTP_FLOODPROTECTION": 100,
     "INITTIMEOUT": "PT10S",
     "KEEP_ALIVE": "PT40S",
-    "KEY": "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JSUV2Z0lCQURBTkJna3Foa2lHOXcwQkFRRUZBQVNDQktnd2dnU2tBZ0VBQW9JQkFRRGp0b0RLNmtEcFV4S1kKRFJLbS9IRjhVSTRNbHJRNmlraW1ONkVQN0lrYkVXVU8zOUhMYmZqZGt6bmUwVGF3UEZCWmoyL2k4VmtnZmFRNgpaMWx3MmUwZmlzY3VyNnRPSHdqcTdPeUF1TVlqZS8xZ0RnSmtPT0pSNUw1cldBVlZjL3RyT2JMdEJpVTRPOFFqCk96ZHZOSFhMLzJVb0o4eHhXMGRXK1JGNkJRdFd5bU5DRFVXUDZkWm8xb2xDdE5mejhUZWNndXVOUTdFZTNlQzQKNnJhY250WXpuSlo5RUxxbkFNLzJtWE0yaEsvdWtnTjFsMW9WTWFQbEpXelFEUENMQVZNaHlxc2Y1aXdLd0J2ZApUWlorbzdtSVRGV1NBU004VE92QlBuaWFZSU5aOEJMSGhJUklqdUVIMVpnM0dMZUJhT3U5OG04b1ZyVzRqNDRBCmlzdm1Ddi96QWdNQkFBRUNnZ0VBS25ZREVSTmFWRWU1eldHT3ExV2lZY0J4cEhaTG1Dam1BQnlhYTJvN2JMRXoKSzNGZjRQT2FOdEwzdFExRkNkck5UczM0MnBRUGZ3ZitvaWRZWGJzOVJLYnZta3lHZ0hRNENQcHg1VlRQR1puSwp0dWtWMkJObFhFanZtdnVZVHdWb0NlZ0I3Y0c2R2dESEE1ek1xdTlZMGRmSFNKUVhRc0gzRFFnM2tvMnpQaFQ0CkFMczNyTHBRS214OE1HWEYyU0pjRDlwSmNjYmtwUHZJK1A0d0JDZ0Q2cmF3cnlFYkhHYmJKTTNPL3A5OFJnTm8KNUlBVkowRHBmM2hYNDBlVkdzallEMXZXV3lxdXcrSFN5K2dFTmd0aDVteUk5VjNHVmNOL1BhWXFLRlVubU5VcwpGZkxzUm9wdEtNcW9TbXJ1Smt4MTQzQ0FROEhJUmp2Q3ZrcVVVMTFSbFFLQmdRRCtKNWJ2ZXo2RXErTEN5czdTCjR5MWJ5b0VFSkJKUjdKUUcvdHMxby9mUXk2dE9LRittM2lnNmNGMUMxK2RaZzE1ODVBeGYweEFCcklLcW4rdFEKdUlPSGF6U0l3dEZ1Tk1xdHBZV0p2RnZTcVFnUkZEdHE5eC9vZGU4RmxVZFpPaXIrQjBqMzI2WUd1U1NYUFV0aAorcmRYYzhTdllrQ2oxNjhxdWRYajVTQmVUUUtCZ1FEbFhjUE9NSWZsMC9DaGNjcjRZaGZJeTNRcEtxZWdsRGxICi9rNmZBN3ZFMi9QWjBrQVk5V29aNmprTkIvT1M2RVVYeGpmWjRDSWtRc3lRWnN2OVdXUEZSeDlFdXJnMnY2V1UKK21Wa0QyUFdjK0JESnhVOFdWK2xJM1UraUtNa2gvallwYnVSN05aWE5TdHNzT0JGSVJURUcwbTdYb1FzaTZCUgpUU2JxWHpaM1B3S0JnUURVcHVWb1hWTnpDS3JFVjVMejZ2ZEJ6VTlqMnBhbGkzQlQ1aHdlWnFKc1JtMkFDTkgzCnVmd280V2wzQzFWY2xVbVM3L0RXb0svTTVyMng2L3FsWUsxVXVrT0xobzViU3JxbXprN01ieGpaUzJzZmR6RTgKRDZmWUJnMUhPNThtTGtCWXFsbklZVFVxZlBEN3htSnppYWFyK29hQVJKSlhSSmtoQTdyT1l5RlJKUUtCZ0Z0aApOZWRwMGxxd1M0Z21pOVRWVCtDQm5pL2dmSlF2T1hzRFNGTjE2MU1NeG1RYnJjbkR6SmV5aHpRMzNNVEVvUEpOCjJHYUhNMUw3QWdEdDA0dUdGNGU3UkN2ZnNCQ3YzY295MEQ1REcyV1BHT1BvS0QrNDQ3QXBKa2JaclJXYXpudVIKMjk3UldydTN4U3N5ZE1kVjNLNGNxUTFySklHU3h6WmM1SW92a01XRkFvR0JBTzlMb3U3NHNrSzdKdmRSeDV6UgpkYlVlTWtOL2k5NlFOemY2ZjhSa1owbWRnVE10L3ZnZWllSjVJdVh1RHM4aEpUbFFpSXFaU1dvUUVPL2tXd25ECkhCVEt1eXRvblFrMUNiU1dtbmVLSW5JRlpiNnRrNUcxejZmWjhBWUJmVG4wTHNoczE3QUUwNkh2elp4d3hNd0QKbnI5clJPUmNHelNRY1RiZU9ZcmVBNXJxCi0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0K",
+    "KEY": "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JSUV2UUlCQURBTkJna3Foa2lHOXcwQkFRRUZBQVNDQktjd2dnU2pBZ0VBQW9JQkFRRFlnOUVMM2NvdjY0dWUKNi9uNGowTkhyVUczTUdTdG5STC9wRlVFT0UzTWgzKzlOUlduam9GOEVjcTdJZ1ljOGJjMkJ2QURYSVlrUWF2dAovbDR4Y25XN01yNDhIREIvM09ua2laZ1E1bnoyaDZVbTFSRjFBYjNwUllIanJkKzdFa2s0cVg0bVFHbFBLTm5hCmQyNnlIbXQ3bm9xYVJrNHBJaVQ4ekRzMnQ1M3ROSmhLQStOZzRadXFtM0pxUHVrNnB6ei9jSFJDMVVQdTM0RWQKMkhINVBtQTVQcGo0cWY2RW03U3BycVl2NThiL3l4TlE3d0hqTi9xS3kwTzFPNzViOVRvZkxrWEhHcHc1VHg5RwpqZEJVVktrMTlXQUpEeUJjV3Q3Um9QR3dSOUxPbDZSQlF1cnFYdVYwdzUxYmM0QlFRS1h3NHJSSGxmdnhSNk8vCnZSZzRHMlQxQWdNQkFBRUNnZ0VBRFJUaHlOMXNxRHFMWkFoajY3QlVPS2R2aEs3eTFra3dRRmFMSUhIUHhEVEgKbmdTYXUxWHhNdHJYQWVRZ3RHejg5eWNIZkxIV3Y2Z01IWmxmS0RqL0xnRk1oeVhqaVp1Q1hPR0hXT0M1aE0wQQpuYzVhZTFSUW5Nc3JUdU5PMU9jRTc0Y21GN282alUyQzVCL2xNSjZGTzB5Q21WR2l5cVRGSnFwUm11WmwyZjFWClhtQ2s5SFlobWtMN2ZaMzVmaTJoOW9nREZrRGRWenl6UWJXNVhsdWVMcFFMM0J2UU5vNzlpRmhQanRKRFY3clUKc1dCK2EzQytScDVkZW5IQkpmSlBFQWdxMC9XWEVLYmU2MTlwdGltVkRnTk1WK3ltTjNrT1czOGRjcHpvMmVVTQpnUER3TkdBemxyNjF4NFBWVnNnazR1aWVGbWc3dVhJMVdXMW5YZi84UVFLQmdRRDNScFhNL2dxN1ZSOWVoMTd5CjVmWVlkMjBtT3JaZnp4NnRtdTlmYTVPQkwrVXZDdlNQTHFnV0tkbjU2anJGbTFzR1BNdkk1VTZDR1djWEorL1QKWk5LU3RtcTNDem0wVkFlcFEvY1d0QjVUY2VPU29Eb2ptNER6bDZxM3JyUjRPUGNDTWsyc1JGNUpEdnd3U2xaUwpvSWdjeVM3NjkvS0ltcVZHbVlOTWE5NWw1UUtCZ1FEZ0oyV3V5UXhuYU5JbE41LytLbFk3cFFBSVFWRzJVb1ljCnBqWXM4cGNJQTExdjNkTlRqZkxXWVVnMlVTYitOQXVaQ1Y4ckNBSTZuTUM2VFlOZlZpcHBYVTQrdFV6VWNQbDUKczNuNG1rblRCZGMvY09uMzhJdjFxZzhxRGdJK3RlcXl5RWxUYkt4Skc1cWNJL1BsbWxVNjkwbk5nSisydWZjbwpSQnhraTA0UjBRS0JnUUNtL3dDRUpMMVNyclkwdk8rZTB6ZFVack5NTWpLZ21keDZHankzRUl2Wm4yTUVWajI3CnhTSzNkU1JFNTY4eGJTNFlGRTc4S2dEUFZDQ1BQdVYwdW82TGpxNmJWL1ZzbDZOazZRV2lTNXAvZUZiYzIyRG8KVTBqUE9ncU5hbXR2RmVtYmppVnV4ZTEzSWF1bllVelRHSjlUOFhyTSswN01lc1JMM2JrU2ozYnZFUUtCZ0NNTwp4bDZCMzBqRklpamovRWY2UXlaczlnWlVnUDB0QndDd0ZrVU5aQVhDMFBoUUQxOUFFanpwVml2NG9VcWN4VHVZCk5hUTdTbTMwV2toSkcwVHI2eEl6bjZzN0c5c1dHRTZxZldjZWFuRnd0bXViczF3dDZSWHhGUklVd3RFZ0RxY0wKb0R4R0FPUW1SeFlvb1ZyRnVwTFFYbUNmdjFzSzF0Y2JYLzF4dERJaEFvR0FUZlhpbUpsUTlhQWEvaVlTbVNFQQovRmZNa3ZoVXp5dVp3dUk4U1FvWmJOQ2Fudzdib1lSOG1oamNTbTNobU9sa0dwdGlQUlJnWXRPRXBrTDhkVE1PCit1WUVGWFM3VEV6Z1BVV0ZHckdac3llZFlITXYwWVhwUHA3bHI5OG8zNUxOVTAxNXhLWCtvOU1XTE5VZDR0eGYKSFkzZFpyck9DZExKOFQ1Ly80QXFVUEk9Ci0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0K",
     "KEYPASSWORD": "",
     "MAXCONNECTIONSPERCLIENT": 32,
     "MAXHTTPHEADERSIZE": 32768,
@@ -259,8 +273,8 @@
     "REQUIREAUTH": 1,
     "REQUIRE_CLIENT_CERTIFICATE": false,
     "SAMESITE_ATTRIBUTE": 2,
-    "SELFSIGNEDROOTCA": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVWakNDQXo2Z0F3SUJBZ0lKQU8rS29CODE0cG14TUEwR0NTcUdTSWIzRFFFQkN3VUFNRWd4Q3pBSkJnTlYKQkFZVEFrUkZNUnN3R1FZRFZRUUtEQkpVZDJsdVEwRlVJRWhOU1NCVFpYSjJaWEl4SERBYUJnTlZCQU1NRTBacwpiM0pwWVc1VGFTMXVZakF4WDNKdmIzUXdIaGNOTWpZeE1qRXhNVFl3TkRJeFdoY05Namt4TWpFeE1UQXdOREl4CldqQklNUXN3Q1FZRFZRUUdFd0pFUlRFYk1Ca0dBMVVFQ2d3U1ZIZHBia05CVkNCSVRVa2dVMlZ5ZG1WeU1Sd3cKR2dZRFZRUUREQk5HYkc5eWFXRnVVMmt0Ym1Jd01WOXliMjkwTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQwpBUThBTUlJQkNnS0NBUUVBMm1icTNVUWk5SXB2TTdDZUNBMGlaYkRYeUxkQVJoaDFJdWRiZk4rdHlWVVI4SEZ2Ckhtb0EzMERwVEZiVkcxZ01lYUNMRzNmOHRRMlptdVN1S1FuWjgxMFlRR2N1eCtUSW04dkxFYjlsR3JCNVJUeTgKNkF6S1dsMlZWdzg1SGxXYlpyZDJKOUxJQlpBdkxrVzhTWFFranZXS3NzQTAwQlI3VmtGRVN6M0JLVFdrTEJmQQo1aGxVdVlDZG9CL3ZlZXJ3Z3pneXY1cSsxY2s0ZUVaY25kWUYrRUl2R2ZyWm9NdFRianBBMm5PYngza21lZnhLCnZ2ZnNLaGEwaVd1aFVGc05UWHJRaWF3a1NNV1pWaG0ydVdiTlBXMkNPYnBDMjdoTHJzOCtkQnlXOWpRdS93dm8KR0ZTaTUyZGpOQi9aSXFVNGtXbU1SdVIxTHpGNlU5R2NJdHZQU3dJREFRQUJvNElCUVRDQ0FUMHdnZGtHQTFVZApFUVNCMFRDQnpvSUpiRzlqWVd4b2IzTjBod1IvQUFBQmh4QUFBQUFBQUFBQUFBQUFBQUFBQUFBQmdnNUdiRzl5CmFXRnVVMmt0Ym1Jd01ZSWJSbXh2Y21saGJsTnBMVzVpTURFdVltVmphMmh2Wm1ZdVkyOXRod1FLRExJRGh3VEEKcUFGVWh3VEFxSWt5aHhBbUFCY0FlaUNod0FBQUFBQUFBQUJEaHhBbUFCY0FlaUNod0s5Z094RnVLNzVCaHhBbQpBQmNBZWlDaHdMbnVvZG8rb3FVNmh4RCtnQUFBQUFBQUFMWkNmUDFaeGRmUGh4RCtnQUFBQUFBQUFBdlVUa291Ck1Ia1BoeEQrZ0FBQUFBQUFBUFJveUpZOElWNGtNQjBHQTFVZERnUVdCQlNpQWF2Q0psQk9ZZVRkc3lnc0ZMam8KRlpLTmhEQWZCZ05WSFNNRUdEQVdnQlNpQWF2Q0psQk9ZZVRkc3lnc0ZMam9GWktOaERBUEJnTlZIUk1CQWY4RQpCVEFEQVFIL01BNEdBMVVkRHdFQi93UUVBd0lCQmpBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQXFnV05mTkFGCnZqTkRDOW5LR0RVY1QzVlViK3RaRzFUQ1ltT2NNdUtZSHFOVk1ENzI0bDdqOExaSlFpNENoWnVLOUpiK0xGSjQKWHdlZXdMNzVYcitOVmozM0JyU0xKc1NsUkJRaUJNRUpMV0NpYnpsblVoTWdFYk53YXpjU0NMaFp4anR4QklHWQo1Qk52bFRHd1FEcXFiNnVOckl6QzdBL0R6VE16bGlJbGZMSkZTaEs4eWp6NDBmYzAzcFEvZW9EYW9FUE9mY1RoClJtMFhLRk52blJ0bVdpcy9nU0pmUlVSL0QrLzFCMlYwdWF1T3dlSndGMjRvZFNXaDRBMUxsMWN6MVlTR0pwT3IKRURubHRKYndtVzZsYWRCQ1VVTEpIazd0Wis0WGFUcUhGbmJqMXBDSzFSNlNMZytVNGg2N2FWdGF2NHRVanhGQgppRnpMaE12UXR0akJCdz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K",
-    "SELFSIGNEDROOTCAKEY": "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JSUV2UUlCQURBTkJna3Foa2lHOXcwQkFRRUZBQVNDQktjd2dnU2pBZ0VBQW9JQkFRRGFadXJkUkNMMGltOHoKc0o0SURTSmxzTmZJdDBCR0dIVWk1MXQ4MzYzSlZSSHdjVzhlYWdEZlFPbE1WdFViV0F4NW9Jc2JkL3kxRFptYQo1SzRwQ2RuelhSaEFaeTdINU1pYnk4c1J2MlVhc0hsRlBMem9ETXBhWFpWWER6a2VWWnRtdDNZbjBzZ0ZrQzh1ClJieEpkQ1NPOVlxeXdEVFFGSHRXUVVSTFBjRXBOYVFzRjhEbUdWUzVnSjJnSCs5NTZ2Q0RPREsvbXI3VnlUaDQKUmx5ZDFnWDRRaThaK3RtZ3kxTnVPa0RhYzV2SGVTWjUvRXErOSt3cUZyU0phNkZRV3cxTmV0Q0pyQ1JJeFpsVwpHYmE1WnMwOWJZSTV1a0xidUV1dXp6NTBISmIyTkM3L0MrZ1lWS0xuWjJNMEg5a2lwVGlSYVl4RzVIVXZNWHBUCjBad2kyODlMQWdNQkFBRUNnZ0VBQkNNTnRKOWRMQ1BlN2lVQVA0c2dsNEVVaWIwb05nU1ZXK0FzV2FJOWQvc2EKMFExcGRDVVZ4ZXZ2QXUwQkIyTm1hS1pGZHZOMVJzd0QzOG1DSDdFMlcwZVcvSUttRUNUc1VzQitGcDE1R29WOApBaUlEVnlOM1ZEa3o2WGt5OVE1cTJGRXd3N1lEUE8yRVRYNC9PTmhORXZvbzY1UTFCTWZHaWhXcm9LcFhaMzhkCmZMQThmU3JtS1AxL3ZtNEM0MUlUbThrdll0Y1Bub1FRSWxWOXQ3bVEzNXJoYWgxdGZxYXZxRnZFeGptbmRUS0wKMDY3YndoTENJbGJoampRWDB0R2lHclFqM1lqZjY0YnkvNldKMERsZFAyMXZiYVl1TkorbS9BQlNxRzk0RW12MQpKanBFRGp4YmJva011YnQ1TFpuNzJ5WkNhRmRrMS9OMWdPV2dqNXJIOVFLQmdRRDJsZkFDb1BTcGhGSXFYRDZnCm02OG5Ka1dtV25Bd0lRK2RRMnRNR3hqR1BRZ2dJL201MUw3SG9xMDcrSW5Va2RZZ2FzYjI1OXc4cTBqY3FSODQKc21nTWxBWnFSSS9TK2NONkk5MXlWRDdZcXJtNG5GRjhERlpCWi9UKzkzWlBJMm96MWdUVjRxOEhaUzlRV0NWSwp0NW5Qa3Y4bzh6OVhyQnQrTjZhV2l3Uitwd0tCZ1FEaXZZVXVrTXJCKzh2ZjFRU3RtcGJLVWNZZVJLYk5aSU54ClF3WldWekR1RGo4NHJQMHU4eEZPUUlFdUNVVXdGSlZaem5PQThxdHB0REJ0VE1ra3h2QlRpMUJnZUtDeW01UFYKbHc3b0tSQTcvY01GTk9uR1QrQlQrQThIMHFQb1VlZ05QeDlITEc1SWFaZElSL0NuUGFkeW5PVXVQUThXQkZqRAppeXNCOHFzQ3ZRS0JnUURUNVNLYlQ2OFBJS3J1eGRmM2NmRkFwaTNCOXdOakNIWC9nUmpxREhyc2x6T3RVdHpjCjZNbU1pZWx0bUhUd211V3pjNjVJTEJSZ2Vod2hxcDh1dkhpWEhuaW94d1FFbXlaMGhlOWN1TEpNdytEV21GV1oKVUl5cXBlZXRWZjl2b0JJNk94WnFxZUlZYThZTnQ4Rk1CSndDK09HVlVmcERuNXo4aUZ2NkQ3b3NEd0tCZ0hkdQpEREN5NDVtNTMzRk82dC9taFhhY0RCYjFZa2Jkb3I2TjUxQ2pMSXEzeG1VNytVQTVsK3YzM2hNNW5zL3NoNTUrCk9DaTdxYjVMd3haUFU4T2paZ01iWm9McUJ2c05KNWxocitCcGdMdVl0cGlQZm5PT3IwS0xicDlZUEMycXR1Z0QKVDU1VnNPRkRmUVA5b0t6MnRMU1NIOFZ6TS9jTTR4UmN3WktORjdhaEFvR0FHazVTdUNKVGFVY3ZSMVNYTThucgppaFhtZFB3cmhmYkY4VFFSTlJYa2RnUjljMTFEdDZVUVBKRHJvdHFMNXVTNVJGSHA3YS8rM244K0FFaDBwN3V2CnNQZEY2c2ZvZ0cvSFNxVlFRdE1RNGJmSDVXV2cvUURpSzJLNDNVSExMSXA0NGxrYXRURjhWbU81Rm9RalpUVnQKK0Yyc1VtejhBV0NBRVRiTnJIcjVIdEk9Ci0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0K",
+    "SELFSIGNEDROOTCA": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVWakNDQXo2Z0F3SUJBZ0lKQU0wc3FWOUNhQUJNTUEwR0NTcUdTSWIzRFFFQkN3VUFNRWd4Q3pBSkJnTlYKQkFZVEFrUkZNUnN3R1FZRFZRUUtEQkpVZDJsdVEwRlVJRWhOU1NCVFpYSjJaWEl4SERBYUJnTlZCQU1NRTBacwpiM0pwWVc1VGFTMXVZakF4WDNKdmIzUXdIaGNOTWpZeE1qRXhNVFl4TkRBMFdoY05Namt4TWpFeE1UQXhOREEwCldqQklNUXN3Q1FZRFZRUUdFd0pFUlRFYk1Ca0dBMVVFQ2d3U1ZIZHBia05CVkNCSVRVa2dVMlZ5ZG1WeU1Sd3cKR2dZRFZRUUREQk5HYkc5eWFXRnVVMmt0Ym1Jd01WOXliMjkwTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQwpBUThBTUlJQkNnS0NBUUVBa1UxRjFVdytWcmpjVGs4OHB2UVNTYWxJWFNJVmFmcE5CbFRSWkNPY05ha05yMEIvCllDbWpYWDVVUkdaYWZKbDNodk5MamxGb3BQSWhTU2IzZDI2anQ1ajFUeVZSZ2JNSVBuUW03aUpYUXZiZFdVcGYKR1Nxd1cwbk84Nm9KVkpFOFFwRWNVSkUxODVPc2QreDJwUVFSRmRvYll2N1JZZDM3WUJhUUcrbkw4cWd5U3NxcwpWZVdHeWxPQUpEUGJBRDRhMHJOalBLenYrSDI3Z0pWWG4rbjRaNXBNQ1V0SS8vNUpKOEY5V2RVbHZwbUZwb1pvCk56WFFzbnlUQVFnbVZlY1RhTDR2dTNiWlVMT1d5Y2hPTnR3WS92OWFuVEpObjZxeXlDTlh6eE9hMVUxR2dIdVkKdE85bkVOT0tCck5pZWRWY251V0cwYVo3Yzd3TlpFOG5VMm9lK1FJREFRQUJvNElCUVRDQ0FUMHdnZGtHQTFVZApFUVNCMFRDQnpvSUpiRzlqWVd4b2IzTjBod1IvQUFBQmh4QUFBQUFBQUFBQUFBQUFBQUFBQUFBQmdnNUdiRzl5CmFXRnVVMmt0Ym1Jd01ZSWJSbXh2Y21saGJsTnBMVzVpTURFdVltVmphMmh2Wm1ZdVkyOXRod1FLRExJRGh3VEEKcUFGVWh3VEFxSWt5aHhBbUFCY0FlaUNod0FBQUFBQUFBQUJEaHhBbUFCY0FlaUNod0s5Z094RnVLNzVCaHhBbQpBQmNBZWlDaHdMbnVvZG8rb3FVNmh4RCtnQUFBQUFBQUFMWkNmUDFaeGRmUGh4RCtnQUFBQUFBQUFBdlVUa291Ck1Ia1BoeEQrZ0FBQUFBQUFBUFJveUpZOElWNGtNQjBHQTFVZERnUVdCQlNEUmMrZjUzN1o4K21veWt4Vm5tbnYKa1pNUnFUQWZCZ05WSFNNRUdEQVdnQlNEUmMrZjUzN1o4K21veWt4Vm5tbnZrWk1ScVRBUEJnTlZIUk1CQWY4RQpCVEFEQVFIL01BNEdBMVVkRHdFQi93UUVBd0lCQmpBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQWppMjd1MC9kClNTaGFXWFFMMU9pL05wOWkrblNPUEt5ZWY0MlcrWTNRVi9NUEI4UWJrMjBHY2JVclRwSngvSHNIeENuOFFyUjAKMnZPK1hMTUhZc0Q5L3FjVkxFOHBzMHZuZlZmekY2YVN1aEVxZUhoSnBTQmRuVS96aGpUVGhlRitKSldlU0dZbQp4djh2NzRCRTg4OFd6Q1YwWmhUaTd4aWN1UnVQSUxyeldQSStFekNBSFVza1REMUIzcU1XVkdHSEowd0xSYi9QCnhMWEpTNXV6QmRybWtmWW9malBobmJuMm45OURpRzM1RmN5bFhsVzVZTG95bmc0cVc3SHRPNEVzejJ2QURpNVcKTFNZZzFXQXhJL2FWUzJlRjN2N0NBRnFLQ1ovOE1nV3NvblhLZlU5MmZFRUhqZ0ZwSEphUmcrdWNPSjhTMEVCOQpWWGZ5MUJiVEJEakhtQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K",
+    "SELFSIGNEDROOTCAKEY": "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JSUV2UUlCQURBTkJna3Foa2lHOXcwQkFRRUZBQVNDQktjd2dnU2pBZ0VBQW9JQkFRQ1JUVVhWVEQ1V3VOeE8KVHp5bTlCSkpxVWhkSWhWcCtrMEdWTkZrSTV3MXFRMnZRSDlnS2FOZGZsUkVabHA4bVhlRzgwdU9VV2lrOGlGSgpKdmQzYnFPM21QVlBKVkdCc3dnK2RDYnVJbGRDOXQxWlNsOFpLckJiU2M3enFnbFVrVHhDa1J4UWtUWHprNngzCjdIYWxCQkVWMmh0aS90RmgzZnRnRnBBYjZjdnlxREpLeXF4VjVZYktVNEFrTTlzQVBoclNzMk04ck8vNGZidUEKbFZlZjZmaG5ta3dKUzBqLy9ra253WDFaMVNXK21ZV21obWczTmRDeWZKTUJDQ1pWNXhOb3ZpKzdkdGxRczViSgp5RTQyM0JqKy8xcWRNazJmcXJMSUkxZlBFNXJWVFVhQWU1aTA3MmNRMDRvR3MySjUxVnllNVliUnBudHp2QTFrClR5ZFRhaDc1QWdNQkFBRUNnZ0VBRmh4eE5RMCtLMHBFVkRKZ28zTmUyUkRHcjAyQmZyZ1ZRcEpqcnQ1d1pnWU0KekE5L2txMmphNVhPMHYzVVpVT2hXY3JxUTRVRjdKdmdEdGE4TDlPSlhHWU5abmJpV1Y5YU1NN1NJY2plQ0pXeQpoMlQyNWNpR1A4NFNqU2ZoOVptSVZ3VG9EeWFaMURBenZhZ2hRZWxGaEZMRmVpSVcwTkxMN3dwZjhhOTVWcnFnCjdXQVRMaVhPcWhSQW5ONlVyN2gyektIVzVnMHI1cG11OWNyN1YzZ2tPR1AxMUVDb0ZPYUNER2ZCSGVJNWwwZkkKRlVwZS8zR2hFNXVPUXlLdTBNUlk4anQ1L3hMelZlR3RYS2hyMzQzUHdlWE9UazBuMmlFWnJ0aFM3Tk5kVUMyaQo4cmlaMHgwTVRoRHp4ZEcxUm9EVHBpZkpncTQwaVM3KzlRTXJ0OWQzdFFLQmdRRExKUGJjbGFNTlFYWU8zS2RCClJDWFRJY0Z2aUtYcmd5aStpcE5xc1JLQStkT1lWTEVQMDdoTkY1YzZta2UwcFVQcmdIb2hWUXArRlNmb0cvTTIKaWFZY2Q2ZFdRVDZqOWdvc0ZVSDBXQkM2RzR0MFRxcXoxRXdxWVAvOFpFWDJTdXFqZ0tjamRpR016QjJJdDhCbQo3cnpFR2JFY1Q4bEgyWnRIRVRJelhUc1hPd0tCZ1FDM0c0aXdXZ3Q0WWVhdy9OSW1hNlMwRnhleXFQWk8xQUxVCiswd0E4WVpJVDkzbXdacXoxUTlDUysya1lMODZZbnQ3RDYybkJSQTZiWkhRc0NDZUZMYkxTZjh6eEpXOG9yMnAKNVBmbC8rcDVUMFpvak5FM1pZcFVXTkNBb2tScE93UmdNdGl0N2pTc1VVR3puUDlHbUZBcWVmbmZlR1krbEJ1VgovVGhtZjI3SFd3S0JnQXhZbDhRNk4rbWpVOWg5WXBEZDRtcWRmNU1XdS9hL1J1ZWxwbVh5a3d4Um9xRjhiREpwCkRLZHF5cDhlSjBOOFU4OXBSSUxvRnpZb2RQOXZTMjNDR2QxYkRFbDZ0NkxoWGlibHQ5ZHd6cnR3MXgzZmRoSnQKMFo4MXUva0w0eENmNXZpKzVlbUswV2tzTXBOUGo1cng0WGtOa3EwRTBGZlVpdEpiNGpBcTkxOW5Bb0dCQUpvQQpCMHRDd0Nqa05oQ2U0ZVE4WGs2MHFWS3l0azJBRkUycWVMYkdhNGkvMjBKcmpFQTVMbGMwNHM2QUsvVGZ4VGl2CjYvM3Z6VUZHeS85M1VrZUI1bWM5ZWV6QkpxcDdPUWI5c3R6M0N1NHlGV1p6SUxiMXFJemVFYVpPVXprcDBMbFQKcWxkR1kzaVY4cXNzbktwMENlQmZyQjhkOU9nbXlyaXdPdEpCMVJySEFvR0FMT3htS28wOThvZU1DeXl4bGdMVQpWRmR0K2ZHMFFUZEVNeVJEcC96WnltVVF1bUJrQTVBSmtCYUcwZjJ1Y0x1UStxTnZpMlVjdWRnZ3FOTEdDZjFhCndhRW1jMnA5WWdiWFR2SUVzZG4ycGJoMHpKK0pHVmpmZlpHak9rOC9WTUdLYW9KclM2VmphRlJqcFQwNEQ4a2YKeldYcW50TzRkdFlFSlNFZ0plZzdWRkU9Ci0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0K",
     "SESSIONSTORAGE": {},
     "SHOW_CONFIGURATION_HINTS": true,
     "SHOW_MAINTENANCE_MODE": true,
@@ -1071,6 +1085,11 @@
                 ],
                 "writeValue": {
                     "properties": {
+                        "customerData": {
+                            "default": "",
+                            "description": "Stored in the CUSTOMERDATA field of every added symbol.",
+                            "type": "string"
+                        },
                         "domain": {
                             "type": "string"
                         },
@@ -1363,132 +1382,82 @@
             "MAPPING": "Diagnostics",
             "OPTIONS": {},
             "SCHEMA": {
-                "additionalProperties": false,
-                "function": true,
-                "properties": {
-                    "ACCEPTEDSOCKETS": {
-                        "type": "integer"
-                    },
-                    "ACTIVESESSIONS": {
-                        "link": "Sessions",
-                        "type": "integer"
-                    },
-                    "ACTIVESOCKETS": {
-                        "type": "integer"
-                    },
-                    "ARCHITECTURE": {
-                        "type": "string"
-                    },
-                    "DISCOVERY_RUNNING": {
-                        "type": "boolean",
-                        "visibility": "HideInEngineering"
-                    },
-                    "DOTNETCLASSICVERSIONS": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
-                    "DOTNETCOREVERSIONS": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
-                    "DOTNETVERSIONS": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
-                    "LICENSE": {
-                        "properties": {
-                            "CLIENTS": {
-                                "propertyOrder": 2,
-                                "type": "integer"
-                            },
-                            "EXTENSIONS": {
-                                "propertyOrder": 6,
-                                "type": "boolean"
-                            },
-                            "SERVERS": {
-                                "propertyOrder": 1,
-                                "type": "integer"
-                            },
-                            "STATE": {
-                                "default": "Unregistered",
-                                "enum": [
-                                    "Error",
-                                    "Unregistered",
-                                    "Engineering",
-                                    "Demo",
-                                    "Pending",
-                                    "OK"
-                                ],
-                                "propertyOrder": 7,
-                                "type": "string"
-                            },
-                            "TARGETS": {
-                                "propertyOrder": 4,
-                                "type": "integer"
-                            },
-                            "USEDCLIENTS": {
-                                "propertyOrder": 3,
-                                "type": "integer"
-                            },
-                            "USEDTARGETS": {
-                                "propertyOrder": 5,
-                                "type": "integer"
+                "anyOf": [
+                    {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/diagnostics"
                             }
-                        },
-                        "type": "object"
+                        ],
+                        "function": true,
+                        "versions": [
+                            1.0
+                        ]
                     },
-                    "MEMORYUSAGE": {
-                        "type": "number",
-                        "unit": "megabyte"
-                    },
-                    "REMOTESERVERS": {
-                        "additionalProperties": {
-                            "properties": {
-                                "REMOTE_ERROR": {
-                                    "$ref": "tchmi:general#/definitions/errorDetails"
-                                },
-                                "REMOTE_STATUS": {
-                                    "enum": [
-                                        "Disconnected",
-                                        "Connected",
-                                        "Error",
-                                        "Disabled"
-                                    ],
-                                    "propertyOrder": 1,
-                                    "type": "string"
-                                }
+                    {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/diagnostics"
                             },
-                            "required": [
-                                "REMOTE_STATUS"
-                            ],
-                            "type": "object"
-                        },
-                        "type": "object"
-                    },
-                    "SERVERTIME": {
-                        "format": "date-time",
-                        "type": "string"
-                    },
-                    "TRAFFICIN": {
-                        "type": "number",
-                        "unit": "byte"
-                    },
-                    "TRAFFICOUT": {
-                        "type": "number",
-                        "unit": "byte"
-                    },
-                    "UPTIME": {
-                        "format": "timespan",
-                        "type": "string"
+                            {
+                                "properties": {
+                                    "DOTNETAPIVERSIONS": {
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
+                                    },
+                                    "NODEINFO": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "APIVERSIONS": {
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "type": "array"
+                                            },
+                                            "MINIMUMVERSION": {
+                                                "type": "string"
+                                            },
+                                            "RUNTIMES": {
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "type": "array"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "PYTHONINFO": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "APIVERSIONS": {
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "type": "array"
+                                            },
+                                            "MINIMUMVERSION": {
+                                                "type": "string"
+                                            },
+                                            "RUNTIMES": {
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "type": "array"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        ],
+                        "function": true,
+                        "versions": [
+                            2.0
+                        ]
                     }
-                },
-                "type": "object"
+                ]
             },
             "USEMAPPING": true
         },
@@ -3109,6 +3078,83 @@
             "SCHEMA": {},
             "USEMAPPING": true
         },
+        "TcHmiMcpServer.Config": {
+            "ACCESS": 0,
+            "DOMAIN": "TcHmiMcpServer",
+            "DYNAMIC": false,
+            "HIDDEN": true,
+            "MAPPING": "Config",
+            "OPTIONS": {},
+            "SCHEMA": {},
+            "USEMAPPING": true
+        },
+        "TcHmiMcpServer.Diagnostics": {
+            "ACCESS": 3,
+            "DOMAIN": "TcHmiMcpServer",
+            "DYNAMIC": false,
+            "HIDDEN": true,
+            "MAPPING": "Diagnostics",
+            "OPTIONS": {},
+            "SCHEMA": {
+                "additionalProperties": {
+                    "properties": {
+                        "port": {
+                            "description": "Port number for the mcp server",
+                            "type": "integer"
+                        },
+                        "started": {
+                            "description": "Indicates if the mcp server is started",
+                            "type": "boolean"
+                        },
+                        "type": {
+                            "description": "Type of the mcp server",
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                },
+                "function": true,
+                "type": "object"
+            },
+            "USEMAPPING": true
+        },
+        "TcHmiMcpServer.GetIdeAgentConfig": {
+            "ACCESS": 3,
+            "DOMAIN": "TcHmiMcpServer",
+            "DYNAMIC": false,
+            "HIDDEN": true,
+            "MAPPING": "GetIdeAgentConfig",
+            "OPTIONS": {},
+            "SCHEMA": {
+                "function": true,
+                "properties": {
+                    "agentConfig": {
+                        "type": "string"
+                    },
+                    "endpoints": {
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "USEMAPPING": true
+        },
+        "TcHmiMcpServer.GetMarkdownAgent": {
+            "ACCESS": 3,
+            "DOMAIN": "TcHmiMcpServer",
+            "DYNAMIC": false,
+            "HIDDEN": true,
+            "MAPPING": "GetMarkdownAgent",
+            "OPTIONS": {},
+            "SCHEMA": {
+                "function": true,
+                "type": "string"
+            },
+            "USEMAPPING": true
+        },
         "TcHmiSqliteLogger.Clear": {
             "ACCESS": 3,
             "DOMAIN": "TcHmiSqliteLogger",
@@ -3936,9 +3982,9 @@
     "VIDEOSEGMENTSIZE": 1048576,
     "VIRTUALDIRECTORIES": {
         "/": "..\\..\\HMI\\",
-        "/Beckhoff.TwinCAT.HMI.Controls": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.Controls.14.10.41\\runtimes\\native1.12-tchmi",
-        "/Beckhoff.TwinCAT.HMI.Framework": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.Framework.14.8.48\\runtimes\\native1.12-tchmi",
-        "/Beckhoff.TwinCAT.HMI.Functions": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.Functions.14.8.7\\runtimes\\native1.12-tchmi",
+        "/Beckhoff.TwinCAT.HMI.Controls": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.Controls.14.11.27\\runtimes\\native1.12-tchmi",
+        "/Beckhoff.TwinCAT.HMI.Framework": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.Framework.14.9.48\\runtimes\\native1.12-tchmi",
+        "/Beckhoff.TwinCAT.HMI.Functions": "..\\..\\Packages\\Beckhoff.TwinCAT.HMI.Functions.14.9.4\\runtimes\\native1.12-tchmi",
         "/bin": "..\\..\\HMI\\bin\\"
     }
 }

@@ -4761,10 +4761,14 @@
     "TcHmiDatePicker": {
       "$ref": "tchmi:framework#/definitions/TcHmi.Controls.Beckhoff.TcHmiDatePicker"
     },
-    "TcHmi.Controls.Beckhoff.TcHmiDatePicker.DateValue": {
-      "title": "Date",
-      "type": "string",
-      "pattern": "^\\d{4}-(?:0\\d|1[0-2])-(?:[0-2]\\d|3[01])$"
+    "TcHmi.Controls.Beckhoff.TcHmiDateRangePicker": {
+      "type": "object",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkControlType": "TcHmiDateRangePicker",
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff"
+    },
+    "TcHmiDateRangePicker": {
+      "$ref": "tchmi:framework#/definitions/TcHmi.Controls.Beckhoff.TcHmiDateRangePicker"
     },
     "TcHmi.Controls.Beckhoff.TcHmiDateTimePicker": {
       "type": "object",
@@ -4783,6 +4787,15 @@
         "UTC"
       ],
       "default": "UserConfig"
+    },
+    "TcHmi.Controls.Beckhoff.TcHmiDateTimeRangePicker": {
+      "type": "object",
+      "frameworkInstanceOf": "TcHmi.Controls.System.TcHmiControl",
+      "frameworkControlType": "TcHmiDateTimeRangePicker",
+      "frameworkControlNamespace": "TcHmi.Controls.Beckhoff"
+    },
+    "TcHmiDateTimeRangePicker": {
+      "$ref": "tchmi:framework#/definitions/TcHmi.Controls.Beckhoff.TcHmiDateTimeRangePicker"
     },
     "TcHmi.Controls.Beckhoff.TcHmiEllipse": {
       "type": "object",
@@ -6313,6 +6326,65 @@
         "ZoomXY"
       ],
       "default": "PanX"
+    },
+    "TcHmi.Controls.Beckhoff.TcHmiLineChart.ChartStackedAxesPosition": {
+      "title": "ChartStackedAxesPosition",
+      "type": "string",
+      "enum": [
+        "Left",
+        "Right"
+      ],
+      "default": "Left"
+    },
+    "TcHmi.Controls.Beckhoff.TcHmiLineChart.ChartStackedAxes": {
+      "$schema": "http://json-schema.org/draft-04/schema",
+      "title": "ChartStackedAxes",
+      "type": "object",
+      "description": "Configures stacked axes: each Y-axis is drawn in its own vertically stacked chart sharing a common X-axis.",
+      "propertiesMeta": [
+        {
+          "name": "enabled",
+          "category": "General",
+          "displayName": "Enabled",
+          "displayPriority": 10,
+          "description": "If true, each Y-axis is drawn in its own vertically stacked chart sharing a common X-axis.",
+          "defaultValue": null,
+          "defaultValueInternal": false
+        },
+        {
+          "name": "axesPosition",
+          "category": "General",
+          "displayName": "Axes Position",
+          "displayPriority": 10,
+          "description": "The side (Left or Right) all Y-axes are placed on while stacked axes are enabled.",
+          "defaultValue": null,
+          "defaultValueInternal": "Left"
+        },
+        {
+          "name": "showEmptyCharts",
+          "category": "General",
+          "displayName": "Show Empty Charts",
+          "displayPriority": 10,
+          "description": "If true, a stacked chart is drawn even when its Y-axis currently has no active data; if false, charts without active data are omitted.",
+          "defaultValue": null,
+          "defaultValueInternal": false
+        }
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "axesPosition": {
+          "$ref": "tchmi:framework#/definitions/TcHmi.Controls.Beckhoff.TcHmiLineChart.ChartStackedAxesPosition"
+        },
+        "showEmptyCharts": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ]
     },
     "TcHmi.Controls.Beckhoff.TcHmiLineChart.ChartLineGraphDataDefinitionList": {
       "title": "ChartLineGraphDataDefinitionList",
@@ -10324,6 +10396,65 @@
         "PanXY"
       ],
       "default": "ZoomX"
+    },
+    "TcHmi.Controls.Beckhoff.TcHmiTrendLineChart.ChartStackedAxesPosition": {
+      "title": "ChartStackedAxesPosition",
+      "type": "string",
+      "enum": [
+        "Left",
+        "Right"
+      ],
+      "default": "Left"
+    },
+    "TcHmi.Controls.Beckhoff.TcHmiTrendLineChart.ChartStackedAxes": {
+      "$schema": "http://json-schema.org/draft-04/schema",
+      "title": "ChartStackedAxes",
+      "type": "object",
+      "description": "Configures stacked axes: each Y-axis is drawn in its own vertically stacked chart sharing a common X-axis.",
+      "propertiesMeta": [
+        {
+          "name": "enabled",
+          "category": "General",
+          "displayName": "Enabled",
+          "displayPriority": 10,
+          "description": "If true, each Y-axis is drawn in its own vertically stacked chart sharing a common X-axis.",
+          "defaultValue": null,
+          "defaultValueInternal": false
+        },
+        {
+          "name": "axesPosition",
+          "category": "General",
+          "displayName": "Axes Position",
+          "displayPriority": 10,
+          "description": "The side (Left or Right) all Y-axes are placed on while stacked axes are enabled.",
+          "defaultValue": null,
+          "defaultValueInternal": "Left"
+        },
+        {
+          "name": "showEmptyCharts",
+          "category": "General",
+          "displayName": "Show Empty Charts",
+          "displayPriority": 10,
+          "description": "If true, a stacked chart is drawn even when its Y-axis currently has no active data; if false, charts without active data are omitted.",
+          "defaultValue": null,
+          "defaultValueInternal": false
+        }
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "axesPosition": {
+          "$ref": "tchmi:framework#/definitions/TcHmi.Controls.Beckhoff.TcHmiTrendLineChart.ChartStackedAxesPosition"
+        },
+        "showEmptyCharts": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ]
     },
     "TcHmi.Controls.Beckhoff.TcHmiTrendLineChart.ChartStart": {
       "title": "ChartStart",
