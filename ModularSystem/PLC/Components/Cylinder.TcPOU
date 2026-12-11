@@ -6,7 +6,7 @@
 // How to use it in a module:
 //   Declaration:  Stopper : Cylinder := (Name := 'Stopper', MoveTimeout := T#2S);
 //   Initialize:   Register(Stopper);
-//   Monitoring:   IF Stopper.Fault THEN SetFault(Module, Stopper.FaultText); END_IF
+//   Monitoring:   IF Stopper.Fault THEN RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText); END_IF
 //   Resetting:    Resetting := Stopper.Retract();      // done when the sensor confirms it
 //   Aborting:     Stopper.Off();                       // also ends the monitoring, so the fault can be cleared
 FUNCTION_BLOCK Cylinder EXTENDS ComponentBase

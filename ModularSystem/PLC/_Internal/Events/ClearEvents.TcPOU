@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="ClearEvents" Id="{7d67692d-bad4-4479-a6ec-54d791afba2a}" SpecialFunc="None">
+    <Declaration><![CDATA[// The operator has cleared the unit: its events go away, unless the problem still exists.
+FUNCTION ClearEvents
+VAR_INPUT
+    UnitName : STRING(40);
+END_VAR
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[FOR i := 1 TO EventData.SlotCount DO
+    EventData.Slots[i].Unlatch(UnitName);
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

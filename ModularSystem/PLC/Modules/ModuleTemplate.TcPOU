@@ -107,7 +107,8 @@ METHOD Initialize
 METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[// IF MotorOverload THEN SetFault(Module, 'Motor overload'); END_IF      -> machine aborts
+        <ST><![CDATA[// IF MotorOverload THEN RaiseEvent(Module, TC_EVENTS.MachineEvents.BeltOverload); END_IF
+//   -> the severity in the list "Events_Machine" decides: Error aborts only this module, Critical the whole machine
 // IF DoorOpen      THEN Module.StopRequest    := TRUE;      END_IF      -> machine stops
 // IF PartJammed    THEN Module.HoldRequest    := TRUE;      END_IF      -> machine holds
 // IF NoMaterial    THEN Module.SuspendRequest := TRUE;      END_IF      -> machine waits]]></ST>

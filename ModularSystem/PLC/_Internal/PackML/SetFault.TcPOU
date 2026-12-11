@@ -1,7 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="SetFault" Id="{7bc30cc8-b13a-47ae-9ff9-fc55b959908c}" SpecialFunc="None">
-    <Declaration><![CDATA[// Raises a fault. The unit aborts and stays aborted until the operator clears it.
+    <Declaration><![CDATA[// Raises a fault with a free text. The unit aborts and stays aborted until the operator clears it.
+//   SetFault(Module, ...)    aborts only this module
+//   SetFault(Machine, ...)   aborts the whole machine
+// Better: RaiseEvent. Its texts are all in one list, and the event is shown as long as it is active.
 // Only the first fault is kept, because that is normally the cause of all others.
 FUNCTION SetFault
 VAR_IN_OUT

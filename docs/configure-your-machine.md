@@ -8,10 +8,11 @@ you fill in lists and write normal IF / CASE code.
 3. [Plan your modules](#3-plan-your-modules)
 4. [Choose the modules of a machine](#4-choose-the-modules-of-a-machine)
 5. [Build your first module](#5-build-your-first-module)
-6. [Link the inputs and outputs](#6-link-the-inputs-and-outputs)
-7. [Test a module](#7-test-a-module)
-8. [When something does not work](#8-when-something-does-not-work)
-9. [What is not included yet](#9-what-is-not-included-yet)
+6. [Create your own events](#6-create-your-own-events)
+7. [Link the inputs and outputs](#7-link-the-inputs-and-outputs)
+8. [Test a module](#8-test-a-module)
+9. [When something does not work](#9-when-something-does-not-work)
+10. [What is not included yet](#10-what-is-not-included-yet)
 
 > **Status:** the code compiles, but it has not been tested on a controller yet.
 > Do the first tests without drives and air.
@@ -29,7 +30,8 @@ you fill in lists and write normal IF / CASE code.
 | Periodic task                | `PlcTask`, every 10 ms                                             |
 | MainRoutine                  | `MAIN`                                                             |
 | Routine, called with JSR     | A method. The state methods are called for you                      |
-| Alias tag to an I/O point    | `PartSensor AT %I* : BOOL;` and a link, see chapter 6              |
+| Alias tag to an I/O point    | `PartSensor AT %I* : BOOL;` and a link, see chapter 7              |
+| ALMD, alarm messages         | Events: one list, and `RaiseEvent(...)`, see chapter 6             |
 | ONS                          | `R_TRIG`                                                           |
 | TON                          | `TON`                                                              |
 | Download                     | Activate Configuration, then Login                                 |
@@ -110,11 +112,11 @@ Smaller things, like one cylinder or one belt, are **components**. A module owns
 
 Copy this table and fill in one line per module. The first line shows how it looks for the sample.
 
-| Module | Number | On every machine? | Components | Starting is done when | Fault (abort) | Hold (operator) | Suspend (waits) |
-|--------|--------|-------------------|------------|-----------------------|---------------|-----------------|-----------------|
-| Infeed | 1      | yes               | 1 belt     | belt is at speed      | motor overload| part jammed     | hopper empty    |
-|        |        |                   |            |                       |               |                 |                 |
-|        |        |                   |            |                       |               |                 |                 |
+| Module | Number | On every machine? | Components | Starting is done when | Error (aborts this module) | Critical (aborts everything) | Hold (operator) | Suspend (waits) |
+|--------|--------|-------------------|------------|-----------------------|----------------------------|------------------------------|-----------------|-----------------|
+| Infeed | 1      | yes               | 1 belt     | belt is at speed      | motor overload             | none                         | part jammed     | hopper empty    |
+|        |        |                   |            |                       |                            |                              |                 |                 |
+|        |        |                   |            |                       |                            |                              |                 |                 |
 
 **The number is fixed.** Labeler is number 3 on every machine, even where module 2 does not exist.
 Do not reuse a number. 20 numbers are available (`MAX_MODULES` in `MachineData`).
@@ -123,13 +125,14 @@ Which reaction fits?
 
 | The problem                                         | Write in `Monitoring`              | Continues                   |
 |-----------------------------------------------------|------------------------------------|-----------------------------|
-| Something is broken or may break                    | `SetFault(Module, 'Text');`        | after Clear, Reset, Start   |
+| The whole machine is in danger                      | `RaiseEvent(Module, ...);` with severity `Critical` | after Clear, Reset, Start |
+| Only this module is broken                          | `RaiseEvent(Module, ...);` with severity `Error` | after Clear, Reset, Start of this module |
 | The machine has to stop                             | `Module.StopRequest := TRUE;`      | after Reset, Start          |
 | The operator has to do something                    | `Module.HoldRequest := TRUE;`      | after Unhold                |
 | It solves itself, e.g. no material                  | `Module.SuspendRequest := TRUE;`   | automatically               |
 | Production is finished                              | `Module.CompleteRequest := TRUE;`  | after Reset, Start          |
 
-Every one of them acts on the **whole machine**.
+All of them act on the **whole machine**, except `Error`: it stops only its own module, see chapter 6.
 
 > Abort is not a safety function. Emergency stop and guard doors need safety hardware (TwinSAFE).
 
@@ -202,11 +205,11 @@ Register(Press);
 
 ```
 IF Stopper.Fault THEN
-    SetFault(Module, Stopper.FaultText);
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText);
 END_IF
 
 IF Press.Fault THEN
-    SetFault(Module, Press.FaultText);
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Press.FaultText);
 END_IF
 
 // No labels: wait, and continue as soon as there are new ones
@@ -286,7 +289,97 @@ numbers. `Hmi.InfeedPartCount` can go as well.
 
 ---
 
-## 6. Link the inputs and outputs
+## 6. Create your own events
+
+An event is a message for the operator, like an ALMD in Studio 5000. It can also abort the machine.
+All texts are in one list, so they are easy to find, to change and to translate.
+
+**Step 1. Add it to the list.** In XAE open **SYSTEM > Type System > Events_Machine**. Add an event to
+the class `MachineEvents` and save. Use the editor of XAE and not a text editor, otherwise TwinCAT may
+keep the old list:
+
+| Field        | Example                | Meaning                                                      |
+|--------------|------------------------|--------------------------------------------------------------|
+| Name         | `GlueEmpty`            | The name in the code. No spaces                              |
+| ID           | 5                      | Every event has its own number                               |
+| Display text | `Glue tank is empty`   | What the operator reads                                      |
+| Severity     | `Error`                | **Decides what happens**, see below                          |
+
+**Step 2. Raise it.** In `Monitoring` of your module:
+
+```
+IF GlueEmpty THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.GlueEmpty);
+END_IF
+```
+
+Call it as long as the problem exists. Nothing has to be declared or reset.
+
+**Step 3. Build and activate the configuration**, so that the controller gets the new text.
+
+### The severity decides
+
+| Severity                     | What happens                                                                       |
+|------------------------------|------------------------------------------------------------------------------------|
+| `Critical`                   | **Aborts the whole machine.** Stays active until the operator presses Reset (Clear) |
+| `Error`                      | **Aborts only this module.** The machine goes on without it. Stays active until Clear |
+| `Warning`, `Info`, `Verbose` | Is only shown. Goes away by itself when the problem is gone                        |
+
+So you decide for every event whether it stops everything or only one module. To change your mind, change
+the severity in the list. The code stays the same.
+
+> Ask yourself: can the other modules run into something, or damage something, when this module suddenly
+> stands still? Then it is `Critical`.
+
+### What happens after an `Error`
+
+1. The module aborts. The machine and all other modules go on. `Hmi.Modules[n].LeftOut` becomes `TRUE`.
+2. The machine does not wait for this module any more, and ignores its Hold, Suspend and Complete requests.
+   `StopRequest` still stops the machine.
+3. The operator brings it back, in one of two ways:
+   - **While the machine runs:** the buttons of this module are now active. Reset (clears), Reset, Start.
+     When it is in `Execute`, the machine leads it again.
+   - **With the machine:** Stop, Reset, Start. The Reset of the machine also clears the module.
+4. If the fault still exists, the module aborts again and stays left out.
+
+A module that is left out can only run while the machine is in `Execute`. When the machine stops or holds,
+the module stops as well.
+
+> Other modules keep moving while the operator works on the aborted one. Protect the people with safety
+> hardware.
+
+### Events of the machine
+
+Something that belongs to no module, e.g. the air supply, is raised for the machine itself. Write it in
+`MAIN`, before `UpdateEvents();`:
+
+```
+RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);
+```
+
+Here `Error` and `Critical` both abort everything.
+
+### Details in the text
+
+Write `{0}` where the detail belongs, e.g. `Cylinder fault: {0}`, and pass it as third value:
+
+```
+RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText);
+```
+
+### Where the events are shown
+
+- XAE: **View > Other Windows > TwinCAT Logged Events**
+- HMI: `Hmi.Machine.FaultText` and `Hmi.Modules[n].FaultText` show the event that caused the abort
+
+### More than one list
+
+You can make one list per module. Add an event class in the type system: it appears in the code as
+`TC_EVENTS.YourClass`. Up to 100 different events can be used (`EventData.MAX_EVENTS`).
+
+---
+
+## 7. Link the inputs and outputs
 
 A variable with `AT %I*` is an input, one with `AT %Q*` is an output. They belong to the module or
 component, so each belt brings its own.
@@ -302,7 +395,7 @@ An input that is not linked is `FALSE`. In the sample `TRUE` means there is a pr
 
 ---
 
-## 7. Test a module
+## 8. Test a module
 
 In Manual the machine does not lead the modules, so you can operate each one alone.
 
@@ -324,11 +417,13 @@ Then in Production, because these do not exist in Manual:
 - [ ] **Hold** and **Unhold** in the middle of a part
 - [ ] **Suspend**: it continues by itself when the reason is gone
 - [ ] **Complete**
+- [ ] **Error** in this module: the others go on, and the operator can restart it alone
+- [ ] **Critical** in this module: everything stops
 - [ ] The machine runs with this module set to `FALSE` in `MachineConfig`
 
 ---
 
-## 8. When something does not work
+## 9. When something does not work
 
 Look at `Hmi.Machine.FaultText` and the logged events first.
 
@@ -339,18 +434,24 @@ Look at `Hmi.Machine.FaultText` and the logged events first.
 | Aborts again right after `Clear`                 | The fault still exists                                                                  |
 | Aborts with "Clearing takes too long"            | A module does not finish `Clearing` within 5 s                                          |
 | Goes to `Suspended` or `Held` on its own         | A module requests it. In the sample: hopper empty, part jammed                          |
-| "initialized successfully" is missing            | Not installed, not registered, or `SetFault` was called in `Initialize`                  |
-| The buttons of a module do nothing               | Only active in Manual or Maintenance while the machine is in `Execute`                   |
+| "initialized successfully" is missing            | Not installed, not registered, or a fault was raised in `Initialize`                     |
+| The buttons of a module do nothing               | Only active in Manual or Maintenance while the machine is in `Execute`, or after the module has aborted alone |
+| The machine runs, but one module stands still    | It is left out after an `Error`: look at `Hmi.Modules[n].LeftOut` and `FaultText`, see chapter 6 |
+| A module that was restarted stops again at once  | The machine is not in `Execute`                                                         |
+| An event aborts only its module                  | Its severity is `Error`. For the whole machine it has to be `Critical`                   |
 | The mode does not change                         | Only possible in `Stopped` or `Aborted`                                                 |
 | A change in `MachineConfig` has no effect        | Restart the PLC                                                                         |
 | A component does nothing                         | `Register(...)` is missing in `Initialize`, or `SUPER^.Cyclic();` in its `Cyclic`        |
 | Something stays switched on                      | No state switches it off, see chapter 1                                                 |
 | Pressing Stop aborts the machine                 | It was already stopped. A second Stop aborts                                            |
+| An event does not abort                          | Its severity is only `Warning`, `Info` or `Verbose`                                     |
+| `TC_EVENTS.MachineEvents.xyz` is unknown         | Save the event list, then build again                                                   |
+| `FaultText` only says "Event 5"                  | The controller has no text for it: activate the configuration. Then look at `EventData.LastError` |
 | No logged events at all                          | Look at `TraceSettings.LastError` and `TraceSettings.Dropped`                           |
 
 ---
 
-## 9. What is not included yet
+## 10. What is not included yet
 
 - **Safety.** Emergency stop and guard doors have to be added with TwinSAFE.
 - **Handing over parts** between two modules. There is no standard for it yet.

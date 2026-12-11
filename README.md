@@ -17,12 +17,14 @@ step how to run the sample, build your own modules and choose what a machine has
 ```
 
 - **Commands go down.** The operator commands the machine, the machine commands all installed modules.
-  A state of the machine is complete when all modules have arrived in the next state.
-- **Reports go up.** A module never changes the machine itself. It raises a fault or sets a request:
+  A state of the machine is complete when all modules have arrived in the next state. A module that has
+  aborted alone is left out.
+- **Reports go up.** A module never changes the machine itself. It raises an event or sets a request:
 
 | In the module                            | Reaction of the machine                              |
 |------------------------------------------|------------------------------------------------------|
-| `SetFault(Module, 'Text')`               | Abort                                                |
+| `RaiseEvent(Module, ...)`, `Critical`    | Abort                                                |
+| `RaiseEvent(Module, ...)`, `Error`       | None: only this module aborts, the machine goes on   |
 | `Module.StopRequest := TRUE;`            | Stop                                                 |
 | `Module.HoldRequest := TRUE;`            | Hold, the operator has to continue                   |
 | `Module.SuspendRequest := TRUE;`         | Suspend, continues when the request is gone          |
@@ -30,7 +32,7 @@ step how to run the sample, build your own modules and choose what a machine has
 
 - **Production:** all modules follow the machine.
 - **Manual / Maintenance:** start the machine, then operate each module from the HMI.
-  Stop and abort still act on all modules. The mode can only be changed while Stopped or Aborted.
+  Stop and Abort of the machine still act on all modules. The mode can only be changed while Stopped or Aborted.
 
 ## Building blocks
 
@@ -91,11 +93,29 @@ See [Configure your machine](docs/configure-your-machine.md#5-build-your-first-m
 
 - `Hmi.Machine` and `Hmi.Modules[1..20]` all have the same structure: one screen template fits all.
 - Hide a module with `Hmi.Modules[n].Installed`.
+- `Hmi.Modules[n].LeftOut`: this module has aborted alone. Its buttons are active, so it can be restarted.
 - Buttons: `StartPressed`, `StopPressed`, `ResetPressed`. Or write `StateCommand` / `ModeCommand`.
 - Values that only one module has go into `Hmi` as well, e.g. `Hmi.InfeedPartCount`.
 - `PackTags` holds the PackML standard data for line control or MES (OPC UA).
 
+## Events
+
+```
+RaiseEvent(Module,  TC_EVENTS.MachineEvents.BeltOverload);      // in a module
+RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);    // in MAIN
+```
+
+- The list of events is `Events_Machine.tmc` (SYSTEM / Type System). Keep this file.
+- The severity decides: `Critical` aborts the whole machine, `Error` only this module, everything else is only
+  shown. An event of the machine itself (`RaiseEvent(Machine, ...)`) aborts everything in both cases.
+- How to add an event: [Create your own events](docs/configure-your-machine.md#6-create-your-own-events).
+- `SetFault(Module, 'Text')` aborts only this module with a free text, `SetFault(Machine, 'Text')` everything.
+  Prefer an event.
+
 ## Trace
+
+Trace is for the programmer, events are for the operator.
+
 
 ```
 Trace('Infeed', 'Part arrived',  TraceLevel.Message);

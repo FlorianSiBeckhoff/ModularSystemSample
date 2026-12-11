@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="EventData" Id="{9cfffd4e-777a-4b22-ade0-daab14b32f0e}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL CONSTANT
+    MAX_EVENTS     : INT := 100;        // so many different events can be used. The same event in two modules counts twice
+END_VAR
+
+VAR_GLOBAL
+    // ---- Settings ----
+    Language       : DINT := 1033;      // language of the fault text: 1033 = English, 1031 = German
+
+    // ---- Diagnostics ----
+    LastError      : HRESULT;           // last error of the event logger, 0 = none
+
+    // ---- Internal ----
+    Slots          : ARRAY[1..MAX_EVENTS] OF EventSlot;
+    SlotCount      : INT;
+    ListFullLogged : BOOL;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

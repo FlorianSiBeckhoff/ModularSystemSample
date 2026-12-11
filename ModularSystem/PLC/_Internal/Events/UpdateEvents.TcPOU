@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="UpdateEvents" Id="{fae8b459-f76f-4af3-92e8-17848de799a5}" SpecialFunc="None">
+    <Declaration><![CDATA[// Sends all events to the event logger. Is called at the end of MAIN.
+PROGRAM UpdateEvents
+VAR
+    i : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[FOR i := 1 TO EventData.SlotCount DO
+    EventData.Slots[i].Update();
+END_FOR
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

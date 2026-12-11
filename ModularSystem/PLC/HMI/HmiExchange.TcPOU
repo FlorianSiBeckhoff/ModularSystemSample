@@ -14,15 +14,16 @@ END_VAR
       <ST><![CDATA[// The machine can always be operated
 MachineConnector(Unit := Machine, Panel := Hmi.Machine, Enabled := TRUE);
 
-// A single module can only be operated when the machine runs in Manual or Maintenance.
-// In Production the MachineManager is in charge.
+// A single module can only be operated
+//   - when the machine runs in Manual or Maintenance (in Production the MachineManager is in charge),
+//   - or when the module has aborted alone, so the operator can clear and restart it.
 ManualOperation := Machine.State = E_PMLState.Execute
                AND Machine.Mode <> E_PMLProtectedUnitMode.Production;
 
 FOR i := 1 TO MAX_MODULES DO
     ModuleConnector[i](Unit    := Modules[i],
                        Panel   := Hmi.Modules[i],
-                       Enabled := ManualOperation AND Modules[i].Installed);
+                       Enabled := Modules[i].Installed AND (ManualOperation OR Modules[i].LeftOut));
 END_FOR
 ]]></ST>
     </Implementation>

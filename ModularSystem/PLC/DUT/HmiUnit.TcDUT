@@ -13,6 +13,7 @@ STRUCT
     CurrentState          : E_PMLState;
     Fault                 : BOOL;
     FaultText             : STRING(120);
+    LeftOut               : BOOL;           // this module has aborted alone, the machine goes on without it
     Resetted              : BOOL;           // lamps
     Started               : BOOL;
     Stopped               : BOOL;

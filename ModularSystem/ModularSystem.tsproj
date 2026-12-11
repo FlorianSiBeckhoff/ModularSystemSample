@@ -12,6 +12,7 @@
 			</Tasks>
 			<TypeSystem>
 				<AdditionalTmcFile Name="Events_Trace" File="Events_Trace.tmc"/>
+				<AdditionalTmcFile Name="Events_Machine" File="Events_Machine.tmc"/>
 			</TypeSystem>
 		</System>
 		<Plc>

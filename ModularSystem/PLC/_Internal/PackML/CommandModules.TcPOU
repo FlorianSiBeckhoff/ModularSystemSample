@@ -3,6 +3,7 @@
   <POU Name="CommandModules" Id="{ec32d3fe-c5ea-481f-94bb-35c6316b3a7d}" SpecialFunc="None">
     <Declaration><![CDATA[// Sends a command to all installed modules.
 // Returns TRUE as soon as all of them have reached the wanted state.
+// The machine does not wait for a module that has aborted alone (LeftOut).
 FUNCTION CommandModules : BOOL
 VAR_INPUT
     Command     : E_PMLCommand;
@@ -16,7 +17,7 @@ END_VAR
       <ST><![CDATA[CommandModules := TRUE;
 
 FOR i := 1 TO MAX_MODULES DO
-    IF Modules[i].Installed AND Modules[i].State <> WantedState THEN
+    IF Modules[i].Installed AND NOT Modules[i].LeftOut AND Modules[i].State <> WantedState THEN
         Modules[i].Command := Command;
         CommandModules     := FALSE;
     END_IF

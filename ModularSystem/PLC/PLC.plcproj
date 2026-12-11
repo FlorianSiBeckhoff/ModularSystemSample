@@ -72,6 +72,21 @@
     <Compile Include="_Internal\Base\CyclicObject.TcIO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="_Internal\Events\ClearEvents.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Events\EventData.TcGVL">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Events\EventSlot.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Events\RaiseEvent.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Events\UpdateEvents.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="_Internal\PackML\AvailableCommands.TcPOU">
       <SubType>Code</SubType>
     </Compile>
@@ -135,6 +150,7 @@
     <Folder Include="Modules" />
     <Folder Include="_Internal" />
     <Folder Include="_Internal\Base" />
+    <Folder Include="_Internal\Events" />
     <Folder Include="_Internal\PackML" />
     <Folder Include="_Internal\Steps" />
     <Folder Include="_Internal\Trace" />

@@ -1,0 +1,147 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="EventSlot" Id="{2407a40d-e992-4ae9-8827-d0946d091778}" SpecialFunc="None">
+    <Declaration><![CDATA[// One event of one unit, e.g. "Hopper is empty" of the Infeed.
+// Is used by RaiseEvent, normally no need to open it.
+FUNCTION_BLOCK EventSlot
+VAR_OUTPUT
+    Text        : STRING(120);      // the text of the event, arrives a few scans after the event
+END_VAR
+VAR
+    UnitName    : STRING(40);
+    Event       : TcEventEntry;
+    Detail      : STRING(120);
+    Alarm       : FB_TcAlarm;       // Beckhoff event logger library
+    Source      : FB_TcSourceInfo;
+
+    Requested   : BOOL;             // RaiseEvent was called in this scan
+    Latched     : BOOL;             // stays active until the operator clears it
+    Raised      : BOOL;
+    TextPending : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="IsFor" Id="{74df0aa9-de72-4b66-add4-c1f9932af6d1}">
+      <Declaration><![CDATA[METHOD IsFor : BOOL
+VAR_INPUT
+    Name  : STRING(40);
+    Entry : TcEventEntry;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsFor := UnitName = Name
+     AND Event.nEventID = Entry.nEventID
+     AND MEMCMP(ADR(Event.uuidEventClass), ADR(Entry.uuidEventClass), SIZEOF(Event.uuidEventClass)) = 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Open" Id="{2d531b36-6ae8-4860-9505-dca8efd1dc45}">
+      <Declaration><![CDATA[// Is called once, when the event is raised for the first time.
+METHOD Open
+VAR_INPUT
+    Name  : STRING(40);
+    Entry : TcEventEntry;
+END_VAR
+VAR
+    Result : HRESULT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[UnitName := Name;
+Event    := Entry;
+
+Source.Clear();
+Source.sName := UnitName;
+
+Result := Alarm.CreateEx(stEventEntry := Event, bWithConfirmation := FALSE, ipSourceInfo := Source);
+IF FAILED(Result) THEN
+    EventData.LastError := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Request" Id="{0578f62e-ec14-4632-9232-8bd55bc582ff}">
+      <Declaration><![CDATA[// RaiseEvent was called.
+METHOD Request
+VAR_INPUT
+    NewDetail : STRING(120);
+    Latch     : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Requested := TRUE;
+
+IF Latch THEN
+    Latched := TRUE;
+END_IF
+
+// While the event is active, its first detail is kept
+IF NOT Raised AND Detail <> NewDetail THEN
+    Detail := NewDetail;
+    Text   := '';
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Unlatch" Id="{f93c9b4a-eb9e-4bc3-832a-b105f6e22a4a}">
+      <Declaration><![CDATA[// The operator has cleared the unit this event belongs to.
+METHOD Unlatch
+VAR_INPUT
+    Name : STRING(40);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF UnitName = Name THEN
+    Latched := FALSE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Update" Id="{253492d6-ed8c-41bd-a5c4-c5f661080bd4}">
+      <Declaration><![CDATA[// Is called once in every scan.
+METHOD Update
+VAR
+    Result    : HRESULT;
+    NewText   : STRING(255);
+    TextError : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// ---- 1. Switch the event on or off ----
+IF Requested OR Latched THEN
+    IF NOT Raised THEN
+        Raised := TRUE;
+        Alarm.ipArguments.Clear();
+        IF Detail <> '' THEN
+            Alarm.ipArguments.AddString(Detail);
+        END_IF
+
+        Result := Alarm.Raise(0);
+        IF FAILED(Result) THEN
+            EventData.LastError := Result;
+        END_IF
+        TextPending := TRUE;
+    END_IF
+
+ELSIF Raised THEN
+    Raised := FALSE;
+    Alarm.Clear(0, FALSE);
+END_IF
+Requested := FALSE;
+
+// ---- 2. Ask the event logger for the text ----
+IF TextPending THEN
+    IF Alarm.RequestEventText(EventData.Language, NewText, SIZEOF(NewText), bError => TextError) THEN
+        TextPending := FALSE;
+        IF NOT TextError THEN
+            Text := LEFT(NewText, 120);
+        END_IF
+    END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

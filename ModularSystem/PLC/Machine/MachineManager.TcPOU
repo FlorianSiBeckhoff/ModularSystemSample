@@ -5,6 +5,7 @@
 //   - commands go from top to bottom:   operator -> machine -> modules
 //   - reports go from bottom to top:    modules -> machine
 // A state of the machine is complete when all modules have arrived in the next state.
+// A module that has aborted alone is left out, see CheckModule.
 FUNCTION_BLOCK MachineManager EXTENDS PackMLModule
 VAR
     AdminTime         : FB_PMLAdminTime;      // Beckhoff PackML library: state and mode times
@@ -16,6 +17,7 @@ VAR
     SuspendRequested  : BOOL;
     CompleteRequested : BOOL;
     SuspendedByModule : BOOL;
+    AbortedBy         : INT;                  // number of the module that aborted the machine, 0 = none
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -27,6 +29,59 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[Aborting := CommandModules(E_PMLCommand.Abort, E_PMLState.Aborted);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckModule" Id="{c394573a-6ac6-4dc8-821a-be3a946de174}">
+      <Declaration><![CDATA[// Has this module aborted? A critical fault aborts the whole machine.
+// After any other fault the module is left out: the machine goes on without it, until it is
+//   - cleared and restarted by the operator, or
+//   - brought back by the next Reset of the machine.
+METHOD CheckModule
+VAR_INPUT
+    Number : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Machine.State = E_PMLState.Undefined
+OR Machine.State = E_PMLState.Aborting
+OR Machine.State = E_PMLState.Aborted THEN
+    // The machine is aborted, and all modules with it
+    Modules[Number].LeftOut := FALSE;
+
+ELSIF Modules[Number].Critical
+AND (Machine.State <> E_PMLState.Clearing OR Modules[Number].State = E_PMLState.Aborting) THEN
+    // Critical: abort everything. (In Clearing an old fault is normal, the module is just about to clear it.)
+    IF NOT Machine.Fault THEN
+        AbortedBy := Number;
+    END_IF
+    SetFault(Machine, CONCAT(CONCAT(Modules[Number].Name, ' aborted: '), Modules[Number].FaultText));
+
+ELSIF Modules[Number].State = E_PMLState.Aborting THEN
+    // Not critical: go on without this module
+    IF NOT Modules[Number].LeftOut THEN
+        Modules[Number].LeftOut := TRUE;
+        Trace(Modules[Number].Name, 'Module aborted, the machine goes on without it', TraceLevel.Warning);
+    END_IF
+
+ELSIF Modules[Number].State = Machine.State THEN
+    // The module is back
+    Modules[Number].LeftOut := FALSE;
+END_IF
+
+// A module that is left out must not run while the machine does not run
+IF Modules[Number].LeftOut AND Machine.State <> E_PMLState.Execute THEN
+    CASE Modules[Number].State OF
+        E_PMLState.Aborting,
+        E_PMLState.Aborted,
+        E_PMLState.Clearing,
+        E_PMLState.Stopping,
+        E_PMLState.Stopped:
+            ;   // it does not run
+    ELSE
+        Modules[Number].Command := E_PMLCommand.Stop;
+    END_CASE
+END_IF
+]]></ST>
       </Implementation>
     </Method>
     <Method Name="Clearing" Id="{bda1ff27-f165-4cad-9111-89c8e2b66a87}" FolderPath="States\">
@@ -104,29 +159,25 @@ FOR i := 1 TO MAX_MODULES DO
             ModesMatch := FALSE;
         END_IF
 
-        // Collect the requests
-        StopRequested     := StopRequested     OR Modules[i].StopRequest;
-        HoldRequested     := HoldRequested     OR Modules[i].HoldRequest;
-        SuspendRequested  := SuspendRequested  OR Modules[i].SuspendRequest;
-        CompleteRequested := CompleteRequested OR Modules[i].CompleteRequest;
+        // Has the module aborted?
+        CheckModule(i);
 
-        // One module aborts -> the whole machine aborts
-        CASE Machine.State OF
-            E_PMLState.Undefined, E_PMLState.Aborting, E_PMLState.Aborted:
-                ;   // the machine is already aborted
-
-            E_PMLState.Clearing:
-                // Aborted is normal here, the modules are just leaving it
-                IF Modules[i].State = E_PMLState.Aborting THEN
-                    SetFault(Machine, CONCAT(CONCAT(Modules[i].Name, ' aborted: '), Modules[i].FaultText));
-                END_IF
-        ELSE
-            IF Modules[i].State = E_PMLState.Aborting OR Modules[i].State = E_PMLState.Aborted THEN
-                SetFault(Machine, CONCAT(CONCAT(Modules[i].Name, ' aborted: '), Modules[i].FaultText));
-            END_IF
-        END_CASE
+        // Collect the requests. A module that is left out can only stop the machine
+        StopRequested := StopRequested OR Modules[i].StopRequest;
+        IF NOT Modules[i].LeftOut THEN
+            HoldRequested     := HoldRequested     OR Modules[i].HoldRequest;
+            SuspendRequested  := SuspendRequested  OR Modules[i].SuspendRequest;
+            CompleteRequested := CompleteRequested OR Modules[i].CompleteRequest;
+        END_IF
     END_IF
 END_FOR
+
+// The text of an event arrives a few scans later, so keep the text of the machine up to date
+IF NOT Machine.Fault THEN
+    AbortedBy := 0;
+ELSIF AbortedBy > 0 THEN
+    Machine.FaultText := CONCAT(CONCAT(Modules[AbortedBy].Name, ' aborted: '), Modules[AbortedBy].FaultText);
+END_IF
 
 
 // ======== 2. React to the requests ========
@@ -174,9 +225,37 @@ AdminTime(stAdmin := PackTags.Admin, stStatus := PackTags.Status);]]></ST>
     </Method>
     <Method Name="Resetting" Id="{8d51683c-a84a-41c2-9589-90b1dbba25dc}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Resetting : BOOL
+VAR
+    i       : INT;
+    Waiting : BOOL;
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Resetting := LeadModules(E_PMLCommand.Reset, E_PMLState.Idle);]]></ST>
+        <ST><![CDATA[CASE Machine.Step OF
+    0:  // Bring back the modules that have aborted alone
+        FOR i := 1 TO MAX_MODULES DO
+            IF Modules[i].State <> E_PMLState.Aborting THEN
+                Modules[i].LeftOut := FALSE;
+            END_IF
+        END_FOR
+        NextStep(Machine.Step);
+
+    10: // Clear them. If the fault still exists, the module aborts again and is left out again
+        Waiting := FALSE;
+        FOR i := 1 TO MAX_MODULES DO
+            IF Modules[i].Installed AND NOT Modules[i].LeftOut AND Modules[i].State = E_PMLState.Aborted THEN
+                Modules[i].Command := E_PMLCommand.Clear;
+                Waiting := TRUE;
+            END_IF
+        END_FOR
+        IF NOT Waiting THEN
+            NextStep(Machine.Step);
+        END_IF
+
+    20: // Reset all modules
+        Resetting := LeadModules(E_PMLCommand.Reset, E_PMLState.Idle);
+END_CASE
+]]></ST>
       </Implementation>
     </Method>
     <Method Name="Starting" Id="{b1e4df04-a1af-4a3f-8f50-b73cbec8dbec}" FolderPath="States\">

@@ -16,8 +16,11 @@ STRUCT
     // ---- Status: only read, never write ----
     State           : E_PMLState;       // Idle, Execute, Stopped, ...
     Mode            : DINT;
-    Fault           : BOOL;             // use SetFault() to raise a fault
+    Fault           : BOOL;             // use RaiseEvent() or SetFault() to raise a fault
     FaultText       : STRING(120);
+    FaultEvent      : INT;              // internal: the event that caused the fault, 0 = none
+    Critical        : BOOL;             // the fault aborts the whole machine, not only this module
+    LeftOut         : BOOL;             // this module has aborted alone, the machine goes on without it
 
     // ---- Sequence: used by the module code ----
     Step            : UDINT;            // goes back to 0 whenever the State changes

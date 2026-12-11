@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<TcModuleClass>
+	<DataTypes>
+		<DataType>
+			<Name GUID="{AEAE2209-34C9-40A5-AE8B-3476EDE828E3}">MachineEvents</Name>
+			<DisplayName TxtId=""><![CDATA[Machine Events]]></DisplayName>
+			<EventId>
+				<Name Id="1">BeltOverload</Name>
+				<DisplayName TxtId=""><![CDATA[Belt motor overload]]></DisplayName>
+				<Severity>Error</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="2">HopperEmpty</Name>
+				<DisplayName TxtId=""><![CDATA[Hopper is empty]]></DisplayName>
+				<Severity>Warning</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="3">CylinderFault</Name>
+				<DisplayName TxtId=""><![CDATA[Cylinder fault: {0}]]></DisplayName>
+				<Severity>Error</Severity>
+			</EventId>
+			<EventId>
+				<Name Id="4">AirPressureLow</Name>
+				<DisplayName TxtId=""><![CDATA[Air pressure is too low]]></DisplayName>
+				<Severity>Critical</Severity>
+			</EventId>
+			<Hides>
+				<Hide GUID="{5760DE62-8BD5-4B5F-9006-4B3E7D9A886D}"/>
+			</Hides>
+		</DataType>
+	</DataTypes>
+</TcModuleClass>

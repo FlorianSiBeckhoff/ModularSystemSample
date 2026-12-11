@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="RaiseEvent" Id="{564c8fda-9d46-464a-ba4f-9b3f98ec335b}" SpecialFunc="None">
+    <Declaration><![CDATA[// Raises an event from the list "Events_Machine" (SYSTEM, Type System).
+// Keep calling it as long as the problem exists. The severity of the event decides what happens:
+//   Critical:                aborts the whole machine.  Stays active until the operator clears it.
+//   Error:                   aborts only this module.   Stays active until the operator clears it.
+//   Verbose, Info, Warning:  is only shown. Goes away by itself.
+//
+// Example:  RaiseEvent(Module,  TC_EVENTS.MachineEvents.BeltOverload);
+//           RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);   // in MAIN. An Error aborts everything here too
+FUNCTION RaiseEvent
+VAR_IN_OUT
+    Unit       : PackMLUnit;
+END_VAR
+VAR_INPUT
+    Event      : TcEventEntry;
+    Detail     : STRING(120) := '';     // optional: extra text, replaces {0} in the text of the event
+END_VAR
+VAR
+    i          : INT;
+    Slot       : INT;
+    Aborts     : BOOL;
+    IsCritical : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IsCritical := Event.eSeverity = TcEventSeverity.Critical;
+Aborts     := Event.eSeverity = TcEventSeverity.Error OR IsCritical;
+
+// ---- 1. Was this event raised before? ----
+FOR i := 1 TO EventData.SlotCount DO
+    IF EventData.Slots[i].IsFor(Unit.Name, Event) THEN
+        Slot := i;
+        EXIT;
+    END_IF
+END_FOR
+
+// ---- 2. No: take a new slot ----
+IF Slot = 0 AND EventData.SlotCount < EventData.MAX_EVENTS THEN
+    EventData.SlotCount := EventData.SlotCount + 1;
+    Slot := EventData.SlotCount;
+    EventData.Slots[Slot].Open(Unit.Name, Event);
+END_IF
+
+// ---- 3. Show it ----
+IF Slot > 0 THEN
+    EventData.Slots[Slot].Request(Detail, Aborts);
+ELSIF NOT EventData.ListFullLogged THEN
+    EventData.ListFullLogged := TRUE;
+    Trace('RaiseEvent', 'The list is full, increase MAX_EVENTS', TraceLevel.Error);
+END_IF
+
+// ---- 4. Abort. The first fault is kept, only a critical one replaces it ----
+IF (Aborts AND NOT Unit.Fault) OR (IsCritical AND NOT Unit.Critical) THEN
+    Unit.Fault      := TRUE;
+    Unit.FaultEvent := Slot;
+    Unit.FaultText  := CONCAT('Event ', UDINT_TO_STRING(Event.nEventID));    // until the real text has arrived
+END_IF
+
+IF IsCritical THEN
+    Unit.Critical := TRUE;      // the MachineManager aborts the whole machine
+END_IF
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

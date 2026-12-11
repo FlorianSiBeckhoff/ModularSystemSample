@@ -107,8 +107,18 @@ IF Unit.State <> LastState THEN
     Unit.Step := 0;
 
     IF Unit.State = E_PMLState.Clearing THEN
-        Unit.Fault     := FALSE;
-        Unit.FaultText := '';
+        Unit.Fault      := FALSE;
+        Unit.FaultText  := '';
+        Unit.FaultEvent := 0;
+        Unit.Critical   := FALSE;
+        ClearEvents(Unit.Name);
+    END_IF
+END_IF
+
+// ---- 6. The text of an event arrives a few scans after the event ----
+IF Unit.FaultEvent > 0 THEN
+    IF EventData.Slots[Unit.FaultEvent].Text <> '' THEN
+        Unit.FaultText := EventData.Slots[Unit.FaultEvent].Text;
     END_IF
 END_IF
 ]]></ST>

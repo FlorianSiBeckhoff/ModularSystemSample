@@ -29,6 +29,10 @@ HmiExchange();
 
 // ---- Machine: calls itself and then everything that is registered ----
 Manager.Cyclic();
+
+// ---- Events of the whole machine: raise them here ----
+// IF NOT AirPressureOk THEN RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow); END_IF
+UpdateEvents();
 ]]></ST>
     </Implementation>
   </POU>

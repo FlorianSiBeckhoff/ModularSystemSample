@@ -54,7 +54,7 @@ Holding := TRUE;]]></ST>
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF OutfeedBelt.Fault THEN
-    SetFault(Module, 'Belt motor overload');
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.BeltOverload);      // Error: aborts only this module
 END_IF
 
 RunEmptyTimer(IN := Module.State = E_PMLState.Completing, PT := T#3S);]]></ST>
