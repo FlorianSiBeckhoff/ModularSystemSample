@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Configure your machine</title>
+<style>
+/* ---------- Colors: the lamps of a stack light ---------- */
+:root {
+  --paper: #f4f6f5;  --panel: #ffffff;  --ink: #1a2427;   --muted: #55646a;  --line: #d3dbdb;
+  --accent: #0b6471; --accent-soft: #dfeef0;
+  --side: #14292e;   --side-ink: #c9d8da; --side-strong: #ffffff;
+  --code: #ebf0f0;   --code-head: #dde5e5;
+  --run: #2b8a3e;    --run-soft: #dcf0e0;
+  --warn: #a86a00;   --warn-soft: #fff0c7;  --warn-lamp: #f0a500;
+  --err: #c4450c;    --err-soft: #ffe3d1;
+  --crit: #b91c1c;   --crit-soft: #fcdcdc;  --crit-lamp: #d92626;
+  --idle: #1b65a6;   --idle-soft: #dcebf8;
+  --st-key: #0b5394; --st-com: #5d7a4a; --st-str: #a03c1a; --st-num: #7a3e9d;
+  --head: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12181a;  --panel: #1a2224;  --ink: #e3eaea;   --muted: #9dacaf;  --line: #303c3f;
+    --accent: #62c3cf; --accent-soft: #173439;
+    --side: #0c1315;   --side-ink: #a9babd; --side-strong: #ffffff;
+    --code: #0e1416;   --code-head: #1c2628;
+    --run: #69c47d;    --run-soft: #16311d;
+    --warn: #f2c14e;   --warn-soft: #3a2e10;
+    --err: #ff9966;    --err-soft: #402213;
+    --crit: #ff8787;   --crit-soft: #421a1a;
+    --idle: #7db8ec;   --idle-soft: #152a3d;
+    --st-key: #7db8ec; --st-com: #8fb07a; --st-str: #f0a480; --st-num: #cda4e6;
+  }
+}
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16.5px/1.62 var(--body); display: grid; grid-template-columns: 276px minmax(0, 1fr); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--panel); padding: 8px 14px; z-index: 5; }
+
+/* ---------- Side bar ---------- */
+nav { background: var(--side); color: var(--side-ink); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 30px 22px 40px; }
+nav .name { font: 600 19px/1.25 var(--head); color: var(--side-strong); margin: 0 0 26px; display: block; text-decoration: none; }
+nav h2 { font: 600 13px/1 var(--head); color: var(--side-ink); opacity: .8; margin: 24px 0 8px; padding: 0 10px; }
+nav ol { list-style: none; margin: 0; padding: 0; }
+nav li a { display: flex; gap: 10px; padding: 6px 10px; border-radius: 6px; color: var(--side-ink); text-decoration: none; font-size: 15px; line-height: 1.35; }
+nav li a b { font: 600 14px/1.45 var(--head); min-width: 17px; opacity: .65; }
+nav li a:hover { background: rgba(255,255,255,.08); color: var(--side-strong); }
+nav li a[aria-current] { background: rgba(255,255,255,.13); color: var(--side-strong); }
+nav :focus-visible { outline-color: #fff; }
+
+/* ---------- Text ---------- */
+main { padding: 56px clamp(20px, 5vw, 72px) 120px; max-width: 1020px; width: 100%; margin: 0 auto; }
+h1 { font: 600 clamp(36px, 5vw, 54px)/1.06 var(--head); letter-spacing: -.01em; margin: 0 0 18px; text-wrap: balance; }
+.lead { font-size: 20px; line-height: 1.5; color: var(--muted); max-width: 40em; margin: 0 0 28px; }
+section { padding-top: 34px; margin-top: 64px; border-top: 1px solid var(--line); }
+section > h2 { font: 600 31px/1.15 var(--head); margin: 0 0 18px; display: flex; gap: 16px; align-items: baseline; text-wrap: balance; }
+section > h2 b { color: var(--accent); font-weight: 600; }
+h3 { font: 600 21px/1.25 var(--head); margin: 42px 0 10px; }
+p, ul, ol { max-width: 43em; margin: 0 0 16px; }
+li { margin-bottom: 6px; }
+code { font: .9em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+/* ---------- Code ---------- */
+figure { margin: 18px 0 22px; }
+.code { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--code); }
+.code figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--code-head); padding: 5px 6px 5px 14px; font-size: 14px; color: var(--muted); min-height: 38px; }
+.code button { font: 13.5px var(--body); color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.code button:hover { background: var(--panel); border-color: var(--line); }
+pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 14.5px/1.55 var(--mono); tab-size: 4; }
+pre code { font: inherit; background: none; padding: 0; overflow-wrap: normal; }
+.k { color: var(--st-key); } .c { color: var(--st-com); } .s { color: var(--st-str); } .n { color: var(--st-num); }
+
+/* ---------- Tables ---------- */
+.scroll { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child > td, tr:last-child > th { border-bottom: 0; }
+thead th { font: 600 14.5px/1.35 var(--head); color: var(--muted); background: var(--code); }
+tbody th { font-weight: 600; }
+
+/* ---------- Notes ---------- */
+.note { border-radius: 9px; padding: 14px 18px; margin: 20px 0; background: var(--accent-soft); max-width: 46em; }
+.note.warn { background: var(--warn-soft); }
+.note.danger { background: var(--crit-soft); }
+.note strong:first-child { display: block; font: 600 16px/1.4 var(--head); }
+.note p:last-child { margin: 0; }
+
+/* ---------- Pictures ---------- */
+.pic { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 18px; overflow-x: auto; }
+.pic svg { display: block; width: 100%; min-width: 620px; height: auto; }
+svg text { font: 15px var(--body); fill: var(--ink); }
+svg .t { font: 600 16px var(--head); }
+svg .m { fill: var(--muted); font-size: 14px; }
+svg .box { fill: var(--panel); stroke: var(--muted); stroke-width: 1.4; }
+svg .lead-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+svg .g { fill: var(--run-soft); stroke: var(--run); stroke-width: 1.6; }
+svg .y { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.6; }
+svg .o { fill: var(--err-soft); stroke: var(--err); stroke-width: 1.6; }
+svg .r { fill: var(--crit-soft); stroke: var(--crit); stroke-width: 1.6; }
+svg .b { fill: var(--idle-soft); stroke: var(--idle); stroke-width: 1.6; }
+svg .line { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+svg .dash { stroke-dasharray: 6 5; }
+svg .head { fill: var(--muted); }
+
+/* ---------- Demo: the stack lights ---------- */
+.demo { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin: 22px 0; }
+.demo fieldset { border: 0; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.demo legend { font-weight: 600; padding: 0; margin-bottom: 10px; }
+.demo label { position: relative; border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+.demo input { position: absolute; opacity: 0; }
+.demo label:hover { border-color: var(--muted); }
+.demo label:has(:checked) { font-weight: 600; border-color: currentColor; }
+.demo label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.demo label:has([value=warning]:checked) { color: var(--warn); background: var(--warn-soft); }
+.demo label:has([value=error]:checked) { color: var(--err); background: var(--err-soft); }
+.demo label:has([value=critical]:checked) { color: var(--crit); background: var(--crit-soft); }
+.units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.unit { display: flex; gap: 16px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 16px; }
+.unit b { display: block; font: 600 17px/1.3 var(--head); }
+.unit span.state { font-size: 15px; color: var(--muted); line-height: 1.35; display: block; }
+.stack { flex: none; width: 24px; display: grid; gap: 2px; }
+.stack i { display: block; height: 22px; background: var(--line); transition: background .2s; }
+.stack i:first-child { border-radius: 8px 8px 0 0; }
+.stack::after { content: ""; height: 7px; background: var(--muted); border-radius: 0 0 3px 3px; }
+.unit.run .stack i:nth-child(3), .unit.shown .stack i:nth-child(3) { background: #37b24d; box-shadow: 0 0 10px #37b24d88; }
+.unit.shown .stack i:nth-child(2) { background: var(--warn-lamp); box-shadow: 0 0 10px #f0a50088; }
+.unit.abort .stack i:nth-child(1) { background: var(--crit-lamp); box-shadow: 0 0 10px #d9262688; }
+.unit.abort { border-color: var(--crit); }
+.demo output { display: block; margin-top: 18px; max-width: 44em; }
+
+/* ---------- Scans, check list, filter ---------- */
+.scans { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 10px; max-width: none; }
+.scans li { display: grid; grid-template-columns: 84px 1fr; gap: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 14px 18px; margin: 0; }
+.scans li > b { font: 600 17px/1.5 var(--head); color: var(--accent); }
+.check { list-style: none; padding: 0; }
+.check label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; padding: 3px 0; }
+.check input { width: 18px; height: 18px; margin: 5px 0 0; flex: none; accent-color: var(--accent); }
+.check :checked + span { color: var(--muted); text-decoration: line-through; }
+.filter { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0 0; }
+.filter input { font: inherit; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 14px; width: min(100%, 22em); }
+.filter span { color: var(--muted); font-size: 15px; }
+.sev { font-weight: 600; white-space: nowrap; }
+.sev.y { color: var(--warn); } .sev.o { color: var(--err); } .sev.r { color: var(--crit); }
+
+/* ---------- Small screens and paper ---------- */
+@media (max-width: 900px) {
+  body { display: block; }
+  nav { position: static; height: auto; padding: 20px; }
+  nav .name { margin-bottom: 8px; }
+  nav h2 { margin-top: 14px; }
+  main { padding-top: 36px; }
+  .units { grid-template-columns: 1fr; }
+  .scans li { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  body { display: block; font-size: 11pt; background: #fff; }
+  nav, .code button, .filter { display: none; }
+  main { max-width: none; padding: 0; }
+  .code, .scroll, .note, .demo, .pic, .scans li { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to the text</a>
+
+<nav aria-label="Chapters">
+  <a class="name" href="#top">Configure your machine</a>
+  <h2>Start here</h2>
+  <ol>
+    <li><a href="#how-it-works"><b></b>How it works</a></li>
+    <li><a href="#rockwell"><b>1</b>Coming from Rockwell</a></li>
+    <li><a href="#run"><b>2</b>Run the sample first</a></li>
+  </ol>
+  <h2>Configure</h2>
+  <ol>
+    <li><a href="#plan"><b>3</b>Plan your modules</a></li>
+    <li><a href="#choose"><b>4</b>Choose the modules</a></li>
+    <li><a href="#build"><b>5</b>Build your first module</a></li>
+    <li><a href="#events"><b>6</b>Create your own events</a></li>
+    <li><a href="#io"><b>7</b>Link inputs and outputs</a></li>
+  </ol>
+  <h2>Check</h2>
+  <ol>
+    <li><a href="#test"><b>8</b>Test a module</a></li>
+    <li><a href="#trouble"><b>9</b>When it does not work</a></li>
+    <li><a href="#missing"><b>10</b>Not included yet</a></li>
+  </ol>
+  <h2>Look up</h2>
+  <ol>
+    <li><a href="#folders"><b></b>Where to find what</a></li>
+    <li><a href="#states"><b></b>States and methods</a></li>
+    <li><a href="#blocks"><b></b>Building blocks</a></li>
+    <li><a href="#hmi"><b></b>HMI</a></li>
+    <li><a href="#trace"><b></b>Trace</a></li>
+  </ol>
+</nav>
+
+<main id="top">
+
+<h1>Configure your machine</h1>
+<p class="lead">How to get from this sample to your own machine. You fill in lists and write normal IF and CASE code. You need no object-oriented programming for it.</p>
+
+<div class="note warn"><strong>Not tested on a controller yet</strong><p>The code compiles. Do the first tests without drives and air.</p></div>
+
+<section id="how-it-works">
+<h2>How it works</h2>
+<p>A machine consists of modules. Not every machine has every module: one list decides what is installed. The machine and every module run on PackML.</p>
+
+<figure class="pic">
+<svg viewBox="0 0 780 345" role="img" aria-label="The HMI is connected to the machine. The machine sends commands down to its modules Infeed, Outfeed and your module. The modules send reports up. Each module has its own components.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="box" x="20" y="25" width="150" height="62" rx="8"/>
+  <text class="t" x="95" y="52" text-anchor="middle">HMI</text><text class="m" x="95" y="73" text-anchor="middle">screens</text>
+  <path class="line" d="M172 56H278" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text class="m" x="225" y="46" text-anchor="middle">Hmi</text>
+  <rect class="lead-box" x="280" y="20" width="240" height="72" rx="8"/>
+  <text class="t" x="400" y="51" text-anchor="middle">Machine</text><text class="m" x="400" y="73" text-anchor="middle">MachineManager, PackML</text>
+  <path class="line" d="M360 92V140M140 190V140H640V190" />
+  <path class="line" d="M140 140V188" marker-end="url(#ar)"/><path class="line" d="M390 140V188" marker-end="url(#ar)"/><path class="line" d="M640 140V188" marker-end="url(#ar)"/>
+  <path class="line dash" d="M450 188V94" marker-end="url(#ar)"/>
+  <text class="m" x="350" y="122" text-anchor="end">commands go down</text><text class="m" x="462" y="122">reports go up</text>
+  <rect class="box" x="40" y="190" width="200" height="62" rx="8"/><text class="t" x="140" y="217" text-anchor="middle">Infeed</text><text class="m" x="140" y="238" text-anchor="middle">module, PackML</text>
+  <rect class="box" x="290" y="190" width="200" height="62" rx="8"/><text class="t" x="390" y="217" text-anchor="middle">Outfeed</text><text class="m" x="390" y="238" text-anchor="middle">module, PackML</text>
+  <rect class="box dash" x="540" y="190" width="200" height="62" rx="8"/><text class="t" x="640" y="217" text-anchor="middle">Your module</text><text class="m" x="640" y="238" text-anchor="middle">module, PackML</text>
+  <path class="line" d="M140 252V285M390 252V285M640 252V285"/>
+  <rect class="box" x="80" y="285" width="120" height="42" rx="8"/><text x="140" y="311" text-anchor="middle">Belt</text>
+  <rect class="box" x="330" y="285" width="120" height="42" rx="8"/><text x="390" y="311" text-anchor="middle">Belt</text>
+  <rect class="box dash" x="580" y="285" width="120" height="42" rx="8"/><text x="640" y="311" text-anchor="middle">Cylinder</text>
+</svg>
+</figure>
+
+<p><strong>Commands go down.</strong> The operator commands the machine, the machine commands all installed modules. A state of the machine is complete when all modules have arrived in the next state. A module that has aborted alone is left out.</p>
+<p><strong>Reports go up.</strong> A module never changes the machine itself. It raises an event or sets a request, and the machine reacts. <a href="#plan">Chapter 3</a> shows which one to use.</p>
+</section>
+
+<section id="rockwell">
+<h2><b>1</b>Coming from Rockwell</h2>
+<div class="scroll"><table>
+<thead><tr><th>Rockwell</th><th>Here</th></tr></thead>
+<tbody>
+<tr><td>Controller-scoped tags</td><td>Global variables: <code>MachineData</code>, <code>Hmi</code></td></tr>
+<tr><td>UDT</td><td>A structure in the folder <code>DUT</code></td></tr>
+<tr><td>Add-On Instruction</td><td>A function block, for example <code>Belt</code></td></tr>
+<tr><td>The backing tag of an AOI</td><td>A variable of that type: <code>InfeedBelt : Belt;</code></td></tr>
+<tr><td>Periodic task</td><td><code>PlcTask</code>, every 10 ms</td></tr>
+<tr><td>MainRoutine</td><td><code>MAIN</code></td></tr>
+<tr><td>Routine, called with JSR</td><td>A method. The state methods are called for you</td></tr>
+<tr><td>Alias tag to an I/O point</td><td><code>PartSensor AT %I* : BOOL;</code> and a link, see <a href="#io">chapter 7</a></td></tr>
+<tr><td>ALMD, alarm messages</td><td>Events: one list, and <code>RaiseEvent(...)</code>, see <a href="#events">chapter 6</a></td></tr>
+<tr><td>ONS</td><td><code>R_TRIG</code></td></tr>
+<tr><td>TON</td><td><code>TON</code></td></tr>
+<tr><td>Download</td><td>Activate Configuration, then Login</td></tr>
+<tr><td>Online edit</td><td>Online Change</td></tr>
+</tbody></table></div>
+
+<h3>A value stays until you change it</h3>
+<p>An OTE switches off when its rung is false. An assignment in a state method does not: it keeps its value after the state is left.</p>
+<figure class="code"><pre><code>// Starting
+InfeedBelt.Run := TRUE;     // still TRUE in Execute, and in every other state ...
+
+// Stopping
+InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></figure>
+<p>So switch off everything you switched on in <code>Aborting</code>, <code>Stopping</code>, <code>Holding</code>, <code>Suspending</code> and <code>Completing</code>, unless it should keep running there.</p>
+
+<h3>A timer has to be called in every scan</h3>
+<p>A state method only runs in its state, so a timer in it stops in the middle. Call timers in <code>Monitoring</code> and only ask for the result in the state. <code>OutfeedModule</code> shows how, look for <code>RunEmptyTimer</code>.</p>
+</section>
+
+<section id="run">
+<h2><b>2</b>Run the sample first</h2>
+<p>It needs no I/O. Use a test controller, not a machine.</p>
+<ol>
+<li>Open <code>ModularSystem.sln</code>.</li>
+<li>Choose your controller as the target system.</li>
+<li>Click <strong>SYSTEM &gt; Real-Time &gt; Read from Target</strong>, then choose a core. The saved settings belong to the PC on which the sample was written and will not fit yours.</li>
+<li>Build. There must be no errors.</li>
+<li>Activate the configuration, log in and start the PLC.</li>
+<li>Open <strong>View &gt; Other Windows &gt; TwinCAT Logged Events</strong>. You should see one line for the machine and one for each module, for example <code>Module Infeed initialized successfully</code>.</li>
+<li>Open <code>HMI/Hmi</code> online. Write these values to <code>Hmi.Machine.StateCommand</code>, one after the other, and watch <code>Hmi.Machine.CurrentState</code>.</li>
+</ol>
+<div class="scroll"><table>
+<thead><tr><th>Write</th><th>The machine goes to</th></tr></thead>
+<tbody>
+<tr><td>nothing yet</td><td><code>Aborted</code>. This is normal after power-up</td></tr>
+<tr><td><code>Clear</code></td><td><code>Stopped</code></td></tr>
+<tr><td><code>Reset</code></td><td><code>Idle</code></td></tr>
+<tr><td><code>Start</code></td><td><code>Execute</code>, after about 2 s because the belts have to start</td></tr>
+<tr><td><code>Stop</code></td><td><code>Stopped</code></td></tr>
+</tbody></table></div>
+
+<figure class="pic">
+<svg viewBox="0 0 780 205" role="img" aria-label="Clear leads from Aborted to Stopped, Reset from Stopped to Idle, Start from Idle to Execute. Stop leads from Execute back to Stopped. Abort leads from every state back to Aborted.">
+  <text class="m" x="770" y="24" text-anchor="end">Hold and Suspend pause it here</text>
+  <rect class="r" x="20" y="38" width="130" height="52" rx="8"/><text class="t" x="85" y="69" text-anchor="middle">Aborted</text>
+  <rect class="box" x="230" y="38" width="130" height="52" rx="8"/><text class="t" x="295" y="69" text-anchor="middle">Stopped</text>
+  <rect class="b" x="440" y="38" width="130" height="52" rx="8"/><text class="t" x="505" y="69" text-anchor="middle">Idle</text>
+  <rect class="g" x="640" y="38" width="130" height="52" rx="8"/><text class="t" x="705" y="69" text-anchor="middle">Execute</text>
+  <path class="line" d="M150 64H228" marker-end="url(#ar)"/><text x="189" y="55" text-anchor="middle">Clear</text>
+  <path class="line" d="M360 64H438" marker-end="url(#ar)"/><text x="399" y="55" text-anchor="middle">Reset</text>
+  <path class="line" d="M570 64H638" marker-end="url(#ar)"/><text x="604" y="55" text-anchor="middle">Start</text>
+  <path class="line" d="M685 90V130H295V92" marker-end="url(#ar)"/><text x="490" y="122" text-anchor="middle">Stop</text>
+  <path class="line" d="M730 90V178H85V92" marker-end="url(#ar)"/><text x="408" y="170" text-anchor="middle">Abort, or a critical event: from every state</text>
+</svg>
+</figure>
+</section>
+
+<section id="plan">
+<h2><b>3</b>Plan your modules</h2>
+<p>Do this on paper before you write code. Something is a module if you answer yes to most of these:</p>
+<ul>
+<li>Are there machines without it?</li>
+<li>Can it be started, stopped and tested alone?</li>
+<li>Does it have its own motors, valves and sensors?</li>
+</ul>
+<p>Smaller things, like one cylinder or one belt, are <strong>components</strong>. A module owns them.</p>
+
+<h3>Fill in one line per module</h3>
+<p>The first line shows how it looks for the sample.</p>
+<div class="scroll"><table>
+<thead><tr><th>Module</th><th>Number</th><th>On every machine?</th><th>Components</th><th>Starting is done when</th><th>Error</th><th>Critical</th><th>Hold</th><th>Suspend</th></tr></thead>
+<tbody>
+<tr><td>Infeed</td><td>1</td><td>yes</td><td>1 belt</td><td>belt is at speed</td><td>motor overload</td><td>none</td><td>part jammed</td><td>hopper empty</td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p><strong>The number is fixed.</strong> Labeler is number 3 on every machine, even where module 2 does not exist. Do not use a number twice. There are 20 numbers (<code>MAX_MODULES</code> in <code>MachineData</code>).</p>
+
+<h3>Which reaction fits?</h3>
+<div class="scroll"><table>
+<thead><tr><th>The problem</th><th>Write in <code>Monitoring</code></th><th>Who stops</th><th>Continues</th></tr></thead>
+<tbody>
+<tr><td>The whole machine is in danger</td><td><code>RaiseEvent(Module, ...);</code> with <span class="sev r">Critical</span></td><td>everything</td><td>after Clear, Reset, Start</td></tr>
+<tr><td>Only this module is broken</td><td><code>RaiseEvent(Module, ...);</code> with <span class="sev o">Error</span></td><td>this module</td><td>after Clear, Reset, Start of this module</td></tr>
+<tr><td>The machine has to stop</td><td><code>Module.StopRequest := TRUE;</code></td><td>everything</td><td>after Reset, Start</td></tr>
+<tr><td>The operator has to do something</td><td><code>Module.HoldRequest := TRUE;</code></td><td>everything</td><td>after Unhold</td></tr>
+<tr><td>It solves itself, like no material</td><td><code>Module.SuspendRequest := TRUE;</code></td><td>everything</td><td>by itself</td></tr>
+<tr><td>Production is finished</td><td><code>Module.CompleteRequest := TRUE;</code></td><td>everything</td><td>after Reset, Start</td></tr>
+</tbody></table></div>
+<div class="note danger"><strong>Abort is not a safety function</strong><p>Emergency stop and guard doors need safety hardware (TwinSAFE).</p></div>
+</section>
+
+<section id="choose">
+<h2><b>4</b>Choose the modules of a machine</h2>
+<p>All machines share one project. Only one block is different from machine to machine: <code>MachineConfig</code>.</p>
+<figure class="code"><figcaption>Machine / MachineConfig</figcaption><pre><code>//              Module              Name        Does this machine have it?
+ConfigureModule(ModuleId.Infeed,    'Infeed',   TRUE);
+ConfigureModule(ModuleId.Outfeed,   'Outfeed',  FALSE);      // this machine has no outfeed</code></pre></figure>
+<ol>
+<li>Write <code>TRUE</code> or <code>FALSE</code> behind each module.</li>
+<li>Disable the terminals this machine does not have: in the I/O tree, right-click, <strong>Disable</strong>. <code>MachineConfig</code> does not do that.</li>
+<li>Restart the PLC. The list is only read at start-up.</li>
+</ol>
+<p>A module that is not installed is not called at all, and neither are its components. The HMI hides it with <code>Hmi.Modules[n].Installed</code>.</p>
+</section>
+
+<section id="build">
+<h2><b>5</b>Build your first module</h2>
+<p>Example: a labeler. A stopper holds the part, a press puts the label on, the stopper lets it go.</p>
+
+<h3>Step 1: Give it a number</h3>
+<figure class="code"><figcaption>DUT / ModuleId</figcaption><pre><code>    Infeed  := 1,
+    Outfeed := 2,
+    Labeler := 3</code></pre></figure>
+
+<h3>Step 2: Copy the template</h3>
+<p>Copy <code>Modules/ModuleTemplate</code> and name the copy <code>LabelerModule</code>. Delete the state methods you do not need: the state is then simply passed through.</p>
+
+<h3>Step 3: Declare what it consists of</h3>
+<figure class="code"><figcaption>LabelerModule</figcaption><pre><code>// Stops a part, presses a label on it and lets the part go.
+FUNCTION_BLOCK LabelerModule EXTENDS PackMLModule
+VAR
+    // ---- Components ----
+    Stopper      : Cylinder := (Name := 'Stopper');
+    Press        : Cylinder := (Name := 'Press', MoveTimeout := T#1S);
+
+    // ---- Inputs ----
+    PartSensor   AT %I* : BOOL;
+    LabelsEmpty  AT %I* : BOOL;
+
+    // ---- Internal ----
+    SequenceStep : UDINT;
+END_VAR</code></pre></figure>
+
+<h3>Step 4: Fill in the methods</h3>
+<p>These five methods are the whole module.</p>
+<p><strong><code>Initialize</code></strong> runs once at start-up. Forget this and the components are never called.</p>
+<figure class="code"><figcaption>LabelerModule / Initialize</figcaption><pre><code>Register(Stopper);
+Register(Press);</code></pre></figure>
+
+<p><strong><code>Monitoring</code></strong> runs in every scan, in every state.</p>
+<figure class="code"><figcaption>LabelerModule / Monitoring</figcaption><pre><code>IF Stopper.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText);
+END_IF
+
+IF Press.Fault THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Press.FaultText);
+END_IF
+
+// No labels: wait, and continue as soon as there are new ones
+IF LabelsEmpty THEN
+    Module.SuspendRequest := TRUE;
+END_IF</code></pre></figure>
+
+<p><strong><code>Resetting</code></strong> gets ready. Write <code>TRUE</code> to the name of the method when the work is done.</p>
+<figure class="code"><figcaption>LabelerModule / Resetting</figcaption><pre><code>SequenceStep := 0;
+Stopper.Retract();
+Press.Retract();
+Resetting := Stopper.Retracted AND Press.Retracted;</code></pre></figure>
+
+<p><strong><code>Execute</code></strong> is production.</p>
+<figure class="code"><figcaption>LabelerModule / Execute</figcaption><pre><code>CASE SequenceStep OF
+    0:  // Wait for a part
+        IF PartSensor THEN NextStep(SequenceStep); END_IF
+
+    10: // Stop the part
+        IF Stopper.Extend() THEN NextStep(SequenceStep); END_IF
+
+    20: // Press the label on
+        IF Press.Extend() THEN NextStep(SequenceStep); END_IF
+
+    30: // Back up
+        IF Press.Retract() THEN NextStep(SequenceStep); END_IF
+
+    40: // Let the part go
+        IF Stopper.Retract() THEN NextStep(SequenceStep); END_IF
+
+    50: // Wait until it is gone
+        IF NOT PartSensor THEN SetStep(SequenceStep, 0); END_IF
+END_CASE</code></pre></figure>
+
+<p><strong><code>Aborting</code></strong> switches everything off.</p>
+<figure class="code"><figcaption>LabelerModule / Aborting</figcaption><pre><code>Stopper.Off();
+Press.Off();
+Aborting := TRUE;</code></pre></figure>
+
+<div class="note"><strong>Why <code>SequenceStep</code> and not <code>Module.Step</code>?</strong><p><code>Module.Step</code> goes back to 0 whenever the state changes. That is right for <code>Resetting</code> or <code>Starting</code>. In <code>Execute</code> it would start again after every Hold or Suspend and label the same part twice.</p></div>
+
+<h3>Step 5: Tell the machine about it</h3>
+<figure class="code"><figcaption>MAIN, declaration</figcaption><pre><code>    Labeler   : LabelerModule := (Id := ModuleId.Labeler);</code></pre></figure>
+<figure class="code"><figcaption>MAIN, below the other Register lines</figcaption><pre><code>    Manager.Register(Labeler);</code></pre></figure>
+
+<h3>Step 6: Switch it on</h3>
+<figure class="code"><figcaption>Machine / MachineConfig</figcaption><pre><code>ConfigureModule(ModuleId.Labeler,   'Labeler',  TRUE);</code></pre></figure>
+
+<h3>Step 7: Build and restart the PLC</h3>
+<p>The logged events must now show <code>Module Labeler initialized successfully</code>.</p>
+
+<h3>Remove the sample modules</h3>
+<p>When your own modules work, delete Infeed and Outfeed in four places: <code>MAIN</code> (declaration and <code>Register</code>), <code>MachineConfig</code>, <code>ModuleId</code>, and the folder <code>Modules</code>. Your own modules keep their numbers. <code>Hmi.InfeedPartCount</code> can go as well.</p>
+</section>
+
+<section id="events">
+<h2><b>6</b>Create your own events</h2>
+<p>An event is a message for the operator, like an ALMD in Studio 5000. It can also abort a module or the machine. All texts are in one list, so they are easy to find, to change and to translate.</p>
+
+<h3>The severity decides</h3>
+<div class="demo" id="demo">
+  <fieldset>
+    <legend>The Infeed raises an event. Choose its severity:</legend>
+    <label><input type="radio" name="sev" value="warning">Warning</label>
+    <label><input type="radio" name="sev" value="error" checked>Error</label>
+    <label><input type="radio" name="sev" value="critical">Critical</label>
+  </fieldset>
+  <div class="units">
+    <div class="unit run" data-unit="machine"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Machine</b><span class="state">running</span></div></div>
+    <div class="unit abort" data-unit="infeed"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Infeed</b><span class="state">aborted, left out</span></div></div>
+    <div class="unit run" data-unit="outfeed"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Outfeed</b><span class="state">running</span></div></div>
+  </div>
+  <output>Only the Infeed aborts. The machine goes on without it. The operator clears and restarts the Infeed with its own buttons: Reset, Reset, Start.</output>
+</div>
+
+<div class="scroll"><table>
+<thead><tr><th></th><th>Warning, Info, Verbose</th><th>Error</th><th>Critical</th></tr></thead>
+<tbody>
+<tr><th>Shown in the logged events</th><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><th>Sets <code>Module.Fault</code> and <code>FaultText</code></th><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><th>This module</th><td>keeps running</td><td><span class="sev o">aborts</span></td><td><span class="sev r">aborts</span></td></tr>
+<tr><th>Machine and all other modules</th><td>keep running</td><td>keep running</td><td><span class="sev r">abort</span></td></tr>
+<tr><th>Goes away</th><td>by itself</td><td>after Clear</td><td>after Clear</td></tr>
+</tbody></table></div>
+<p>You decide for every event whether it stops everything or only one module. To change your mind, change the severity in the list. The code stays the same.</p>
+<div class="note warn"><strong>Error or Critical?</strong><p>Can the other modules run into something, or damage something, when this module suddenly stands still? Then it is Critical.</p></div>
+
+<h3>Make an event in three steps</h3>
+<p><strong>1. Add it to the list.</strong> In XAE open <strong>SYSTEM &gt; Type System &gt; Events_Machine</strong>. Add an event to the class <code>MachineEvents</code> and save. Use the editor of XAE and not a text editor, otherwise TwinCAT may keep the old list.</p>
+<div class="scroll"><table>
+<thead><tr><th>Field</th><th>Example</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Name</td><td><code>GlueEmpty</code></td><td>The name in the code. No spaces</td></tr>
+<tr><td>ID</td><td>5</td><td>Every event has its own number</td></tr>
+<tr><td>Display text</td><td>Glue tank is empty</td><td>What the operator reads</td></tr>
+<tr><td>Severity</td><td><span class="sev o">Error</span></td><td>Decides what happens</td></tr>
+</tbody></table></div>
+<p><strong>2. Raise it.</strong> Call it as long as the problem exists. Nothing has to be declared or reset.</p>
+<figure class="code"><figcaption>Your module / Monitoring</figcaption><pre><code>IF GlueEmpty THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.GlueEmpty);
+END_IF</code></pre></figure>
+<p><strong>3. Build and activate the configuration</strong>, so that the controller gets the new text.</p>
+
+<h3>From the problem to the restart</h3>
+<figure class="pic">
+<svg viewBox="0 0 780 520" role="img" aria-label="A problem exists and Monitoring calls RaiseEvent. The event is logged. With Warning it is only shown and goes away by itself. With Error only this module aborts and the operator clears the module. With Critical the whole machine aborts and the operator clears the machine. If the problem is not gone, it starts again. If it is gone, Reset and Start.">
+  <rect class="lead-box" x="250" y="10" width="260" height="58" rx="8"/><text class="t" x="380" y="35" text-anchor="middle">A problem exists</text><text class="m" x="380" y="56" text-anchor="middle">Monitoring calls RaiseEvent</text>
+  <path class="line" d="M380 68V94" marker-end="url(#ar)"/>
+  <rect class="box" x="280" y="96" width="200" height="42" rx="8"/><text x="380" y="122" text-anchor="middle">The event is logged</text>
+  <path class="line" d="M380 138V162M130 162H630"/>
+  <path class="line" d="M130 162V218" marker-end="url(#ar)"/><path class="line" d="M380 162V218" marker-end="url(#ar)"/><path class="line" d="M630 162V218" marker-end="url(#ar)"/>
+  <text class="t" x="140" y="190">Warning or lower</text><text class="t" x="390" y="190">Error</text><text class="t" x="640" y="190">Critical</text>
+  <rect class="y" x="20" y="220" width="220" height="62" rx="8"/><text class="t" x="130" y="246" text-anchor="middle">Only shown</text><text x="130" y="268" text-anchor="middle">Everything keeps running</text>
+  <rect class="o" x="270" y="220" width="220" height="62" rx="8"/><text class="t" x="380" y="246" text-anchor="middle">Only this module aborts</text><text x="380" y="268" text-anchor="middle">The machine goes on</text>
+  <rect class="r" x="520" y="220" width="220" height="62" rx="8"/><text class="t" x="630" y="246" text-anchor="middle">The machine aborts</text><text x="630" y="268" text-anchor="middle">and all its modules</text>
+  <path class="line" d="M130 282V308" marker-end="url(#ar)"/><path class="line" d="M380 282V308" marker-end="url(#ar)"/><path class="line" d="M630 282V308" marker-end="url(#ar)"/>
+  <rect class="box" x="20" y="310" width="220" height="44" rx="8"/><text x="130" y="337" text-anchor="middle">Goes away by itself</text>
+  <rect class="box" x="270" y="310" width="220" height="44" rx="8"/><text x="380" y="337" text-anchor="middle">Operator clears the module</text>
+  <rect class="box" x="520" y="310" width="220" height="44" rx="8"/><text x="630" y="337" text-anchor="middle">Operator clears the machine</text>
+  <path class="line" d="M380 354V376H630V354"/><path class="line" d="M505 376V396" marker-end="url(#ar)"/>
+  <rect class="lead-box" x="415" y="398" width="180" height="44" rx="22"/><text class="t" x="505" y="425" text-anchor="middle">Problem gone?</text>
+  <path class="line" d="M595 420H764V39H512" marker-end="url(#ar)"/><text x="664" y="412" text-anchor="middle">no</text>
+  <path class="line" d="M505 442V468" marker-end="url(#ar)"/><text x="517" y="460">yes</text>
+  <rect class="g" x="415" y="470" width="180" height="42" rx="8"/><text class="t" x="505" y="496" text-anchor="middle">Reset and Start</text>
+</svg>
+</figure>
+
+<h3>Step by step: the belt of the Infeed is overloaded</h3>
+<p><code>BeltOverload</code> is an Error. One scan is 10 ms.</p>
+<ol class="scans">
+<li><b>Scan 1</b><span><strong>The event is raised.</strong> <code>Monitoring</code> of the Infeed calls <code>RaiseEvent</code>. This sets <code>Module.Fault</code>. At the end of <code>MAIN</code>, <code>UpdateEvents</code> sends the event to the event logger, with &ldquo;Infeed&rdquo; as its source.</span></li>
+<li><b>Scan 2</b><span><strong>The module aborts.</strong> The Infeed goes to <code>Aborting</code> and your method <code>Aborting</code> runs. When it returns <code>TRUE</code>, the module goes to <code>Aborted</code>.</span></li>
+<li><b>Scan 3</b><span><strong>The machine reacts.</strong> It leaves the Infeed out and goes on. The Outfeed keeps running. If the event were Critical, the machine would abort now and send Abort to all other modules.</span></li>
+</ol>
+
+<h3>How it is cleared</h3>
+<ol>
+<li>The operator presses Reset, which sends Clear: at the module after an Error, at the machine after a Critical.</li>
+<li>The module goes to <code>Clearing</code>. This deletes the fault and releases the event.</li>
+<li>If the problem still exists, <code>Monitoring</code> raises it again and the module aborts again.</li>
+<li>If it is gone, the module goes to <code>Stopped</code>. Reset and Start bring it back.</li>
+</ol>
+
+<h3>What to watch for</h3>
+<ul>
+<li><strong>An abort does not switch off anything by itself.</strong> Only your method <code>Aborting</code> does. A motor you forget there keeps running.</li>
+<li><strong><code>Monitoring</code> and the components keep running</strong> while the module is aborted.</li>
+<li><strong>Keep calling <code>RaiseEvent</code> as long as the problem exists.</strong> It is logged only once. A warning disappears as soon as you stop calling it.</li>
+<li><strong><code>FaultText</code> keeps the first fault.</strong> Only a Critical replaces it. All others are in the logged events.</li>
+</ul>
+
+<h3>What happens after an Error</h3>
+<p>The module aborts, the machine and all other modules go on, and <code>Hmi.Modules[n].LeftOut</code> becomes <code>TRUE</code>. The machine does not wait for this module any more and ignores its Hold, Suspend and Complete requests. <code>StopRequest</code> still stops the machine.</p>
+<p>The operator brings it back in one of two ways:</p>
+<ul>
+<li><strong>While the machine runs:</strong> the buttons of this module are now active. Reset (clears), Reset, Start. When it is in <code>Execute</code>, the machine leads it again.</li>
+<li><strong>With the machine:</strong> Stop, Reset, Start. The Reset of the machine also clears the module.</li>
+</ul>
+<p>If the fault still exists, the module aborts again and stays left out. A module that is left out can only run while the machine is in <code>Execute</code>. When the machine stops or holds, the module stops as well.</p>
+<div class="note danger"><strong>Other modules keep moving</strong><p>They do not stop while the operator works on the aborted one. Protect the people with safety hardware.</p></div>
+
+<h3>Events of the machine</h3>
+<p>Something that belongs to no module, like the air supply, is raised for the machine itself. Here Error and Critical both abort everything.</p>
+<figure class="code"><figcaption>MAIN, before UpdateEvents();</figcaption><pre><code>RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow);</code></pre></figure>
+
+<h3>Details in the text</h3>
+<p>Write <code>{0}</code> where the detail belongs, for example <code>Cylinder fault: {0}</code>, and pass it as third value:</p>
+<figure class="code"><pre><code>RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText);</code></pre></figure>
+<p>The same event in the same module is shown only once. If both cylinders of the labeler fail together, the operator reads the detail of the first one. Make two events if you need to see both.</p>
+
+<h3>Where the events are shown</h3>
+<ul>
+<li><strong>XAE:</strong> View &gt; Other Windows &gt; TwinCAT Logged Events</li>
+<li><strong>HMI:</strong> <code>Hmi.Modules[n].FaultText</code> shows why a module aborted, <code>Hmi.Machine.FaultText</code> why the machine aborted. After an Error only the module has a text, because the machine is fine. Show both on the screen.</li>
+</ul>
+
+<h3>More than one list</h3>
+<p>You can make one list per module. Add an event class in the type system: it appears in the code as <code>TC_EVENTS.YourClass</code>. Up to 100 different events can be used (<code>EventData.MAX_EVENTS</code>). Keep the file <code>Events_Machine.tmc</code>, it is the list.</p>
+
+<h3>Without a list: SetFault</h3>
+<p><code>SetFault(Module, 'Text')</code> aborts only this module with a free text, <code>SetFault(Machine, 'Text')</code> aborts everything. Prefer an event.</p>
+</section>
+
+<section id="io">
+<h2><b>7</b>Link the inputs and outputs</h2>
+<p>A variable with <code>AT %I*</code> is an input, one with <code>AT %Q*</code> is an output. They belong to the module or component, so each belt brings its own.</p>
+<ol>
+<li>Build. Only then the variables appear in the tree under <strong>PLC &gt; PLC Instance</strong>.</li>
+<li>Open <strong>PlcTask Inputs</strong> or <strong>PlcTask Outputs</strong>. The name shows where a variable belongs: <code>MAIN.Infeed.InfeedBelt.Motor</code>.</li>
+<li>Double-click it, choose <strong>Linked to...</strong> and the channel of the terminal.</li>
+<li>Activate the configuration.</li>
+</ol>
+<div class="note"><strong>An input that is not linked is FALSE</strong><p>In the sample, <code>TRUE</code> means there is a problem (<code>Overload</code>, <code>HopperEmpty</code>). If your contact is normally closed, turn it around in the code: <code>NOT Overload</code>.</p></div>
+</section>
+
+<section id="test">
+<h2><b>8</b>Test a module</h2>
+<p>In Manual the machine does not lead the modules, so you can operate each one alone.</p>
+<ol>
+<li>Bring the machine to <code>Stopped</code>.</li>
+<li>Write <code>3</code> to <code>Hmi.Machine.ModeCommand</code>. <code>CurrentMode</code> becomes 3 for the machine and all modules. (1 is Production, 2 Maintenance, 3 Manual.)</li>
+<li>Reset and Start the machine. Nothing moves yet.</li>
+<li>Now operate the module: write <code>Reset</code>, then <code>Start</code> to <code>Hmi.Modules[3].StateCommand</code>.</li>
+</ol>
+<h3>Check in Manual</h3>
+<ul class="check">
+<li><label><input type="checkbox"><span>It starts and reaches <code>Execute</code></span></label></li>
+<li><label><input type="checkbox"><span><strong>Stop</strong> while it works: everything switches off</span></label></li>
+<li><label><input type="checkbox"><span><strong>Abort</strong> while it works: everything switches off</span></label></li>
+<li><label><input type="checkbox"><span>Every fault: cause it, read <code>FaultText</code>, remove it, Clear. Does it run again?</span></label></li>
+</ul>
+<h3>Check in Production</h3>
+<ul class="check">
+<li><label><input type="checkbox"><span><strong>Hold</strong> and <strong>Unhold</strong> in the middle of a part</span></label></li>
+<li><label><input type="checkbox"><span><strong>Suspend:</strong> it continues by itself when the reason is gone</span></label></li>
+<li><label><input type="checkbox"><span><strong>Complete</strong></span></label></li>
+<li><label><input type="checkbox"><span><strong>Error</strong> in this module: the others go on, and the operator can restart it alone</span></label></li>
+<li><label><input type="checkbox"><span><strong>Critical</strong> in this module: everything stops</span></label></li>
+<li><label><input type="checkbox"><span>The machine runs with this module set to <code>FALSE</code> in <code>MachineConfig</code></span></label></li>
+</ul>
+</section>
+
+<section id="trouble">
+<h2><b>9</b>When something does not work</h2>
+<p>Look at <code>Hmi.Machine.FaultText</code>, <code>Hmi.Modules[n].FaultText</code> and the logged events first.</p>
+<div class="filter"><label for="find">Search</label><input id="find" type="search" placeholder="for example: Starting"><span id="found" aria-live="polite"></span></div>
+<div class="scroll"><table id="faults">
+<thead><tr><th>What you see</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Stays in <code>Aborting</code></td><td>A module is installed but not registered in <code>MAIN</code>, or two modules have the same <code>Id</code></td></tr>
+<tr><td>Stays in <code>Starting</code>, <code>Resetting</code>, ...</td><td>Its method never becomes <code>TRUE</code>. Find the module whose <code>Hmi.Modules[n].CurrentState</code> is different</td></tr>
+<tr><td>Aborts again right after Clear</td><td>The fault still exists. After an Error only the module aborts again, the machine can run without it</td></tr>
+<tr><td>Aborts with &ldquo;Clearing takes too long&rdquo;</td><td>A module does not finish <code>Clearing</code> within 5 s</td></tr>
+<tr><td>Goes to <code>Suspended</code> or <code>Held</code> on its own</td><td>A module requests it. In the sample: hopper empty, part jammed</td></tr>
+<tr><td>&ldquo;initialized successfully&rdquo; is missing</td><td>Not installed, not registered, or a fault was raised in <code>Initialize</code></td></tr>
+<tr><td>The buttons of a module do nothing</td><td>Only active in Manual or Maintenance while the machine is in <code>Execute</code>, or after the module has aborted alone</td></tr>
+<tr><td>The machine runs, but one module stands still</td><td>It is left out after an Error: look at <code>Hmi.Modules[n].LeftOut</code> and <code>FaultText</code>, see <a href="#events">chapter 6</a></td></tr>
+<tr><td>A module that was restarted stops again at once</td><td>The machine is not in <code>Execute</code></td></tr>
+<tr><td>An event aborts only its module</td><td>Its severity is Error. For the whole machine it has to be Critical</td></tr>
+<tr><td>An event does not abort</td><td>Its severity is only Warning, Info or Verbose</td></tr>
+<tr><td>The mode does not change</td><td>Only possible in <code>Stopped</code> or <code>Aborted</code></td></tr>
+<tr><td>A change in <code>MachineConfig</code> has no effect</td><td>Restart the PLC</td></tr>
+<tr><td>A component does nothing</td><td><code>Register(...)</code> is missing in <code>Initialize</code>, or <code>SUPER^.Cyclic();</code> in its <code>Cyclic</code></td></tr>
+<tr><td>Something stays switched on</td><td>No state switches it off, see <a href="#rockwell">chapter 1</a></td></tr>
+<tr><td>Pressing Stop aborts the machine</td><td>It was already stopped. A second Stop aborts</td></tr>
+<tr><td><code>TC_EVENTS.MachineEvents.xyz</code> is unknown</td><td>Save the event list, then build again</td></tr>
+<tr><td><code>FaultText</code> only says &ldquo;Event 5&rdquo;</td><td>The controller has no text for it: activate the configuration. Then look at <code>EventData.LastError</code></td></tr>
+<tr><td>No logged events at all</td><td>Look at <code>TraceSettings.LastError</code> and <code>TraceSettings.Dropped</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="missing">
+<h2><b>10</b>What is not included yet</h2>
+<ul>
+<li><strong>Safety.</strong> Emergency stop and guard doors have to be added with TwinSAFE.</li>
+<li><strong>Handing over parts</strong> between two modules. There is no standard for it yet.</li>
+<li><strong>I/O and drives.</strong> The project has no hardware configured.</li>
+<li><strong>HMI screens.</strong> The data is ready (<code>Hmi</code>), the screens are not.</li>
+</ul>
+</section>
+
+<section id="folders">
+<h2>Where to find what</h2>
+<div class="scroll"><table>
+<thead><tr><th>Folder</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td><code>MAIN</code></td><td>Registers the modules and calls the machine</td></tr>
+<tr><td><code>Machine</code></td><td><code>MachineConfig</code> (installed modules), <code>MachineData</code> (global variables), <code>MachineManager</code></td></tr>
+<tr><td><code>Modules</code></td><td>One block per module. Infeed and Outfeed are examples</td></tr>
+<tr><td><code>Components</code></td><td>Parts that several modules use. Belt and Cylinder are examples</td></tr>
+<tr><td><code>DUT</code></td><td>Data types: <code>ModuleId</code> (module numbers), <code>PackMLUnit</code>, <code>HmiUnit</code>, <code>TraceLevel</code></td></tr>
+<tr><td><code>HMI</code></td><td><code>Hmi</code> (everything the HMI can see), <code>HmiExchange</code></td></tr>
+<tr><td><code>_Internal</code></td><td>Base code, normally no need to open it</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="states">
+<h2>States and methods</h2>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>Returns</th><th>Is called</th></tr></thead>
+<tbody>
+<tr><td><code>Aborting</code> <code>Clearing</code> <code>Stopping</code> <code>Resetting</code> <code>Starting</code> <code>Completing</code> <code>Holding</code> <code>Unholding</code> <code>Suspending</code> <code>Unsuspending</code></td><td><code>TRUE</code>: the work is done, go to the next state</td><td>in this state</td></tr>
+<tr><td><code>Aborted</code> <code>Stopped</code> <code>Idle</code> <code>Execute</code> <code>Completed</code> <code>Held</code> <code>Suspended</code></td><td>nothing</td><td>in this state</td></tr>
+<tr><td><code>Monitoring</code></td><td>nothing</td><td>always, in every state</td></tr>
+<tr><td><code>Initialize</code></td><td>nothing</td><td>once at start-up</td></tr>
+</tbody></table></div>
+<p>A state that your module does not have is simply passed through. Declare timers in the block and not in a method: a method forgets its variables after every call.</p>
+<p><strong>Production:</strong> all modules follow the machine. <strong>Manual and Maintenance:</strong> start the machine, then operate each module from the HMI. Stop and Abort of the machine still act on all modules. The mode can only be changed in <code>Stopped</code> or <code>Aborted</code>.</p>
+</section>
+
+<section id="blocks">
+<h2>Building blocks</h2>
+<figure class="code"><pre><code>CyclicObject            has one method: Cyclic
+  ComponentBase         + Register: calls everything that is registered to it
+    Belt, Cylinder ...  components
+    PackMLModule        + PackML, every state is a method
+      InfeedModule ...  modules: contain only the states they need
+      MachineManager    the machine itself</code></pre></figure>
+<p>Each line contains everything of the line above it. That is what <code>EXTENDS</code> means: an InfeedModule is a PackMLModule plus its own code.</p>
+<p><code>MAIN</code> calls <code>HmiExchange</code>, <code>Manager.Cyclic()</code> and <code>UpdateEvents</code>. All modules and components are called automatically because they are registered:</p>
+<figure class="code"><pre><code>Manager.Register(Infeed);       // in MAIN:                     machine to module
+Register(InfeedBelt);           // in InfeedModule.Initialize:  module to component</code></pre></figure>
+<p>Modules can also be registered to other modules. They still follow the machine, and run only if the module above them is installed.</p>
+<h3>Add a component</h3>
+<ol>
+<li>Create a block that extends <code>ComponentBase</code> and has a method <code>Cyclic</code>. First line: <code>SUPER^.Cyclic();</code></li>
+<li>Declare it in the module and register it in the method <code>Initialize</code> of the module.</li>
+</ol>
+</section>
+
+<section id="hmi">
+<h2>HMI</h2>
+<ul>
+<li><code>Hmi.Machine</code> and <code>Hmi.Modules[1..20]</code> all have the same structure: one screen template fits all.</li>
+<li>Hide a module with <code>Hmi.Modules[n].Installed</code>.</li>
+<li><code>Hmi.Modules[n].LeftOut</code>: this module has aborted alone. Its buttons are active, so it can be restarted.</li>
+<li>Buttons: <code>StartPressed</code>, <code>StopPressed</code>, <code>ResetPressed</code>. Or write <code>StateCommand</code> and <code>ModeCommand</code>.</li>
+<li>Values that only one module has go into <code>Hmi</code> as well, for example <code>Hmi.InfeedPartCount</code>.</li>
+<li><code>PackTags</code> holds the PackML standard data for line control or MES (OPC UA).</li>
+</ul>
+</section>
+
+<section id="trace">
+<h2>Trace</h2>
+<p>Trace is for the programmer, events are for the operator. Both go to the TwinCAT event logger.</p>
+<figure class="code"><pre><code>Trace('Infeed', 'Part arrived',  TraceLevel.Message);
+Trace('Infeed', 'Belt is slow',  TraceLevel.Warning);
+Trace('Infeed', 'Belt is stuck', TraceLevel.Error);</code></pre></figure>
+<ul>
+<li>The start-up of each module, <code>SetFault</code>, rejected mode changes and modules that are left out are traced automatically.</li>
+<li><code>TraceSettings.MaxPerCycle</code> (default 30) limits how many traces are sent in one PLC cycle, for all modules together. The rest is dropped and counted in <code>TraceSettings.Dropped</code>. 0 switches trace off.</li>
+<li>The limit also drops errors. Call <code>Trace</code> once when something happens, not in every cycle.</li>
+<li>The event itself is defined in <code>Events_Trace.tmc</code> (SYSTEM / Type System). Keep this file.</li>
+</ul>
+</section>
+
+</main>
+
+<script>
+(function () {
+  // ---- Colors in the code ----
+  var token = /(\/\/[^\n]*)|('[^'\n]*')|\b(IF|THEN|ELSIF|ELSE|END_IF|CASE|OF|END_CASE|FOR|TO|DO|END_FOR|VAR|END_VAR|FUNCTION_BLOCK|EXTENDS|METHOD|BOOL|UDINT|INT|AT|AND|OR|NOT)\b|\b(TRUE|FALSE|T#\w+|\d+)\b/g;
+  function safe(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  document.querySelectorAll('pre code').forEach(function (el) {
+    var text = el.textContent, out = '', last = 0, m;
+    token.lastIndex = 0;
+    while ((m = token.exec(text))) {
+      var kind = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n';
+      out += safe(text.slice(last, m.index)) + '<span class="' + kind + '">' + safe(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    el.innerHTML = out + safe(text.slice(last));
+  });
+
+  // ---- Copy buttons ----
+  document.querySelectorAll('figure.code').forEach(function (fig) {
+    var cap = fig.querySelector('figcaption');
+    if (!cap) { cap = document.createElement('figcaption'); fig.insertBefore(cap, fig.firstChild); cap.appendChild(document.createElement('span')); }
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var text = fig.querySelector('pre').textContent;
+      function done(ok) { b.textContent = ok ? 'Copied' : 'Select the text'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); }
+      else { done(false); }
+    });
+    cap.appendChild(b);
+  });
+
+  // ---- Stack lights ----
+  var scenes = {
+    warning:  { machine: ['run', 'running'],   infeed: ['shown', 'running, event is shown'], outfeed: ['run', 'running'],
+                text: 'Everything keeps running. The event is only shown and goes away by itself when the problem is gone.' },
+    error:    { machine: ['run', 'running'],   infeed: ['abort', 'aborted, left out'],       outfeed: ['run', 'running'],
+                text: 'Only the Infeed aborts. The machine goes on without it. The operator clears and restarts the Infeed with its own buttons: Reset, Reset, Start.' },
+    critical: { machine: ['abort', 'aborted'], infeed: ['abort', 'aborted'],                 outfeed: ['abort', 'aborted'],
+                text: 'Everything aborts. The operator clears and restarts the machine: Reset, Reset, Start.' }
+  };
+  var demo = document.getElementById('demo');
+  demo.addEventListener('change', function (e) {
+    var scene = scenes[e.target.value];
+    demo.querySelectorAll('.unit').forEach(function (u) {
+      var s = scene[u.dataset.unit];
+      u.className = 'unit ' + s[0];
+      u.querySelector('.state').textContent = s[1];
+    });
+    demo.querySelector('output').textContent = scene.text;
+  });
+
+  // ---- Search in chapter 9 ----
+  var rows = document.querySelectorAll('#faults tbody tr'), find = document.getElementById('find'), found = document.getElementById('found');
+  find.addEventListener('input', function () {
+    var q = find.value.trim().toLowerCase(), n = 0;
+    rows.forEach(function (r) { var hit = r.textContent.toLowerCase().indexOf(q) >= 0; r.hidden = !hit; if (hit) { n++; } });
+    found.textContent = q ? (n ? n + ' of ' + rows.length : 'Nothing found. Try another word.') : '';
+  });
+
+  // ---- Side bar: where am I? ----
+  var links = {};
+  document.querySelectorAll('nav li a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (list) {
+      list.forEach(function (x) {
+        if (!x.isIntersecting || !links[x.target.id]) { return; }
+        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+        links[x.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { seen.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="ModuleTemplate" Id="{0a32867f-2b0d-4905-b6c5-601376c9aafe}" SpecialFunc="None">
-    <Declaration><![CDATA[// *** TEMPLATE: copy this block to create a new module ***   See README.md: "Add a module"
+    <Declaration><![CDATA[// *** TEMPLATE: copy this block to create a new module ***   See docs/index.html: "Build your first module"
 // Delete the state methods you do not need. Then the state is simply passed through.
 FUNCTION_BLOCK ModuleTemplate EXTENDS PackMLModule
 VAR
