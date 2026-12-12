@@ -3,57 +3,36 @@
 	<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="1" XtvPath="PLC\PLC Instance.xtv" TmcPath="PLC\PLC.tmc">
 		<Name>__FILENAME__</Name>
 		<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
-		<UnrestoredVarLinks ImportTime="2026-12-11T13:39:05">
+		<UnrestoredVarLinks ImportTime="2026-12-11T18:44:59">
 			<OwnerA Name="InputDst" Prefix="TIPC^PLC^PLC Instance" Type="1">
 				<OwnerB Name="TIPC^PLC_Simulation^PLC_Simulation Instance">
 					<Link VarA="MAIN.CupInfeed.CupInPlate[10].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.CupInPlate[11].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.CupInPlate[12].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.CupInPlate[6].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.CupInPlate[7].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.CupInPlate[8].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.CupInPlate[9].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.StackLow[10].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.StackLow[11].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.StackLow[12].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.StackLow[6].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.StackLow[7].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.StackLow[8].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.StackLow[9].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.VacuumReached[10].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.VacuumReached[11].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.VacuumReached[12].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.VacuumReached[6].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.VacuumReached[7].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.VacuumReached[8].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.CupInfeed.VacuumReached[9].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.CupInGripper[10].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.CupInGripper[11].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.CupInGripper[12].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.CupInGripper[6].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.CupInGripper[7].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.CupInGripper[8].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.CupInGripper[9].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.LidOnCup[10].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.LidOnCup[11].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.LidOnCup[12].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.LidOnCup[6].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.LidOnCup[7].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.LidOnCup[8].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.LidOnCup[9].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.StackLow[10].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.StackLow[11].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.StackLow[12].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.StackLow[6].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.StackLow[7].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.StackLow[8].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.LidPlace.StackLow[9].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Weigh.LoadCell[10].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Weigh.LoadCell[11].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Weigh.LoadCell[12].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Weigh.LoadCell[6].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Weigh.LoadCell[7].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Weigh.LoadCell[8].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Weigh.LoadCell[9].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[9]" RestoreInfo="ANotFound"/>
 				</OwnerB>
 			</OwnerA>
@@ -62,64 +41,15 @@
 					<Link VarA="MAIN.Discharge.Gripper[10].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.Gripper[11].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.Gripper[12].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.Gripper[6].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.Gripper[7].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.Gripper[8].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.Discharge.Gripper[9].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillAdd.FillValve[10].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillAdd.FillValve[11].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillAdd.FillValve[12].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillAdd.FillValve[6].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillAdd.FillValve[7].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillAdd.FillValve[8].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillAdd.FillValve[9].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[9]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillMain.FillValve[10].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[10]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillMain.FillValve[11].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[11]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillMain.FillValve[12].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[12]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillMain.FillValve[6].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[6]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillMain.FillValve[7].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[7]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillMain.FillValve[8].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[8]" RestoreInfo="ANotFound"/>
 					<Link VarA="MAIN.FillMain.FillValve[9].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[9]" RestoreInfo="ANotFound"/>
-				</OwnerB>
-			</OwnerA>
-		</UnrestoredVarLinks>
-		<UnrestoredVarLinks ImportTime="2026-12-11T13:39:27">
-			<OwnerA Name="InputDst" Prefix="TIPC^PLC^PLC Instance" Type="1">
-				<OwnerB Name="TIPC^PLC_Simulation^PLC_Simulation Instance">
-					<Link VarA="MAIN.CupInfeed.CupInPlate[3].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.CupInPlate[4].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.CupInPlate[5].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.StackLow[3].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.StackLow[4].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.StackLow[5].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.StackLow[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.VacuumReached[3].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.VacuumReached[4].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.CupInfeed.VacuumReached[5].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.CupInGripper[3].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.CupInGripper[4].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.CupInGripper[5].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimDischarge.CupInGripper[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.LidOnCup[3].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.LidOnCup[4].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.LidOnCup[5].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.StackLow[3].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.StackLow[4].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.LidPlace.StackLow[5].Signal" TypeA="BOOL" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Outputs^SimLidPlace.StackLow[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Weigh.LoadCell[3].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Weigh.LoadCell[4].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Weigh.LoadCell[5].Raw" TypeA="INT" InOutA="0" GuidA="{18071995-0000-0000-0000-000000000006}" VarB="PlcTask Outputs^SimWeigh.LoadCell[5]" RestoreInfo="ANotFound"/>
-				</OwnerB>
-			</OwnerA>
-			<OwnerA Name="OutputSrc" Prefix="TIPC^PLC^PLC Instance" Type="2">
-				<OwnerB Name="TIPC^PLC_Simulation^PLC_Simulation Instance">
-					<Link VarA="MAIN.Discharge.Gripper[3].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.Gripper[4].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.Discharge.Gripper[5].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^SimDischarge.Gripper[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillAdd.FillValve[3].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillAdd.FillValve[4].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillAdd.FillValve[5].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[5]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillMain.FillValve[3].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[3]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillMain.FillValve[4].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[4]" RestoreInfo="ANotFound"/>
-					<Link VarA="MAIN.FillMain.FillValve[5].Output" TypeA="BOOL" InOutA="1" GuidA="{18071995-0000-0000-0000-000000000030}" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[5]" RestoreInfo="ANotFound"/>
 				</OwnerB>
 			</OwnerA>
 		</UnrestoredVarLinks>
@@ -175,19 +105,43 @@
 				<Link VarA="PlcTask Inputs^MAIN.Conveyor.ConveyorFull.Signal" VarB="PlcTask Outputs^SimConveyor.Full"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[1].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[2].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[3].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[4].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[5].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[6].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[7].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.CupInPlate[8].Signal" VarB="PlcTask Outputs^SimCupInfeed.CupInPlate[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.Lifter.ExtendedSensor" VarB="PlcTask Outputs^SimCupInfeed.Lifter.ExtendedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.Lifter.RetractedSensor" VarB="PlcTask Outputs^SimCupInfeed.Lifter.RetractedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.Separator.ExtendedSensor" VarB="PlcTask Outputs^SimCupInfeed.Separator.ExtendedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.Separator.RetractedSensor" VarB="PlcTask Outputs^SimCupInfeed.Separator.RetractedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[1].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[2].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[3].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[4].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[5].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[6].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[7].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.StackLow[8].Signal" VarB="PlcTask Outputs^SimCupInfeed.StackLow[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[1].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[2].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[3].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[4].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[5].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[6].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[7].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.CupInfeed.VacuumReached[8].Signal" VarB="PlcTask Outputs^SimCupInfeed.VacuumReached[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.Devices.AirPressure.Signal" VarB="PlcTask Outputs^SimMachine.AirPressure"/>
 				<Link VarA="PlcTask Inputs^MAIN.Devices.EmergencyStop.Signal" VarB="PlcTask Outputs^SimMachine.EmergencyStop"/>
 				<Link VarA="PlcTask Inputs^MAIN.Devices.GuardDoors.Signal" VarB="PlcTask Outputs^SimMachine.GuardDoors"/>
 				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[1].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[2].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[3].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[4].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[5].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[6].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[7].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Discharge.CupInGripper[8].Signal" VarB="PlcTask Outputs^SimDischarge.CupInGripper[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.Discharge.GripperLift.ExtendedSensor" VarB="PlcTask Outputs^SimDischarge.GripperLift.ExtendedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.Discharge.GripperLift.RetractedSensor" VarB="PlcTask Outputs^SimDischarge.GripperLift.RetractedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.FillAdd.HopperLow.Signal" VarB="PlcTask Outputs^MAIN.FillAdd.HopperLow"/>
@@ -202,14 +156,32 @@
 				<Link VarA="PlcTask Inputs^MAIN.FoilSeal.SealHead.RetractedSensor" VarB="PlcTask Outputs^SimFoilSeal.SealHead.RetractedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[1].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[2].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[3].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[4].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[5].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[6].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[7].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidOnCup[8].Signal" VarB="PlcTask Outputs^SimLidPlace.LidOnCup[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidPress.ExtendedSensor" VarB="PlcTask Outputs^SimLidPlace.LidPress.ExtendedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidPress.RetractedSensor" VarB="PlcTask Outputs^SimLidPlace.LidPress.RetractedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidSeparator.ExtendedSensor" VarB="PlcTask Outputs^SimLidPlace.LidSeparator.ExtendedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.LidSeparator.RetractedSensor" VarB="PlcTask Outputs^SimLidPlace.LidSeparator.RetractedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[1].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[2].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[3].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[4].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[5].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[6].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[7].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.LidPlace.StackLow[8].Signal" VarB="PlcTask Outputs^SimLidPlace.StackLow[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[1].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[1]"/>
 				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[2].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[2]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[3].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[3]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[4].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[4]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[5].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[5]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[6].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[6]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[7].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[7]"/>
+				<Link VarA="PlcTask Inputs^MAIN.Weigh.LoadCell[8].Raw" VarB="PlcTask Outputs^SimWeigh.LoadCell[8]"/>
 				<Link VarA="PlcTask Inputs^MAIN.Weigh.ScaleLift.ExtendedSensor" VarB="PlcTask Outputs^SimWeigh.ScaleLift.ExtendedSensor"/>
 				<Link VarA="PlcTask Inputs^MAIN.Weigh.ScaleLift.RetractedSensor" VarB="PlcTask Outputs^SimWeigh.ScaleLift.RetractedSensor"/>
 				<Link VarA="PlcTask Outputs^MAIN.Conveyor.ConveyorBelt.Motor" VarB="PlcTask Inputs^SimConveyor.Motor"/>
@@ -222,12 +194,30 @@
 				<Link VarA="PlcTask Outputs^MAIN.Discharge.GripperLift.RetractValve" VarB="PlcTask Inputs^SimDischarge.GripperLift.RetractValve"/>
 				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[1].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[1]"/>
 				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[2].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[2]"/>
+				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[3].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[3]"/>
+				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[4].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[4]"/>
+				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[5].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[5]"/>
+				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[6].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[6]"/>
+				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[7].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[7]"/>
+				<Link VarA="PlcTask Outputs^MAIN.Discharge.Gripper[8].Output" VarB="PlcTask Inputs^SimDischarge.Gripper[8]"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[1].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[1]"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[2].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[2]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[3].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[3]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[4].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[4]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[5].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[5]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[6].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[6]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[7].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[7]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillAdd.FillValve[8].Output" VarB="PlcTask Inputs^MAIN.FillAdd.FillValve[8]"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillAdd.NozzleLift.ExtendValve" VarB="PlcTask Inputs^MAIN.FillAdd.NozzleLift.ExtendValve"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillAdd.NozzleLift.RetractValve" VarB="PlcTask Inputs^MAIN.FillAdd.NozzleLift.RetractValve"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[1].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[1]"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[2].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[2]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[3].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[3]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[4].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[4]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[5].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[5]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[6].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[6]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[7].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[7]"/>
+				<Link VarA="PlcTask Outputs^MAIN.FillMain.FillValve[8].Output" VarB="PlcTask Inputs^MAIN.FillMain.FillValve[8]"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillMain.NozzleLift.ExtendValve" VarB="PlcTask Inputs^MAIN.FillMain.NozzleLift.ExtendValve"/>
 				<Link VarA="PlcTask Outputs^MAIN.FillMain.NozzleLift.RetractValve" VarB="PlcTask Inputs^MAIN.FillMain.NozzleLift.RetractValve"/>
 				<Link VarA="PlcTask Outputs^MAIN.FoilSeal.Heater.Output" VarB="PlcTask Inputs^SimFoilSeal.Heater"/>

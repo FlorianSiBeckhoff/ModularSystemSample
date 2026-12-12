@@ -6,6 +6,8 @@
 //
 // What it does:
 //   - shows the Blender model Imports/Models/cup-line.glb in the HtmlHost "Viewer3DHost"
+//   - puts the model together for ADS.PLC1.Hmi.Line.CupsPerRow (1 to 12 cups side by side, see buildForCups);
+//     when the number changes, the view starts again
 //   - moves the model with the PLC data:  ADS.PLC1.Hmi.Devices  (cylinders, axes, lamps, faults)
 //                                         ADS.PLC1.Hmi.Rows     (the cups in the plates)
 //   - click on a device:  writes its place in Hmi.Devices to %i%SelectedDevice%/i% (0 = first device)
@@ -31,7 +33,12 @@
         maxPixelRatio: 1.25,    // 1 = one pixel per screen pixel, also on high-dpi screens
         shadowMapSize: 2048,    // resolution of the shadows
         shadowFps: 6,           // how often the shadows of moving parts are drawn again
+        plcInterval: 100,       // ms: how often the 3D view gets Hmi.Devices and Hmi.Rows. The rest of the HMI
+                                // uses websocketIntervalTime (500 ms), too slow: a cylinder moves in 200 ms
     };
+    // Devices and rows come in the same message (same group), so the cups and the chain fit together.
+    const fast = symbol => `%s%${symbol}|Interval=${PERFORMANCE.plcInterval}|SubscriptionGroup=CupLine3D%/s%`;
+    const DEVICES_SYMBOL = fast('ADS.PLC1.Hmi.Devices'), ROWS_SYMBOL = fast('ADS.PLC1.Hmi.Rows');
     // highlight colours of the parts (they glow a little in this colour)
     const HIGHLIGHT = { fault: ['#ef4949', 0.9], select: ['#7c3aed', 0.55], hover: ['#ffffff', 0.12] };
     const MODEL_URL = 'Imports/Models/cup-line.glb';
@@ -54,28 +61,49 @@
     const AXIS_STROKE = { 'FillMain.Dosing': 50, 'FillAdd.Dosing': 50, 'Discharge.Transfer': 800 };
     const LAMP_COLOUR = { 'Machine.RedLamp': '#ff3b30', 'Machine.YellowLamp': '#ffb000', 'Machine.GreenLamp': '#30d158' };
 
-    // Geometry of the line (same as LineConfig: plate pitch 200 mm, 16 positions, 2 cups per row)
+    // Geometry of the line (same as LineConfig: plate pitch 200 mm, 16 positions)
     const PITCH = 0.2, XE = 1.75, TOP = 0.95, RAD = 0.5 / Math.PI, PLATES = 40, LAST = 16;
-    const LANES = [0.075, -0.075];
+    // Cups side by side: the number comes from the PLC (Hmi.Line.CupsPerRow, 1 to 12), 150 mm apart.
+    const CUPS_SYMBOL = '%s%ADS.PLC1.Hmi.Line::CupsPerRow%/s%';
+    const MAX_CUPS_PER_ROW = 12, LANE_PITCH = 0.15;
+    const cupsOf = v => clamp(Math.round(Number(v)) || 2, 1, MAX_CUPS_PER_ROW);
+    // The model is drawn for 2 cups. For more cups the machine is so much deeper on each side (metres).
+    const extraOf = cups => Math.max(0, (cups - 1) * LANE_PITCH / 2 - 0.075);
+    // z of cup 1 .. n (cup 1 at the operator side, +z)
+    const lanesOf = cups => Array.from({ length: cups }, (_, i) => ((cups - 1) / 2 - i) * LANE_PITCH);
+    const CUP_CAPACITY = (LAST + 1 + 30) * MAX_CUPS_PER_ROW;   // plates, gripper and the conveyor
     const CONVEYOR = { x0: -4.6, y: 0.95, speed: 0.12 };
-    const HOME = { pos: [2.9, 2.55, 5.3], target: [-1.0, 0.95, 0] };
+    const CHAIN = { pitch: 200, speed: 600, accel: 4000 };   // mm, mm/s, mm/s²: as PlateChain in IndexerModule
+    const HOME = { pos: [2.9, 2.55, 5.3], target: [-1.0, 0.95, 0] };    // for 2 cups, see homeFor
 
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const smooth = t => t * t * (3 - 2 * t);
     const write = (expression, value) => TcHmi.Symbol.writeEx(expression, value, null, null);
 
-    let viewer = null;
+    let viewer = null, starting = false;
 
+    // The number of cups is read first: the model is put together for it.
     function start() {
         const host = TcHmi.Controls.get(HOST_ID);
-        if (viewer || !host) return;
+        if (viewer || starting || !host) return;
         if (!window.CupLineThree) {
             TcHmi.Log.error('[CupLine3D] Lib/three-cupline.js is missing (dependency files in tchmiconfig.json).');
             return;
         }
-        const element = host.getElement()[0];
-        const stage = element.querySelector('.cupline-stage') || element;
-        viewer = createViewer(stage);
+        starting = true;
+        TcHmi.Symbol.readEx2(CUPS_SYMBOL, data => {
+            starting = false;
+            const h = TcHmi.Controls.get(HOST_ID);
+            if (viewer || !h || (h.getIsAttached && !h.getIsAttached())) return;
+            const cups = data.error === TcHmi.Errors.NONE ? cupsOf(data.value) : 2;
+            const element = h.getElement()[0];
+            viewer = createViewer(element.querySelector('.cupline-stage') || element, cups);
+        });
+    }
+    // CupsPerRow has changed: start again with the new number
+    function restart() {
+        if (viewer) { viewer.dispose(); viewer = null; }
+        start();
     }
     TcHmi.EventProvider.register(HOST_ID + '.onAttached', start);
     // the 3D view can already be on the page when this file is loaded
@@ -89,9 +117,12 @@
         }
     });
 
-    function createViewer(stage) {
+    function createViewer(stage, cups) {
         const { THREE, GLTFLoader, OrbitControls, RoomEnvironment } = window.CupLineThree;
         let dirty = true;                        // something changed: draw the next frame
+        let disposed = false;
+        const extra = extraOf(cups);
+        const home = { pos: [HOME.pos[0], HOME.pos[1] + 0.6 * extra, HOME.pos[2] + 1.6 * extra], target: HOME.target };
 
         // ------------------------------------------------------------------ renderer, scene, camera, light
         // Kept light on purpose: one render pass, no post processing, at most PERFORMANCE.maxFps frames a second.
@@ -114,9 +145,9 @@
         scene.environmentIntensity = 0.7;
 
         const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 80);
-        camera.position.fromArray(HOME.pos);
+        camera.position.fromArray(home.pos);
         const controls = new OrbitControls(camera, renderer.domElement);
-        controls.target.fromArray(HOME.target);
+        controls.target.fromArray(home.target);
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
         controls.minDistance = 0.6;
@@ -129,12 +160,12 @@
         sun.target.position.set(-1.2, 0.8, 0);
         sun.castShadow = true;
         sun.shadow.mapSize.set(PERFORMANCE.shadowMapSize, PERFORMANCE.shadowMapSize);
-        Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, top: 3.2, bottom: -3.2, near: 1, far: 16 });
+        Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, top: 3.2 + extra, bottom: -3.2 - extra, near: 1, far: 16 });
         sun.shadow.bias = -0.0004;
         sun.shadow.normalBias = 0.02;
         scene.add(sun, sun.target);
         scene.add(new THREE.HemisphereLight('#dfe8ff', '#2a2622', 0.45));
-        scene.add(makeFloor(THREE));
+        scene.add(makeFloor(THREE, extra));
 
         const guardParts = [];
 
@@ -151,6 +182,7 @@
 
         // ------------------------------------------------------------------ data from the PLC
         const plc = { devices: [], rows: [] };   // last values of Hmi.Devices and Hmi.Rows
+        const lanes = lanesOf(cups);             // where the cups of one row stand (z in metres, cup 1 first)
         const ui = { selected: -1, callout: 'Collapsed', panel: 'Collapsed', showGuard: true, shown: {} };
         const destroyers = [];
         const watch = (expression, callback) => {
@@ -188,17 +220,68 @@
         let plateMeshes = [];
         const cupParts = {};
 
+        // a part of the model belongs to the PLC device with the same module, name and cup (0 = the whole row)
+        const isDevice = (p, d) => p.Name === d.name && p.ModuleNumber === d.moduleNumber && (p.Cup || 0) === d.cup;
         function mapDevice(d) {
             const p = plc.devices[d.index];
-            if (p && p.Name === d.name && p.ModuleNumber === d.moduleNumber) return;
-            d.index = plc.devices.findIndex(x => x.Name === d.name && x.ModuleNumber === d.moduleNumber);
+            if (p && isDevice(p, d)) return;
+            d.index = plc.devices.findIndex(x => isDevice(x, d));
         }
         const plcOf = d => (d && d.index >= 0 ? plc.devices[d.index] : null);
         const selectedDevice = () => [...devices.values()].find(d => d.index === ui.selected && d.index >= 0);
 
+        // ------------------------------------------------------------------ the model for this number of cups
+        // The model is made for one cup in the middle (see design/hmi-draft/blender/build_line.py):
+        //   - the machine is drawn for 2 cups; every point moves by its _SHIFT (-1 .. 1) times "extra"
+        //   - parts with the extra "lane" exist once per cup: they are copied to every cup, a device of one
+        //     cup ("cup" = 1) becomes the device of cup 2 .. n
+        //   - the plate is made again, with one hole per cup
+        function buildForCups(root) {
+            if (extra) root.traverse(o => {
+                const shift = o.isMesh && o.geometry.getAttribute('_shift');
+                if (!shift) return;
+                const pos = o.geometry.getAttribute('position');
+                for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) - shift.getX(i) * extra);   // glTF z = -Blender y
+                pos.needsUpdate = true;
+                o.geometry.computeBoundingBox();
+                o.geometry.computeBoundingSphere();
+            });
+            const laneRoots = [];
+            root.traverse(o => { if (o.userData.lane && !(o.parent && o.parent.userData.lane)) laneRoots.push(o); });
+            for (const r of laneRoots) {
+                const z0 = r.position.z;
+                lanes.forEach((z, i) => {
+                    if (i === 0) return;
+                    const c = r.clone(true);
+                    c.position.z = z0 + z;
+                    c.traverse(o => {
+                        if (!o.userData.cup) return;
+                        o.userData.cup = i + 1;
+                        o.userData.device = String(o.userData.device).replace(/\.\d+$/, '.' + (i + 1));
+                    });
+                    r.parent.add(c);
+                });
+                r.position.z = z0 + lanes[0];
+            }
+            root.traverse(o => {
+                if (o.userData.template !== 'Plate') return;
+                const body = o.children.find(m => m.isMesh && m.material && m.material.name === 'Aluminium');
+                if (!body) return;
+                const u = o.userData, L = u.plateLength || 0.196, half = 0.075 + (u.plateMargin || 0.125) + extra;
+                const shape = new THREE.Shape([new THREE.Vector2(-L / 2, -half), new THREE.Vector2(L / 2, -half),
+                    new THREE.Vector2(L / 2, half), new THREE.Vector2(-L / 2, half)]);
+                for (const z of lanes) shape.holes.push(new THREE.Path().absarc(0, z, u.holeRadius || 0.0365, 0, 2 * Math.PI, true));
+                const g = new THREE.ExtrudeGeometry(shape, { depth: u.plateThickness || 0.018, bevelEnabled: false, curveSegments: 32 });
+                g.rotateX(Math.PI / 2);                     // shape (x, z) -> plate top at y = 0, bottom below
+                body.geometry.dispose();
+                body.geometry = g;
+            });
+        }
+
         new GLTFLoader().load(MODEL_URL, gltf => {
-            if (!viewer) return;
+            if (disposed) return;
             const root = gltf.scene;
+            buildForCups(root);
             scene.add(root);
             const materials = new Map();
             root.traverse(o => {
@@ -206,7 +289,7 @@
                 if (u.template) templates[u.template] = o;
                 if (u.device && !devices.has(u.device)) {
                     devices.set(u.device, {
-                        key: u.device, name: u.name, kind: u.kind, node: o,
+                        key: u.device, name: u.name, kind: u.kind, node: o, cup: u.cup || 0,
                         moduleNumber: MODULES[u.module] ? MODULES[u.module].number : -1,
                         index: -1, t: 0, axis: null, moving: null, stroke: null, meshes: [], glow: [], materials: [], look: '',
                     });
@@ -248,7 +331,7 @@
             plateMeshes = instances('Plate', PLATES, 'Indexer.PlateChain');
             const chain = devices.get('Indexer.PlateChain');
             if (chain) plateMeshes.forEach(m => { m.material = m.material.clone(); chain.materials.push(m.material); });
-            for (const n of ['Cup', 'Main', 'Add', 'Foil', 'Lid']) cupParts[n] = instances(n, 200);
+            for (const n of ['Cup', 'Main', 'Add', 'Foil', 'Lid']) cupParts[n] = instances(n, CUP_CAPACITY);
             guardParts.forEach(o => (o.visible = ui.showGuard));
             stage.classList.add('loaded');
             dirty = true;
@@ -262,7 +345,13 @@
                 m.material = copies.get(m.material);
             }
             d.materials = [...copies.values()].filter(m => m.emissive);
-            d.materials.forEach(m => { m.userData.emissive = m.emissive.clone(); m.userData.emissiveIntensity = m.emissiveIntensity; });
+            d.materials.forEach(remember);
+        }
+        // the own glow of a material, to go back to it after a highlight (also for materials added later, e.g. the plates)
+        function remember(m) {
+            if (m.userData.emissive && m.userData.emissive.isColor) return;
+            m.userData.emissive = m.emissive.clone();
+            m.userData.emissiveIntensity = m.emissiveIntensity;
         }
         function highlight(d, look, now) {
             if (look === d.look && look !== 'fault') return false;    // only the fault blinks, the rest is set once
@@ -270,6 +359,7 @@
             const [colour, strength] = HIGHLIGHT[look] || [];
             const pulse = look === 'fault' ? 0.55 + 0.45 * Math.sin(now / 1000 * Math.PI * 1.4) : 1;
             for (const m of d.materials) {
+                remember(m);
                 if (colour) { m.emissive.set(colour); m.emissiveIntensity = strength * pulse; }
                 else { m.emissive.copy(m.userData.emissive); m.emissiveIntensity = m.userData.emissiveIntensity; }
             }
@@ -301,7 +391,7 @@
             const holding = plc.devices.some(p => p.ModuleNumber === 8 && p.Name === 'Cup in the gripper' && p.On);
             if (holding && !gripperWasHolding) {
                 const row = plc.rows[LAST - 1] || [];
-                gripper = LANES.map((z, i) => Object.assign({ z }, row[i] || { Present: true, Filled: true, AddFilled: true }));
+                gripper = lanes.map((z, i) => Object.assign({ z }, row[i] || { Present: true, Filled: true, AddFilled: true }));
             }
             if (!holding && gripperWasHolding && gripper.length) {
                 const transfer = devices.get('Discharge.Transfer');
@@ -438,7 +528,7 @@
             return [XE - RAD * Math.sin(a), TOP - RAD + RAD * Math.cos(a), a];
         }
 
-        // The PLC sends new values about twice a second. Between them the axes go on with their speed.
+        // New values come every PERFORMANCE.plcInterval ms. Between them the axes go on with their speed.
         function axisValue(d, now) {
             if (!d.axis) return 0;
             let v = d.axis.value + d.axis.speed * (now - d.axis.time) / 1000;
@@ -478,12 +568,47 @@
             return moving;
         }
 
+        // ------------------------------------------------------------------ the plate chain
+        // The position comes only every PERFORMANCE.plcInterval ms. So the chain is not drawn at the last
+        // value: it drives there itself, with the speed and acceleration of the real axis. It is a little
+        // late, but it moves smoothly.
+        const chainView = { pos: null, v: 0, rowsAt: 0 };   // drawn position (mm), speed (mm/s), see rowsPosition
+        function followChain(chain, dt, now) {
+            if (!chain || !chain.axis) return false;
+            const goal = axisValue(chain, now);
+            if (chainView.pos === null || Math.abs(goal - chainView.pos) > 3 * CHAIN.pitch) {   // start, or moved far by hand
+                chainView.pos = goal; chainView.v = 0;
+                return true;
+            }
+            const before = goal - chainView.pos;
+            if (Math.abs(before) < 0.05 && Math.abs(chainView.v) < 5) { chainView.pos = goal; chainView.v = 0; return false; }
+            const want = Math.sign(before) * Math.min(CHAIN.speed, Math.sqrt(2 * CHAIN.accel * Math.abs(before)));
+            chainView.v += clamp(want - chainView.v, -CHAIN.accel * dt, CHAIN.accel * dt);
+            chainView.pos += chainView.v * dt;
+            if (Math.sign(goal - chainView.pos) !== Math.sign(before)) { chainView.pos = goal; chainView.v = 0; }   // never past the goal
+            return true;
+        }
+        // Hmi.Rows belongs to a chain position: the PLC shifts the rows in the cycle in which a move reaches its
+        // target. While the chain moves, they still belong to the position it started from.
+        // The cups are drawn relative to this position, so they ride on their plates while the chain moves.
+        function rowsPosition(axis) {
+            const P = CHAIN.pitch;
+            return axis.moving ? Math.floor(axis.value / P + 1e-6) * P : Math.round(axis.value / P) * P;
+        }
+
         function drawPlatesAndCups(dt, now) {
             if (!plateMeshes.length) return false;
             const chain = devices.get('Indexer.PlateChain');
-            const e = chain && chain.axis ? (((axisValue(chain, now) % 200) + 200) % 200) / 200 : 0;
+            const chainMoving = followChain(chain, dt, now);
+            const pos = chainView.pos || 0;
+            const e = (((pos % CHAIN.pitch) + CHAIN.pitch) % CHAIN.pitch) / CHAIN.pitch;   // part of a pitch the plates have moved
+            const rowsMoved = (pos - chainView.rowsAt) / CHAIN.pitch;                      // plates moved since the rows were shifted
             const counts = { Cup: 0, Main: 0, Add: 0, Foil: 0, Lid: 0 };
-            const put = (name, m) => { for (const im of cupParts[name]) im.setMatrixAt(counts[name], m); counts[name]++; };
+            const put = (name, m) => {
+                if (counts[name] >= CUP_CAPACITY) return;
+                for (const im of cupParts[name]) im.setMatrixAt(counts[name], m);
+                counts[name]++;
+            };
             const putCup = (c, m) => {
                 if (!c.Present) return;
                 put('Cup', m);
@@ -497,8 +622,13 @@
                 Q.setFromAxisAngle(Z, a);
                 M4.compose(V.set(x, y, 0), Q, ONE);
                 for (const im of plateMeshes) im.setMatrixAt(i, M4);
-                const row = i < LAST ? plc.rows[i] : null;
-                if (row && a === 0) LANES.forEach((z, lane) => { if (row[lane]) { M4.compose(V.set(x, y, z), Q, ONE); putCup(row[lane], M4); } });
+            }
+            for (let r = 0; r < LAST; r++) {                 // the cups of position r + 1, on their plate
+                const row = plc.rows[r];
+                if (!row) continue;
+                const [x, y, a] = loopAt((r + rowsMoved) * PITCH);
+                if (a !== 0) continue;                       // only on the top of the chain
+                lanes.forEach((z, lane) => { if (row[lane]) { M4.compose(V.set(x, y, z), Q.identity(), ONE); putCup(row[lane], M4); } });
             }
             if (gripper.length) {                           // cups in the gripper follow the gripper
                 const tr = devices.get('Discharge.Transfer'), gl = devices.get('Discharge.GripperLift');
@@ -513,32 +643,34 @@
             for (const c of conveyor) { M4.compose(V.set(c.x, CONVEYOR.y, c.z), Q.identity(), ONE); putCup(c, M4); }
             for (const im of plateMeshes) { im.count = PLATES; im.instanceMatrix.needsUpdate = true; }
             for (const n in cupParts) for (const im of cupParts[n]) { im.count = counts[n]; im.instanceMatrix.needsUpdate = true; }
-            return !!(chain && chain.axis && chain.axis.speed) || !!(belt && belt.On && conveyor.length) || gripper.length > 0;
+            return chainMoving || !!(belt && belt.On && conveyor.length) || gripper.length > 0;
         }
 
         // registered last: watches of internal symbols answer at once
         function startWatching() {
-            watch('%s%ADS.PLC1.Hmi.Devices%/s%', value => {
+            watch(DEVICES_SYMBOL, value => {
                 const now = performance.now();
                 plc.devices = value || [];
                 for (const d of devices.values()) {
                     mapDevice(d);
                     if (d.index >= 0 && d.kind === 'Axis') {
                         const p = plc.devices[d.index];
-                        d.axis = { value: p.Value, speed: p.Moving ? p.Speed : 0, time: now };
+                        d.axis = { value: p.Value, speed: p.Moving ? p.Speed : 0, moving: !!p.Moving, time: now };
+                        if (d.key === 'Indexer.PlateChain') chainView.rowsAt = rowsPosition(d.axis);
                     }
                 }
                 gripperUpdate();
                 updateCommandGroups();
             });
-            watch('%s%ADS.PLC1.Hmi.Rows%/s%', value => { plc.rows = value || []; });
+            watch(CUPS_SYMBOL, value => { if (cupsOf(value) !== cups && !disposed) setTimeout(restart, 0); });
+            watch(ROWS_SYMBOL, value => { plc.rows = value || []; });
             watch('%i%SelectedDevice%/i%', value => { ui.selected = value; updateCommandGroups(); });
             watch('%i%CalloutVisibility%/i%', value => { ui.callout = value; });
             watch('%i%DevicePanelVisibility%/i%', value => { ui.panel = value; updateCommandGroups(); });
             watch('%i%ShowGuard%/i%', value => { ui.showGuard = value !== false; guardParts.forEach(o => (o.visible = ui.showGuard)); });
             watch('%i%CameraView%/i%', value => {
                 if (!value) return;
-                if (value === 'Home') flyTo(new THREE.Vector3().fromArray(HOME.target), new THREE.Vector3().fromArray(HOME.pos));
+                if (value === 'Home') flyTo(new THREE.Vector3().fromArray(home.target), new THREE.Vector3().fromArray(home.pos));
                 else if (value === 'Selected') { const d = selectedDevice(); if (d) focusDevice(d); }
                 else if (MODULES[value]) flyTo(new THREE.Vector3(MODULES[value].x, 1.0, 0), null, 2.6);
                 write('%i%CameraView%/i%', '');
@@ -582,6 +714,7 @@
 
         return {
             dispose() {
+                disposed = true;
                 cancelAnimationFrame(frameId);
                 destroyers.forEach(f => f());
                 resizeObserver.disconnect();
@@ -599,7 +732,7 @@
     }
 
     // epoxy floor with a soft light pool and the yellow walkway marking
-    function makeFloor(THREE) {
+    function makeFloor(THREE, extra) {
         const S = 2048, W = 18, c = document.createElement('canvas');
         c.width = c.height = S;
         const g = c.getContext('2d');
@@ -610,7 +743,8 @@
         g.fillRect(0, 0, S, S);
         g.fillStyle = '#d9ac10';
         const line = (x0, z0, x1, z1) => { const [a, b] = toPx(x0, z0), [c2, d2] = toPx(x1, z1); g.fillRect(a, b, c2 - a, d2 - b); };
-        line(-5.0, -1.08, 2.6, -1.0); line(-5.0, 1.17, 2.6, 1.25); line(-5.0, -1.08, -4.92, 1.25); line(2.52, -1.08, 2.6, 1.25);
+        const z0 = -1.08 - extra, z1 = 1.25 + extra;      // the machine is deeper for more cups
+        line(-5.0, z0, 2.6, z0 + 0.08); line(-5.0, z1 - 0.08, 2.6, z1); line(-5.0, z0, -4.92, z1); line(2.52, z0, 2.6, z1);
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 8;

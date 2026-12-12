@@ -40,12 +40,39 @@
                 "minItems": 10,
                 "type": "array"
             },
+            "ADS-PLC1.ARRAY_1..12_OF-CupData": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.CupData"
+                },
+                "maxItems": 12,
+                "minItems": 12,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..12_OF-CupData": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..12_OF-CupData"
+                },
+                "maxItems": 16,
+                "minItems": 16,
+                "startOffset": 1,
+                "type": "array"
+            },
             "ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..2_OF-CupData": {
                 "items": {
                     "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..2_OF-CupData"
                 },
                 "maxItems": 16,
                 "minItems": 16,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..184_OF-HmiDevice": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiDevice"
+                },
+                "maxItems": 184,
+                "minItems": 184,
                 "startOffset": 1,
                 "type": "array"
             },
@@ -1992,7 +2019,7 @@
                         ]
                     },
                     {
-                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..64_OF-HmiDevice"
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..184_OF-HmiDevice"
                     }
                 ]
             },
@@ -2105,7 +2132,7 @@
                         ]
                     },
                     {
-                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..2_OF-CupData"
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..12_OF-CupData"
                     }
                 ]
             },

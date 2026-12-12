@@ -404,7 +404,15 @@ ConfigureModule(ModuleId.Weigh,      'Weighing',      FALSE);     // this machin
 <li>Change the number in <code>LineConfig</code> of the project <code>PLC</code>.</li>
 <li>Build.</li>
 <li>Activate the configuration.</li>
+<li>HMI: <code>Hmi.Rows</code> and <code>Hmi.Devices</code> now have a new size. If the HMI shows no data, update these two symbols in the mapped symbols of the HMI server.</li>
 </ol>
+<p>The 3D view follows the same number. It reads <code>Hmi.Line.CupsPerRow</code> when it starts and builds the machine for it:</p>
+<ul>
+<li>Everything that exists once per cup is there once per cup: magazines, suction cups, nozzles, load cells, heater rings, press pads, grippers and the sensors.</li>
+<li>Each of these parts is its own device in the model, with the cup number. A click on the nozzle of cup 7 opens <code>Fill valve</code> with <code>Cup = 7</code>.</li>
+<li>The plates get one hole per cup. The machine, the guard and the conveyor get deeper: 150&nbsp;mm for each cup more than 2.</li>
+</ul>
+<p>There is only one model file, <code>HMI/Imports/Models/cup-line.glb</code>. It fits 1 to 12 cups. If the number changes while the HMI is open, the 3D view starts again by itself. To change the model, see <code>design/hmi-draft/README.md</code>.</p>
 <p>The simulation is always ready for 12 cups: do not change the number there. With fewer cups TwinCAT keeps the spare links, and restores them when you need them.</p>
 <p>The distances and positions of the stations are in <code>LineConfig</code> as well. If you change one, also change it in <code>LineConfig</code> of <code>PLC_Simulation</code>.</p>
 </section>
@@ -813,6 +821,10 @@ END_IF</code></pre></figure>
 <tr><td>An axis does not jog or move by hand</td><td>It is switched off. Send <code>On</code> first (the On button on the status panel)</td></tr>
 <tr><td>A device is missing in <code>Hmi.Devices</code></td><td>It is not registered, its module is not installed, or the list is full: increase <code>MAX_DEVICES</code> in <code>MachineData</code></td></tr>
 <tr><td>Cups are missing after <code>CUPS_PER_ROW</code> was changed</td><td>The links of the new cups are missing. In <code>PLC_Simulation</code> the number has to be 12. Build again, and activate</td></tr>
+<tr><td>The 3D view shows fewer cups than <code>CUPS_PER_ROW</code></td><td>The browser still has the old <code>CodeBehind/CupLine3D.js</code> or <code>cup-line.glb</code>: reload the page. The view takes the number from <code>Hmi.Line.CupsPerRow</code></td></tr>
+<tr><td>In the 3D view the plate chain moves a little later than the machine</td><td>On purpose. The 3D view gets new values only every 100&nbsp;ms. It drives the chain itself, with the speed and acceleration of the axis, so it moves smoothly</td></tr>
+<tr><td>The 3D view misses short movements, or shows them late</td><td>The 3D view reads <code>Hmi.Devices</code> and <code>Hmi.Rows</code> every 100&nbsp;ms (<code>PERFORMANCE.plcInterval</code> in <code>CodeBehind/CupLine3D.js</code>). The rest of the HMI reads every 500&nbsp;ms (<code>websocketIntervalTime</code> in <code>Properties/tchmiconfig.json</code>). A cylinder moves in about 200&nbsp;ms, so at 500&nbsp;ms a whole movement can fall between two updates. A smaller value shows more, but sends more data: <code>Hmi.Devices</code> is large</td></tr>
+<tr><td>A click on a part of one cup shows nothing</td><td>The part belongs to a device with this <code>Name</code>, <code>ModuleNumber</code> and <code>Cup</code>. If the PLC has no such device (renamed, or not registered), the card stays closed</td></tr>
 <tr><td>A new recipe has no effect</td><td>It is used after the next Reset of the machine</td></tr>
 <tr><td>Something stays switched on</td><td>No state switches it off, see <a href="#rockwell">chapter 1</a></td></tr>
 <tr><td>Pressing Stop aborts the machine</td><td>It was already stopped. A second Stop aborts</td></tr>

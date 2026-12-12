@@ -6,7 +6,7 @@
 VAR_GLOBAL CONSTANT
     // *** How many cups stand side by side in one row? 1 to 12 ***
     // All lists and all inputs and outputs "per cup" get longer or shorter automatically.
-    CUPS_PER_ROW         : INT := 2;
+    CUPS_PER_ROW         : INT := 8;
 
     // ---- The plate chain. Positions are counted from the infeed ----
     PLATE_PITCH          : LREAL := 200.0;  // mm from one row to the next

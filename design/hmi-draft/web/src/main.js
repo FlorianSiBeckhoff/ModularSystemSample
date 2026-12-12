@@ -242,7 +242,7 @@ let hmiIndex = 0;
 
 function makeDevice(node) {
   const u = node.userData;
-  const key = u.device, cfg = CFG[key] || {};
+  const key = u.device, cfg = CFG[key] || CFG[String(key).replace(/\.\d+$/, '')] || {};   // 'Weigh.LoadCell.2' -> 'Weigh.LoadCell'
   const d = {
     key, name: u.name, module: u.module, kind: u.kind, node, cfg, index: ++hmiIndex,
     icon: cfg.icon || KIND_ICON[u.kind] || 'cube',
@@ -557,9 +557,10 @@ function stepDevices(dt, auto) {
   if (S.mode === 'Auto') heater.on = !aborted && st !== 'Stopped' || st === 'Execute';
   const temp = devices.get('FoilSeal.HeadTemperature');
   temp.value += ((heater.on ? 182 : 24) - temp.value) * dt * 0.05 + (Math.random() - 0.5) * 0.08;
-  const cell = devices.get('Weigh.LoadCell');
   const lift = devices.get('Weigh.ScaleLift');
-  cell.value = lift.t > 0.9 && S.plates[plateAt(8)].cup ? S.lastWeight + (Math.random() - 0.5) * 0.3 : (Math.random() - 0.5) * 0.2;
+  for (const cell of [...devices.values()].filter(x => x.key.startsWith('Weigh.LoadCell'))) {   // one load cell per cup
+    cell.value = lift.t > 0.9 && S.plates[plateAt(8)].cup ? S.lastWeight + (Math.random() - 0.5) * 0.3 : (Math.random() - 0.5) * 0.2;
+  }
   // stack light: in manual mode the operator may test the lamps (RedLamp.ManualEnabled)
   if (S.mode === 'Auto' || !lampTest) {
     devices.get('Machine.RedLamp').on = aborted;

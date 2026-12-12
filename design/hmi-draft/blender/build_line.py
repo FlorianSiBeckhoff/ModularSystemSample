@@ -2,15 +2,28 @@
 Cup filling line, 3D model for the HMI draft.
 
 Builds the whole line from code, so it can be changed and rebuilt at any time:
-    blender --background --python build_line.py -- <output folder> [--render] [--samples N] [--res W H]
+    blender --background --python build_line.py -- <output folder> [--cups N] [--render] [--samples N] [--res W H]
 
 Writes into the output folder:
-    cup-line.glb    the model for the HMI (devices carry their name in the glTF "extras")
-    cup-line.blend  the Blender file, with plates, cups, floor, lights and camera
-    cup-line.png    a Cycles render (only with --render)
+    cup-line.glb          the model for the HMI. It fits every number of cups (see below).
+    cup-line-preview.glb  the model put together for N cups (--cups, default 2), for the draft page
+    cup-line.blend        the Blender file for N cups, with plates, cups, floor, lights and camera
+    cup-line.png          a Cycles render (only with --render)
 
 Blender axes: X along the line (cups travel towards -X), -Y is the operator side, Z is up. Metres.
 In the glTF file this becomes (x, z, -y), as usual.
+
+One model for 1 to 12 cups in a row (CUPS_PER_ROW of the PLC). The HMI puts it together when it loads:
+    - Parts that exist once per cup (magazine, suction cup, nozzle, load cell, heater ring, press pad,
+      gripper, sensors) are made once, for a cup in the middle (y = 0), inside "with lane():".
+      They carry the extra  lane = 1. The HMI copies them to every cup. A device of one cup has the extra
+      cup = 1; its copies get cup = 2 .. N (HmiDevice.Cup in the PLC).
+    - Everything else is drawn for 2 cups. Every point carries the attribute _SHIFT: -1 at the front,
+      +1 at the rear, 0 in the middle (closer than BAND to the middle). For N cups the HMI moves each point
+      by _SHIFT * EXTRA, with EXTRA = (N - 1) * 0.15 / 2 - 0.075 (never below 0). So a beam across the
+      line gets longer, a part at the front or at the rear wall just moves. Round parts that do not lie
+      along Y move as a whole, so they stay round. Hoses bend over a short distance.
+    - The plate (template Plate, material Aluminium) is made again by the HMI, with one hole per cup.
 """
 import bpy, bmesh, math, sys, os, time
 from mathutils import Vector, Matrix
@@ -21,6 +34,7 @@ os.makedirs(OUT, exist_ok=True)
 DO_RENDER = '--render' in ARGS
 SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 128
 RES = (int(ARGS[ARGS.index('--res') + 1]), int(ARGS[ARGS.index('--res') + 2])) if '--res' in ARGS else (1920, 1080)
+CUPS = max(1, min(12, int(ARGS[ARGS.index('--cups') + 1]) if '--cups' in ARGS else 2))   # for the preview only
 
 LOG = open(os.path.join(OUT, 'build.log'), 'w', buffering=1)
 sys.stdout = sys.stderr = LOG
@@ -103,8 +117,25 @@ class group:
     def __enter__(self): STACK.append(self.key); return self
     def __exit__(self, *a): STACK.pop()
 
-def device(key, name, module, kind):
-    return group('Dev:' + key, {'device': key, 'name': name, 'module': module, 'kind': kind})
+def device(key, name, module, kind, cup=0):
+    """cup = 0: one device for the whole row. cup = 1: the device of one cup, made inside "with lane():".
+    The HMI copies it for the cups 2 .. N (PLC: HmiDevice.Cup)."""
+    if cup: key = f'{key}.{cup}'
+    props = {'device': key, 'name': name, 'module': module, 'kind': kind, 'cup': cup}
+    if cup: props['lane'] = 1
+    return group('Dev:' + key, props)
+
+# Parts made inside "with lane():" exist once per cup: the HMI copies them to every cup.
+# Parts made inside "with fixed():" never move (the plate, which the HMI makes again).
+# Both stand at y = 0 here; nothing else may be in the middle of a lane.
+LANE, FIXED = [False], [False]
+LANE_PARTS, FIXED_PARTS, ROUND_PARTS = set(), set(), set()
+class lane:
+    def __enter__(self): LANE.append(True); return self
+    def __exit__(self, *a): LANE.pop()
+class fixed:
+    def __enter__(self): FIXED.append(True); return self
+    def __exit__(self, *a): FIXED.pop()
 
 def moving(stroke, key=None):
     """Parts that move with the device. stroke = offset in Blender metres at 100 %."""
@@ -120,6 +151,13 @@ COL = scene.collection
 def link(ob):
     COL.objects.link(ob)
     GROUPS[STACK[-1]]['objs'].append(ob)
+    if LANE[-1]: LANE_PARTS.add(ob.as_pointer())
+    if FIXED[-1]: FIXED_PARTS.add(ob.as_pointer())
+    return ob
+
+def round_part(ob, axis):
+    """Round parts that do not lie along Y move as a whole when the machine gets deeper."""
+    if axis != 'y': ROUND_PARTS.add(ob.as_pointer())
     return ob
 
 def mk(bm, m, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.0, seg=3):
@@ -150,7 +188,7 @@ def cyl(r, h, loc, m, axis='z', r2=None, seg=40, bevel=None):
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r,
                           radius2=r if r2 is None else r2, depth=h)
     if bevel is None: bevel = min(0.0015, 0.12 * min(r, h))
-    return mk(bm, m, loc, AX[axis], bevel, 2)
+    return round_part(mk(bm, m, loc, AX[axis], bevel, 2), axis)
 
 def cyl_between(p0, p1, r, m, seg=24):
     p0, p1 = Vector(p0), Vector(p1)
@@ -169,7 +207,7 @@ def lathe(profile, loc, m, seg=48, axis='z'):
     bmesh.ops.spin(bm, geom=vs + es, cent=(0, 0, 0), axis=(0, 0, 1), angle=2 * math.pi, steps=seg, use_merge=True)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return mk(bm, m, loc, AX[axis])
+    return round_part(mk(bm, m, loc, AX[axis]), axis)
 
 def ring(r_in, r_out, h, loc, m, axis='z', seg=48):
     return lathe([(r_in, -h / 2), (r_out, -h / 2), (r_out, h / 2), (r_in, h / 2), (r_in, -h / 2)], loc, m, seg, axis)
@@ -188,6 +226,7 @@ def prism_xz(points, y0, y1, m, bevel=0.002):
     return mk(bm, m, bevel=bevel, seg=2)
 
 def hose(points, r, m='HoseBlue'):
+    points = [Vector(p) for p in points]
     cu = bpy.data.curves.new('hose', 'CURVE')
     cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; cu.use_fill_caps = True; cu.resolution_u = 10
     sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(points) - 1)
@@ -201,7 +240,14 @@ P = 0.2                  # plate pitch
 XE = 1.75                # x of the sprocket centres
 TOP = 0.95               # top of the plates
 RAD = 0.5 / math.pi      # radius of the plate path around a sprocket
-LANES = (-0.075, 0.075)  # CUPS_PER_ROW = 2
+LANE_PITCH = 0.15       # from one cup to the next in a row
+LANES = (0.0,)          # the parts of one cup are made in the middle, see "with lane():"
+BAND = 0.055            # points nearer to the middle than this do not move (_SHIFT = 0)
+HOSE_RAMP = 0.05        # hoses: _SHIFT goes from 0 to 1 over this distance, so they bend instead of tearing
+def cup_y(n):           # y of cup 1 .. n in a machine for n cups; cup 1 at the operator side
+    return [-(n - 1) * LANE_PITCH / 2 + i * LANE_PITCH for i in range(n)]
+def extra(n):           # so much deeper on each side than the machine for 2 cups
+    return max(0.0, (n - 1) * LANE_PITCH / 2 - 0.075)
 def px(k): return XE - k * P
 CB, CT = -0.045, 0.055   # bottom and rim of a cup, seen from the plate top
 def cr(z): return 0.034 + 0.12 * (z - CB)
@@ -271,12 +317,38 @@ def servo(front, axis, sign, size=0.085, length=0.19, cable_to=None):
         hose([conn + up * 0.04, conn + up * 0.09] + [Vector(p) for p in cable_to], 0.0055, 'CableGrey')
 
 def magazine_rods(x, z0, z1, r_ring):
-    for y in LANES:
-        for a in range(4):
-            ang = math.radians(45 + 90 * a)
-            cyl(0.004, z1 - z0, (x + r_ring * math.cos(ang), y + r_ring * math.sin(ang), (z0 + z1) / 2), 'Chrome', seg=12)
-        ring(r_ring - 0.006, r_ring + 0.012, 0.012, (x, y, z1), 'Stainless')
-        ring(r_ring - 0.006, r_ring + 0.012, 0.012, (x, y, z0 + 0.03), 'Stainless')
+    with lane():
+        for y in LANES:
+            for a in range(4):
+                ang = math.radians(45 + 90 * a)
+                cyl(0.004, z1 - z0, (x + r_ring * math.cos(ang), y + r_ring * math.sin(ang), (z0 + z1) / 2), 'Chrome', seg=12)
+            ring(r_ring - 0.006, r_ring + 0.012, 0.012, (x, y, z1), 'Stainless')
+            ring(r_ring - 0.006, r_ring + 0.012, 0.012, (x, y, z0 + 0.03), 'Stainless')
+        # the bars that carry the magazines, on both sides of each cup (two cups share the bar between them)
+        for y in LANES:
+            for b in (y - LANE_PITCH / 2, y + LANE_PITCH / 2):
+                span((x - 0.14, b - 0.015, 1.035), (x + 0.14, b + 0.015, 1.047), 'Stainless', 0.002)
+
+def stack_low(code, label, x, z):
+    """Sensor 'stack low' at the side of each magazine (one device per cup)."""
+    with lane():
+        for k, y in enumerate(LANES, 1):
+            with device(f'{code}.StackLow', label, code, 'Sensor', k):
+                sx = x + 0.085
+                span((sx - 0.012, y - 0.012, z - 0.02), (sx + 0.012, y + 0.012, z + 0.02), 'BlackPlastic', 0.003)
+                cyl(0.0035, 0.004, (sx - 0.013, y, z), 'SensorLens', 'x', seg=12)
+                span((sx + 0.012, y - 0.004, z - 0.004), (sx + 0.045, y + 0.004, z + 0.004), 'Stainless', 0.001)
+
+def check_bar(code, name, x, z, label):
+    """A bar across the plates with one sensor above each cup (cup in the plate, lid on the cup)."""
+    with module(code):
+        span((x - 0.012, -0.2, z + 0.03), (x + 0.012, WALL_Y - 0.008, z + 0.05), 'Stainless', 0.002)
+        span((x - 0.03, WALL_Y - 0.02, z + 0.0), (x + 0.03, WALL_Y - 0.008, z + 0.08), 'Stainless', 0.002)
+    with lane():
+        for k, y in enumerate(LANES, 1):
+            with device(f'{code}.{name}', label, code, 'Sensor', k):
+                span((x - 0.011, y - 0.011, z - 0.012), (x + 0.011, y + 0.011, z + 0.03), 'BlackPlastic', 0.003)
+                cyl(0.004, 0.003, (x, y, z - 0.0135), 'SensorLens', seg=12)
 
 def wall_arm(x, z, y_front, w=0.06, h=0.05):
     span((x - w / 2, y_front, z - h / 2), (x + w / 2, WALL_Y - 0.008, z + h / 2), 'Stainless', 0.004)
@@ -449,25 +521,36 @@ x0 = px(1)
 with module('CupInfeed'):
     for ax in (x0 - 0.125, x0 + 0.125):
         wall_arm(ax, 1.041, -0.17, 0.03, 0.012)
-    for y in (-0.15, 0.0, 0.15):
-        span((x0 - 0.14, y - 0.015, 1.035), (x0 + 0.14, y + 0.015, 1.047), 'Stainless', 0.002)
     magazine_rods(x0, 1.03, 1.58, 0.058)
-    for y in LANES:          # stacks of cups waiting, nested
-        for k in range(28):
-            lathe(cup_profile(), (x0, y, 1.10 - CB + k * 0.014), 'CupPP', 36)
-with device('CupInfeed.Separator', 'Cup separator', 'CupInfeed', 'Cylinder'):
+    with lane():
+        for y in LANES:          # stacks of cups waiting, nested
+            for k in range(28):
+                lathe(cup_profile(), (x0, y, 1.10 - CB + k * 0.014), 'CupPP', 36)
+stack_low('CupInfeed', 'Cup stack low', x0, 1.16)
+def separator_blade(x0, half):
+    """Blade with one finger per magazine, pushed in from the operator side."""
     def blade(tip):
-        span((x0 - 0.09, tip.y, 1.028), (x0 + 0.09, tip.y + 0.07, 1.034), 'WhitePOM', 0.001)
-    pneumatic((x0, -0.215, 1.031), 'y', 1, 0.09, 0.012, 0.012, 0.025, blade,
+        span((x0 + half - 0.02, tip.y, 1.028), (x0 + half, 0.135, 1.034), 'WhitePOM', 0.001)   # across all cups
+        with lane():
+            for y in LANES:
+                span((x0 - half, y - 0.125, 1.028), (x0 + half - 0.02, y - 0.055, 1.034), 'WhitePOM', 0.001)
+    return blade
+with device('CupInfeed.Separator', 'Cup separator', 'CupInfeed', 'Cylinder'):
+    pneumatic((x0, -0.215, 1.031), 'y', 1, 0.09, 0.012, 0.012, 0.025, separator_blade(x0, 0.09),
               port_hose=[(x0 + 0.05, -0.2, 1.2), (x0 + 0.1, 0.1, 1.86), (1.3, WALL_Y - 0.05, 1.93)])
 with device('CupInfeed.Lifter', 'Cup lifter', 'CupInfeed', 'Cylinder'):
     span((x0 - 0.05, -0.04, 0.60), (x0 + 0.05, 0.04, 0.62), 'Stainless', 0.002)
     def suction(tip):
         span((x0 - 0.015, -0.11, tip.z), (x0 + 0.015, 0.11, tip.z + 0.015), 'Stainless', 0.002)
-        for y in LANES:
-            cyl(0.006, 0.05, (x0, y, tip.z + 0.04), 'Stainless', seg=16)
-            lathe([(0.0, 0), (0.012, 0), (0.016, 0.006), (0.012, 0.010), (0.018, 0.016), (0.0, 0.016)], (x0, y, tip.z + 0.065), 'Rubber', 32)
+        with lane():
+            for k, y in enumerate(LANES, 1):
+                cyl(0.006, 0.05, (x0, y, tip.z + 0.04), 'Stainless', seg=16)
+                lathe([(0.0, 0), (0.012, 0), (0.016, 0.006), (0.012, 0.010), (0.018, 0.016), (0.0, 0.016)], (x0, y, tip.z + 0.065), 'Rubber', 32)
+                with device('CupInfeed.VacuumReached', 'Vacuum reached', 'CupInfeed', 'Sensor', k):
+                    span((x0 + 0.016, y - 0.012, tip.z - 0.005), (x0 + 0.04, y + 0.012, tip.z + 0.025), 'BlackPlastic', 0.003)
+                    cyl(0.003, 0.003, (x0 + 0.041, y, tip.z + 0.018), 'LampGreen', 'x', seg=12)
     pneumatic((x0, 0, 0.74), 'z', 1, 0.11, 0.014, 0.072, 0.20, suction)
+check_bar('CupInfeed', 'CupInPlate', px(2), 1.06, 'Cup in the plate')
 with device('CupInfeed.Vacuum', 'Vacuum', 'CupInfeed', 'Output'):
     vx, vy, vz = x0 + 0.08, -0.245, 0.80
     span((vx - 0.04, vy - 0.012, vz - 0.015), (vx + 0.04, vy + 0.012, vz + 0.015), 'Aluminium', 0.003)
@@ -506,13 +589,17 @@ def filler(code, label, x0, hopper_r, product):
             span((x0 - 0.06, -0.15, mz - 0.035), (x0 + 0.10, 0.15, mz + 0.035), 'StainlessPolished', 0.006)
             for y in (-0.13, 0.13):
                 cyl(0.016, 0.06, (x0 + 0.075, y, mz), 'WhitePOM', seg=24)          # linear bearings
-            for y in LANES:
-                cyl(0.013, 0.05, (x0, y, mz - 0.06), 'StainlessPolished', seg=32)
-                cyl(0.013, 0.022, (x0, y, mz - 0.096), 'StainlessPolished', r2=0.006, seg=32)
-                ring(0.012, 0.016, 0.006, (x0, y, mz - 0.04), 'Stainless')
-                cyl(0.024, 0.11, (x0, y, mz + 0.09), 'StainlessPolished', seg=40)   # piston barrels
-                ring(0.023, 0.028, 0.01, (x0, y, mz + 0.045), 'Stainless')
-                ring(0.023, 0.028, 0.01, (x0, y, mz + 0.14), 'Stainless')
+            with lane():
+                for k, y in enumerate(LANES, 1):
+                    cyl(0.024, 0.11, (x0, y, mz + 0.09), 'StainlessPolished', seg=40)   # piston barrels
+                    ring(0.023, 0.028, 0.01, (x0, y, mz + 0.045), 'Stainless')
+                    ring(0.023, 0.028, 0.01, (x0, y, mz + 0.14), 'Stainless')
+                    with device(code + '.FillValve', 'Fill valve', code, 'Output', k):   # nozzle with its valve
+                        cyl(0.013, 0.05, (x0, y, mz - 0.06), 'StainlessPolished', seg=32)
+                        cyl(0.013, 0.022, (x0, y, mz - 0.096), 'StainlessPolished', r2=0.006, seg=32)
+                        ring(0.012, 0.016, 0.006, (x0, y, mz - 0.04), 'Stainless')
+                        span((x0 - 0.075, y - 0.012, mz - 0.075), (x0 - 0.06, y + 0.012, mz - 0.045), 'BlackPlastic', 0.002)
+                        cyl(0.003, 0.003, (x0 - 0.0765, y, mz - 0.052), 'LampGreen', 'x', seg=12)
             hose([(x0 + 0.03, 0.14, mz + 0.035), (x0 + 0.03, hy, mz + 0.12), (x0, hy, 1.50)], 0.012, 'HoseClear')
             with device(code + '.Dosing', 'Dosing pistons', code, 'Axis'):
                 servo((x0, 0, mz + 0.24), 'z', -1, 0.075, 0.16)
@@ -521,8 +608,9 @@ def filler(code, label, x0, hopper_r, product):
                     cyl(0.006, 0.1, (x0 - 0.035, y, mz + 0.13), 'Chrome', seg=16)
                 with moving((0, 0, 0.05)):
                     span((x0 - 0.035, -0.11, mz + 0.16), (x0 + 0.035, 0.11, mz + 0.178), 'Stainless', 0.003)
-                    for y in LANES:
-                        cyl(0.008, 0.05, (x0, y, mz + 0.14), 'Chrome', seg=16)
+                    with lane():
+                        for y in LANES:
+                            cyl(0.008, 0.05, (x0, y, mz + 0.14), 'Chrome', seg=16)
                     cyl(0.009, 0.06, (x0, 0, mz + 0.19), 'Chrome', seg=16)
         pneumatic((x0 - 0.09, 0, 1.31), 'z', -1, 0.15, 0.016, 0.08, 0.05, head,
                   port_hose=[(x0 - 0.05, 0.12, 1.55), (x0 - 0.05, 0.22, 1.86), (0.2 + x0 * 0.2, WALL_Y - 0.05, 1.93)])
@@ -543,11 +631,12 @@ with device('Weigh.ScaleLift', 'Scale lift', 'Weigh', 'Cylinder'):
     span((x0 - 0.05, -0.04, 0.60), (x0 + 0.05, 0.04, 0.62), 'Stainless', 0.002)
     def fork(tip):
         span((x0 - 0.02, -0.12, tip.z), (x0 + 0.02, 0.12, tip.z + 0.015), 'Stainless', 0.002)
-        for y in LANES:
-            with device('Weigh.LoadCell', 'Load cell', 'Weigh', 'Analog'):
-                span((x0 - 0.015, y - 0.045, tip.z + 0.015), (x0 + 0.015, y + 0.045, tip.z + 0.035), 'Aluminium', 0.002)
-                cyl(0.008, 0.11, (x0, y, tip.z + 0.09), 'StainlessPolished', seg=20)
-                cyl(0.022, 0.006, (x0, y, tip.z + 0.148), 'StainlessPolished', seg=32)
+        with lane():
+            for k, y in enumerate(LANES, 1):
+                with device('Weigh.LoadCell', 'Load cell', 'Weigh', 'Analog', k):
+                    span((x0 - 0.015, y - 0.045, tip.z + 0.015), (x0 + 0.015, y + 0.045, tip.z + 0.035), 'Aluminium', 0.002)
+                    cyl(0.008, 0.11, (x0, y, tip.z + 0.09), 'StainlessPolished', seg=20)
+                    cyl(0.022, 0.006, (x0, y, tip.z + 0.148), 'StainlessPolished', seg=32)
     pneumatic((x0, 0, 0.72), 'z', 1, 0.09, 0.014, 0.012, 0.03, fork)
 with module('Weigh'):
     span((x0 - 0.09, -0.262, 0.74), (x0 + 0.09, -0.229, 0.86), 'Stainless', 0.006)
@@ -603,8 +692,9 @@ with device('FoilSeal.SealHead', 'Seal head', 'FoilSeal', 'Cylinder'):
             cyl(0.007, 0.03, (x0 + 0.08, y, z - 0.02), 'Chrome', seg=16)
         with device('FoilSeal.Heater', 'Heater', 'FoilSeal', 'Output'):
             span((x0 - 0.075, -0.155, z - 0.078), (x0 + 0.075, 0.155, z - 0.048), 'Aluminium', 0.004)
-            for y in LANES:
-                ring(0.04, 0.0505, 0.012, (x0, y, z - 0.084), 'Copper')
+            with lane():
+                for y in LANES:
+                    ring(0.04, 0.0505, 0.012, (x0, y, z - 0.084), 'Copper')
             for y in (-0.1, 0.0, 0.1):
                 cyl(0.005, 0.03, (x0 + 0.09, y, z - 0.063), 'Chrome', 'x', seg=12)
                 hose([(x0 + 0.105, y, z - 0.063), (x0 + 0.13, y, z - 0.03), (x0 + 0.12, y * 0.5, z + 0.12)], 0.003, 'CableGrey')
@@ -624,29 +714,29 @@ xp = px(13)
 with module('LidPlace'):
     for ax in (x0 - 0.12, x0 + 0.12):
         wall_arm(ax, 1.041, -0.17, 0.03, 0.012)
-    for y in (-0.15, 0.0, 0.15):
-        span((x0 - 0.135, y - 0.015, 1.035), (x0 + 0.135, y + 0.015, 1.047), 'Stainless', 0.002)
     magazine_rods(x0, 1.03, 1.42, 0.057)
-    for y in LANES:
-        for k in range(26):
-            lathe(lid_profile(), (x0, y, 1.06 - CT + k * 0.0095), 'LidPS', 40)
+    with lane():
+        for y in LANES:
+            for k in range(26):
+                lathe(lid_profile(), (x0, y, 1.06 - CT + k * 0.0095), 'LidPS', 40)
     span((xp - 0.09, -0.2, 1.40), (xp + 0.09, WALL_Y - 0.008, 1.42), 'Stainless', 0.003)
     for y in (-0.19, 0.19):
         span((xp - 0.08, y - 0.01, 1.06), (xp - 0.06, y + 0.01, 1.40), 'Stainless', 0.002)
+stack_low('LidPlace', 'Lid stack low', x0, 1.12)
 with device('LidPlace.LidSeparator', 'Lid separator', 'LidPlace', 'Cylinder'):
-    def blade(tip):
-        span((x0 - 0.085, tip.y, 1.028), (x0 + 0.085, tip.y + 0.07, 1.034), 'WhitePOM', 0.001)
-    pneumatic((x0, -0.215, 1.031), 'y', 1, 0.09, 0.012, 0.012, 0.025, blade,
+    pneumatic((x0, -0.215, 1.031), 'y', 1, 0.09, 0.012, 0.012, 0.025, separator_blade(x0, 0.085),
               port_hose=[(x0 + 0.05, -0.2, 1.2), (x0 + 0.1, 0.1, 1.86), (-0.5, WALL_Y - 0.05, 1.93)])
 with device('LidPlace.LidPress', 'Lid press', 'LidPlace', 'Cylinder'):
     def press(tip):
         span((xp - 0.06, -0.15, tip.z - 0.015), (xp + 0.06, 0.15, tip.z), 'WhitePOM', 0.003)
-        for y in LANES:
-            cyl(0.045, 0.012, (xp, y, tip.z - 0.021), 'Rubber', seg=40)
+        with lane():
+            for y in LANES:
+                cyl(0.045, 0.012, (xp, y, tip.z - 0.021), 'Rubber', seg=40)
     pneumatic((xp, 0, 1.395), 'z', -1, 0.12, 0.018, 0.27, 0.07, press,
               port_hose=[(xp + 0.04, 0.15, 1.55), (xp, 0.25, 1.86), (-0.8, WALL_Y - 0.05, 1.93)])
     for y in (-0.08, 0.08):
         cyl(0.007, 0.22, (xp + 0.04, y, 1.29), 'Chrome', seg=20)
+check_bar('LidPlace', 'LidOnCup', px(14), 1.10, 'Lid on the cup')
 
 # ================================================================== DISCHARGE
 log('discharge')
@@ -673,10 +763,15 @@ with device('Discharge.Transfer', 'Transfer', 'Discharge', 'Axis'):
         with device('Discharge.GripperLift', 'Gripper lift', 'Discharge', 'Cylinder'):
             def gripper(tip):
                 span((x0 - 0.025, -0.14, tip.z - 0.018), (x0 + 0.025, 0.14, tip.z), 'Stainless', 0.003)
-                for y in LANES:
-                    cyl(0.006, 0.05, (x0, y, tip.z - 0.04), 'Stainless', seg=16)
-                    lathe([(0.0, 0.02), (0.014, 0.02), (0.02, 0.012), (0.014, 0.007), (0.022, 0.0), (0.0, 0.0)],
-                          (x0, y, tip.z - 0.088), 'Rubber', 32)
+                with lane():
+                    for k, y in enumerate(LANES, 1):
+                        with device('Discharge.Gripper', 'Gripper', 'Discharge', 'Output', k):   # suction cup with its valve
+                            cyl(0.006, 0.05, (x0, y, tip.z - 0.04), 'Stainless', seg=16)
+                            lathe([(0.0, 0.02), (0.014, 0.02), (0.02, 0.012), (0.014, 0.007), (0.022, 0.0), (0.0, 0.0)],
+                                  (x0, y, tip.z - 0.088), 'Rubber', 32)
+                        with device('Discharge.CupInGripper', 'Cup in the gripper', 'Discharge', 'Sensor', k):
+                            span((x0 + 0.026, y - 0.011, tip.z - 0.03), (x0 + 0.048, y + 0.011, tip.z - 0.002), 'BlackPlastic', 0.003)
+                            cyl(0.003, 0.003, (x0 + 0.049, y, tip.z - 0.012), 'SensorLens', 'x', seg=12)
             pneumatic((x0, 0.0, 1.40), 'z', -1, 0.12, 0.014, 0.206, 0.088, gripper)
 
 # ================================================================== CONVEYOR
@@ -721,18 +816,23 @@ with device('Conveyor.ConveyorFull', 'Conveyor full', 'Conveyor', 'Sensor'):
 
 # ================================================================== TEMPLATES (the HMI places them)
 log('templates')
-with group('Tpl:Plate', {'template': 'Plate'}):
-    pl = span((-0.098, -0.2, -0.018), (0.098, 0.2, 0.0), 'Aluminium', 0.002)
-    bm = bmesh.new()
-    for y in LANES:
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=0.0365, radius2=0.0365, depth=0.06,
-                              matrix=Matrix.Translation((0, y, -0.009)))
-    me = bpy.data.meshes.new('cut'); bm.to_mesh(me); bm.free()
-    cutter = bpy.data.objects.new('cut', me); COL.objects.link(cutter)
-    bo = pl.modifiers.new('holes', 'BOOLEAN'); bo.object = cutter; bo.operation = 'DIFFERENCE'
-    try: bo.solver = 'EXACT'
-    except Exception: pass
-    for y in (-0.17, 0.17):
+# The plate body (Aluminium) is made for --cups here; the HMI makes it again for its number of cups
+# with these sizes: 'plateLength' along the line, 'plateMargin' outside the outer holes, 'holeRadius'.
+PLATE = {'plateLength': 0.196, 'plateThickness': 0.018, 'plateMargin': 0.125, 'holeRadius': 0.0365, 'lanePitch': LANE_PITCH}
+with group('Tpl:Plate', dict({'template': 'Plate'}, **PLATE)):
+    with fixed():
+        PH = 0.2 + extra(CUPS)       # half the width of a plate
+        pl = span((-0.098, -PH, -0.018), (0.098, PH, 0.0), 'Aluminium', 0.002)
+        bm = bmesh.new()
+        for y in cup_y(CUPS):
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=0.0365, radius2=0.0365, depth=0.06,
+                                  matrix=Matrix.Translation((0, y, -0.009)))
+        me = bpy.data.meshes.new('cut'); bm.to_mesh(me); bm.free()
+        cutter = bpy.data.objects.new('cut', me); COL.objects.link(cutter)
+        bo = pl.modifiers.new('holes', 'BOOLEAN'); bo.object = cutter; bo.operation = 'DIFFERENCE'
+        try: bo.solver = 'EXACT'
+        except Exception: pass
+    for y in (-0.17, 0.17):          # the links to the chain, at both ends: they move out with _SHIFT
         span((-0.03, y - 0.015, -0.05), (0.03, y + 0.015, -0.018), 'BlackPlastic', 0.003)
         cyl(0.011, 0.02, (0.0, y + (0.025 if y > 0 else -0.025), -0.04), 'Chrome', 'y', seg=20)
 with group('Tpl:Cup', {'template': 'Cup'}):
@@ -765,22 +865,41 @@ for key, g in GROUPS.items():
     if g['parent']: e.parent = EMPTIES[g['parent']]
     EMPTIES[key] = e
     (RENDER if g['render'] else EXPORT).append(e)
-    by_mat = {}
+    by_mat = {}                      # (material, lane part?) -> [(mesh, shift of each point)]
     for ob in g['objs']:
         m = ob.data.materials[0].name
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg)
         me.transform(ob.matrix_world)
-        by_mat.setdefault(m, []).append(me)
-    for m, mes in by_mat.items():
+        ptr = ob.as_pointer()
+        is_lane = ptr in LANE_PARTS
+        ys = [v.co.y for v in me.vertices]
+        if is_lane or ptr in FIXED_PARTS or not ys:
+            shift = [0.0] * len(ys)
+        elif ptr in ROUND_PARTS:                       # moves as a whole
+            c = (min(ys) + max(ys)) / 2
+            shift = [math.copysign(1.0, c) if abs(c) > BAND else 0.0] * len(ys)
+        elif ob.type == 'CURVE':                       # hoses bend over HOSE_RAMP
+            shift = [math.copysign(min(1.0, max(0.0, (abs(y) - BAND) / HOSE_RAMP)), y) for y in ys]
+        else:                                          # every point by itself: beams get longer
+            shift = [math.copysign(1.0, y) if abs(y) > BAND else 0.0 for y in ys]
+        by_mat.setdefault((m, is_lane), []).append((me, shift))
+    for (m, is_lane), mes in by_mat.items():
         bm = bmesh.new()
-        for me in mes:
+        layer = bm.verts.layers.float.new('_SHIFT')
+        for me, shift in mes:
+            n0 = len(bm.verts)
             bm.from_mesh(me); bpy.data.meshes.remove(me)
+            bm.verts.ensure_lookup_table()
+            for i, sv in enumerate(shift): bm.verts[n0 + i][layer] = sv
         for f in bm.faces: f.material_index = 0
-        out = bpy.data.meshes.new(clean_name(key) + '_' + m); bm.to_mesh(out); bm.free()
+        name = clean_name(key) + '_' + m + ('_lane' if is_lane else '')
+        out = bpy.data.meshes.new(name); bm.to_mesh(out); bm.free()
+        if is_lane: out.attributes.remove(out.attributes['_SHIFT'])
         out.materials.clear(); out.materials.append(MAT[m])
         out.shade_smooth()
         out.set_sharp_from_angle(angle=math.radians(38))
         ob = bpy.data.objects.new(out.name, out)
+        if is_lane: ob['lane'] = 1
         COL.objects.link(ob)
         ob.parent = e
         (RENDER if g['render'] else EXPORT).append(ob)
@@ -796,13 +915,37 @@ for ob in list(bpy.data.objects):
 log('objects for export', len(EXPORT))
 
 # ------------------------------------------------------------------ Export glTF
-for ob in bpy.data.objects: ob.select_set(False)
-for ob in EXPORT: ob.select_set(True)
-glb = os.path.join(OUT, 'cup-line.glb')
-bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_extras=True, export_yup=True,
-                          export_apply=True, export_lights=False, export_cameras=False, export_texcoords=False,
-                          export_normals=True, export_materials='EXPORT')
-log('glb', os.path.getsize(glb) // 1024, 'KiB')
+def export(file, objects, attributes):
+    for ob in bpy.data.objects: ob.select_set(False)
+    for ob in objects: ob.select_set(True)
+    path = os.path.join(OUT, file)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_extras=True, export_yup=True,
+                              export_apply=True, export_lights=False, export_cameras=False, export_texcoords=False,
+                              export_normals=True, export_materials='EXPORT', export_attributes=attributes)
+    log(file, os.path.getsize(path) // 1024, 'KiB')
+export('cup-line.glb', EXPORT, True)          # for the HMI: one cup, with _SHIFT
+
+# ------------------------------------------------------------------ Put the model together for --cups (as the HMI does)
+log('preview for', CUPS, 'cups')
+def assemble(n):
+    e, ys = extra(n), cup_y(n)
+    for ob in list(EXPORT):
+        if ob.type == 'MESH' and '_SHIFT' in ob.data.attributes:
+            sh = ob.data.attributes['_SHIFT'].data
+            for v, a in zip(ob.data.vertices, sh): v.co.y += a.value * e
+        if ob.get('lane') and not (ob.parent and ob.parent.get('lane')):
+            for k, y in enumerate(ys[1:], 2):         # copies for the cups 2 .. n, with their children
+                def copy(src, parent):
+                    c = src.copy(); COL.objects.link(c); c.parent = parent
+                    if c.get('cup'):
+                        c['cup'] = k; c['device'] = c['device'].rsplit('.', 1)[0] + f'.{k}'
+                    EXPORT.append(c)
+                    for ch in src.children: copy(ch, c)
+                    return c
+                copy(ob, ob.parent).location.y = ob.location.y + y
+            ob.location.y += ys[0]
+assemble(CUPS)
+export('cup-line-preview.glb', EXPORT, False)
 
 # ================================================================== RENDER SCENE: plates, cups, floor, light, camera
 log('render scene')
@@ -828,14 +971,14 @@ for i in range(40):
     place('Plate', mw)
     k = i + 1
     if 1 <= k <= 16 and a == 0.0:
-        for y in LANES:
+        for y in cup_y(CUPS):
             cm = Matrix.Translation((x, y, z))
             place('Cup', cm)
             if k >= 5: place('Main', cm)
             if k >= 7: place('Add', cm)
             if k >= 11: place('Foil', cm)
 for x in (-2.35, -2.55, -3.1, -3.3, -3.8, -4.0, -4.45):
-    for y in LANES:
+    for y in cup_y(CUPS):
         cm = Matrix.Translation((x, y, CZ - CB))
         for n in ('Cup', 'Main', 'Add', 'Foil'): place(n, cm)
 # floor with safety marking
@@ -844,7 +987,8 @@ def rbox(size, loc, m):
     me = bpy.data.meshes.new('r'); bm.to_mesh(me); bm.free(); me.materials.append(MAT[m])
     o = bpy.data.objects.new('r', me); o.location = loc; rc.objects.link(o); return o
 rbox((30, 30, 0.02), (0, 0, -0.01), 'Floor')
-for (x0, x1, y0, y1) in ((-5.0, 2.6, -1.25, -1.17), (-5.0, 2.6, 1.0, 1.08), (-5.0, -4.92, -1.25, 1.08), (2.52, 2.6, -1.25, 1.08)):
+FY0, FY1 = -1.25 - extra(CUPS), 1.08 + extra(CUPS)     # yellow walkway marking around the machine
+for (x0, x1, y0, y1) in ((-5.0, 2.6, FY0, FY0 + 0.08), (-5.0, 2.6, FY1 - 0.08, FY1), (-5.0, -4.92, FY0, FY1), (2.52, 2.6, FY0, FY1)):
     rbox((x1 - x0, y1 - y0, 0.002), ((x0 + x1) / 2, (y0 + y1) / 2, 0.001), 'FloorLine')
 # world and lights
 w = bpy.data.worlds.new('World'); scene.world = w; w.use_nodes = True
@@ -860,7 +1004,7 @@ for x in (-3.5, -1.0, 1.5):
     area('Ceiling', (x, 0, 5.5), (x, 0, 0), (0.4, 3.0), 900)
 cam_d = bpy.data.cameras.new('Camera'); cam_d.lens = 32
 cam = bpy.data.objects.new('Camera', cam_d); rc.objects.link(cam); scene.camera = cam
-cam.location = (3.1, -5.0, 2.55)
+cam.location = (3.1, -5.0 - 1.6 * extra(CUPS), 2.55 + 0.6 * extra(CUPS))
 cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector((-1.05, 0.0, 1.0)) - cam.location).to_track_quat('-Z', 'Y')
 cam_d.dof.use_dof = False
 

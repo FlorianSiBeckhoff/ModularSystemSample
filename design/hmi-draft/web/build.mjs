@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const glbPath = join(here, '..', 'build', 'cup-line.glb');
+const glbPath = join(here, '..', 'build', 'cup-line-preview.glb');   // the model put together for 2 cups (build.ps1)
 const outPath = join(here, '..', 'cup-line-hmi.html');
 
 const js = (await build({

@@ -629,7 +629,7 @@
     [{"event": "ModeProduction.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::ModeCommand%/s%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/Number", "value": 1}, "asyncWait": true}]}]
     </script>
     </div>
-    <div id="ModeMaintenance" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton" data-tchmi-top="21" data-tchmi-left="350" data-tchmi-width="100" data-tchmi-height="40" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-width-mode="Value" data-tchmi-height-mode="Value" data-tchmi-min-width="0" data-tchmi-text="Maintenance" data-tchmi-text-font-size="14" data-tchmi-text-font-weight="Bold" data-tchmi-is-enabled="%s%ADS.PLC1.Hmi.Machine::HmiEnabled%/s%">
+    <div id="ModeMaintenance" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton" data-tchmi-top="17" data-tchmi-left="350" data-tchmi-width="100" data-tchmi-height="40" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-width-mode="Value" data-tchmi-height-mode="Value" data-tchmi-min-width="0" data-tchmi-text="Maintenance" data-tchmi-text-font-size="14" data-tchmi-text-font-weight="Bold" data-tchmi-is-enabled="%s%ADS.PLC1.Hmi.Machine::HmiEnabled%/s%">
     <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
     {"color": "#f5f5f7"}
     </script>

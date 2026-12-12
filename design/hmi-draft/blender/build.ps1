@@ -1,7 +1,9 @@
 # Builds the 3D model with Blender (no window) and waits until it is done.
-#   .\build.ps1                 model only (cup-line.glb + cup-line.blend)
-#   .\build.ps1 -Render         also a Cycles picture (cup-line.png)
-param([switch]$Render, [int]$Samples = 128, [int]$Width = 1920, [int]$Height = 1080)
+# build\cup-line.glb fits every number of cups (1 to 12): the HMI puts it together for CUPS_PER_ROW.
+# -Cups only sets what the preview shows (build\cup-line-preview.glb, .blend, .png).
+#   .\build.ps1                    model, preview for 2 cups
+#   .\build.ps1 -Cups 12 -Render   preview for 12 cups, with a Cycles picture (cup-line.png)
+param([int]$Cups = 2, [switch]$Render, [int]$Samples = 128, [int]$Width = 1920, [int]$Height = 1080)
 
 $out = Join-Path $PSScriptRoot '..\build' | Resolve-Path -ErrorAction SilentlyContinue
 if (-not $out) { $out = New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot '..\build') }
@@ -18,7 +20,7 @@ if (-not $blender) {
 if (-not $blender) { throw 'Blender not found' }
 
 $bargs = @('-b', '--factory-startup', '--python', (Join-Path $PSScriptRoot 'build_line.py'), '--', $out,
-          '--samples', $Samples, '--res', $Width, $Height)
+          '--cups', $Cups, '--samples', $Samples, '--res', $Width, $Height)
 if ($Render) { $bargs += '--render' }
 & $blender @bargs | Out-Null
 

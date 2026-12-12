@@ -1,6 +1,6 @@
 // Copies the 3D parts into the TwinCAT HMI project:
 //   HMI/Lib/three-cupline.js          three.js (one file, loaded as a dependency in tchmiconfig.json)
-//   HMI/Imports/Models/cup-line.glb   the Blender model (see ../blender/build.ps1)
+//   HMI/Imports/Models/cup-line.glb   the Blender model for every number of cups (see ../blender/build.ps1)
 // The HMI code itself (HMI/CodeBehind/CupLine3D.js) is edited directly in the HMI project.
 //   npm run tchmi
 import { build } from 'esbuild';
