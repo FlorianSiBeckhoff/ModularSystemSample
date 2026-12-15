@@ -71,6 +71,7 @@ Panel.Stopped         := Unit.State = E_PMLState.Stopped;
 Panel.StartPermissive := Enabled AND Unit.State = E_PMLState.Idle;
 Panel.StopPermissive  := Enabled AND Unit.State <> E_PMLState.Aborted;
 Panel.ResetPermissive := Enabled AND (Unit.State = E_PMLState.Aborted OR Unit.State = E_PMLState.Stopped OR Unit.State = E_PMLState.Completed);
+Panel.ModePermissive  := Enabled AND (Unit.State = E_PMLState.Stopped OR Unit.State = E_PMLState.Aborted);
 
 Panel.NextAvailableCommands := AvailableCommands(Unit.Mode, Unit.State);
 ]]></ST>

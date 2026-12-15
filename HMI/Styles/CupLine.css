@@ -57,6 +57,15 @@
     pointer-events: none;
 }
 
+/* Class Names "click-through": a region over the 3D view (ModulePageRegion). Only its glass panel takes
+   the clicks; where the panel ends, the 3D view below can be clicked and turned. */
+.tchmi-class-click-through {
+    pointer-events: none;
+}
+.tchmi-class-click-through .tchmi-class-glass {
+    pointer-events: auto;
+}
+
 /* ------------------------------------------------------------------ the 3D view in Viewer3D.content */
 .cupline-stage {
     position: absolute;

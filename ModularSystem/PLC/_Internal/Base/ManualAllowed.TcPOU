@@ -4,7 +4,7 @@
     <Declaration><![CDATA[// May the operator move the devices of this module by hand?
 // Yes, if the machine is in Manual or Maintenance and the module is stopped. So the manual mode and
 // the sequence of the module never move a device at the same time.
-// If not, Reason tells the operator what to do (it is shown on the status panel).
+// If not, Reason tells the operator what to do (it is shown on the status panel and on the module page).
 FUNCTION ManualAllowed : BOOL
 VAR_INPUT
     ModuleNumber : INT;         // 0 = the machine itself
@@ -17,14 +17,18 @@ END_VAR
       <ST><![CDATA[Reason := '';
 IF Machine.Mode <> E_PMLProtectedUnitMode.Manual AND Machine.Mode <> E_PMLProtectedUnitMode.Maintenance THEN
     ManualAllowed := FALSE;
-    Reason        := 'Only in Manual or Maintenance mode';
+    IF Machine.State = E_PMLState.Stopped OR Machine.State = E_PMLState.Aborted THEN
+        Reason := 'Switch to Manual or Maintenance mode';
+    ELSE
+        Reason := 'Press Stop, then switch to Manual mode';    // the mode can only be changed when stopped
+    END_IF
 ELSIF Machine.State = E_PMLState.Aborting OR Machine.State = E_PMLState.Aborted THEN
     ManualAllowed := FALSE;
     Reason        := 'The machine is aborted: press Reset first';
 ELSIF ModuleNumber >= 1 AND ModuleNumber <= MAX_MODULES THEN
     ManualAllowed := Modules[ModuleNumber].State = E_PMLState.Stopped;
     IF NOT ManualAllowed THEN
-        Reason := 'Only when the machine is stopped';
+        Reason := 'Press Stop first: only when the module is stopped';
     END_IF
 ELSE
     ManualAllowed := TRUE;

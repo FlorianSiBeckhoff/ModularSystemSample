@@ -1,6 +1,13 @@
 <div id="Desktop" data-tchmi-type="TcHmi.Controls.System.TcHmiView" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width-mode="Content" data-tchmi-min-width="100" data-tchmi-min-width-unit="%" data-tchmi-height-mode="Content" data-tchmi-min-height="100" data-tchmi-min-height-unit="%">
   <div id="ViewerRegion" data-tchmi-type="TcHmi.Controls.System.TcHmiRegion" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width="100" data-tchmi-height="100" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="%" data-tchmi-height-unit="%" data-tchmi-target-content="Viewer3D.content">
   </div>
+  <div id="ModulePageRegion" data-tchmi-type="TcHmi.Controls.System.TcHmiRegion" data-tchmi-top="76" data-tchmi-left="16" data-tchmi-width="392" data-tchmi-height="880" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-visibility="Collapsed">
+  <!-- The page of one module (Module<Name>.content): its devices that can be moved by hand.
+       The buttons Module1Button .. Module9Button set Target Content and make it visible. -->
+  <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+  ["click-through"]
+  </script>
+  </div>
   <div id="BrandPanel" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-top="14" data-tchmi-left="16" data-tchmi-width="256" data-tchmi-height="56" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px">
   <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
   {"color": "rgba(30, 30, 33, 0.58)"}
@@ -62,7 +69,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module1Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "CupInfeed"}, "asyncWait": true}]}]
+    [{"event": "Module1Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "CupInfeed"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleCupInfeed.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module1State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="17" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[0]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -104,7 +111,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module2Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Indexer"}, "asyncWait": true}]}]
+    [{"event": "Module2Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Indexer"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleIndexer.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module2State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="133" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[1]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -146,7 +153,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module3Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "FillMain"}, "asyncWait": true}]}]
+    [{"event": "Module3Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "FillMain"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleFillMain.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module3State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="227" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[2]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -188,7 +195,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module4Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "FillAdd"}, "asyncWait": true}]}]
+    [{"event": "Module4Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "FillAdd"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleFillAdd.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module4State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="358" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[3]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -230,7 +237,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module5Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Weigh"}, "asyncWait": true}]}]
+    [{"event": "Module5Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Weigh"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleWeigh.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module5State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="481" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[4]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -272,7 +279,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module6Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "FoilSeal"}, "asyncWait": true}]}]
+    [{"event": "Module6Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "FoilSeal"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleFoilSeal.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module6State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="582" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[5]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -314,7 +321,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module7Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "LidPlace"}, "asyncWait": true}]}]
+    [{"event": "Module7Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "LidPlace"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleLidPlace.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module7State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="691" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[6]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -356,7 +363,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module8Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Discharge"}, "asyncWait": true}]}]
+    [{"event": "Module8Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Discharge"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleDischarge.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module8State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="800" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[7]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">
@@ -398,7 +405,7 @@
     ["chip"]
     </script>
     <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
-    [{"event": "Module9Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Conveyor"}, "asyncWait": true}]}]
+    [{"event": "Module9Button.onPressed", "actions": [{"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%i%CameraView%/i%", "value": {"objectType": "StaticValue", "valueType": "tchmi:general#/definitions/String", "value": "Conveyor"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::TargetContent%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/ContentPath", "value": "ModuleConveyor.content"}, "asyncWait": true}, {"objectType": "WriteToSymbol", "active": true, "symbolExpression": "%ctrl%ModulePageRegion::Visibility%/ctrl%", "value": {"objectType": "StaticValue", "valueType": "tchmi:framework#/definitions/Visibility", "value": "Visible"}, "asyncWait": true}]}]
     </script>
     </div>
     <div id="Module9State" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState" data-tchmi-top="18" data-tchmi-left="938" data-tchmi-width="8" data-tchmi-height="8" data-tchmi-top-unit="px" data-tchmi-left-unit="px" data-tchmi-width-unit="px" data-tchmi-height-unit="px" data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[8]::CurrentState%/s%" data-tchmi-fallback-text="" data-tchmi-text-font-size="13" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="false">

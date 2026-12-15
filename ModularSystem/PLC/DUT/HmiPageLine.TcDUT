@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="HmiPageLine" Id="{a2b60304-dbca-4ea5-bf8b-ae6d8f15fc3a}">
+    <Declaration><![CDATA[// One line of a module page in the HMI: one device that can be moved by hand.
+// The device fills it in by itself, see Device.AddPageLine. Example: Hmi.Modules[3].PageLines[1]
+TYPE HmiPageLine :
+STRUCT
+    Index    : INT;     // the device is Hmi.Devices[Index + 1]: the HMI counts the places from 0
+    Used     : BOOL;    // FALSE = this line of the page stays empty
+    // ---- Which buttons the line shows ----
+    Cylinder : BOOL;    // Retract / Extend
+    Switch   : BOOL;    // motor, valve, heater, lamp: Off / On
+    Axis     : BOOL;    // Jog - / Jog + / Stop
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

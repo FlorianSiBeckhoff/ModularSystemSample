@@ -20,7 +20,12 @@ STRUCT
     ResetPermissive       : BOOL;           // button can be pressed
     StartPermissive       : BOOL;
     StopPermissive        : BOOL;
+    ModePermissive        : BOOL;           // the mode can be changed now (only in Stopped or Aborted)
+    ManualReady           : BOOL;           // TRUE = its devices can be moved by hand now, see ManualAllowed
+    ManualText            : STRING(80);     // if not: what the operator has to do first
     NextAvailableCommands : ARRAY[0..9] OF E_PMLCommand;
+    PageLines             : ARRAY[1..MAX_PAGE_LINES] OF HmiPageLine;  // the devices of the module page
+    PageLineCount         : INT;            // used lines of PageLines
 
     // ---- HMI -> PLC ----
     ResetPressed          : BOOL;           // buttons

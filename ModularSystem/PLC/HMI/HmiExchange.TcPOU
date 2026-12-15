@@ -13,6 +13,7 @@ END_VAR
     <Implementation>
       <ST><![CDATA[// The machine can always be operated
 MachineConnector(Unit := Machine, Panel := Hmi.Machine, Enabled := TRUE);
+Hmi.Machine.ManualReady := ManualAllowed(ModuleNumber := 0, Reason => Hmi.Machine.ManualText);
 
 // A single module can only be operated
 //   - when the machine runs in Manual or Maintenance (in Production the MachineManager is in charge),
@@ -24,6 +25,8 @@ FOR i := 1 TO MAX_MODULES DO
     ModuleConnector[i](Unit    := Modules[i],
                        Panel   := Hmi.Modules[i],
                        Enabled := Modules[i].Installed AND (ManualOperation OR Modules[i].LeftOut));
+    // For the page of the module: can its devices be moved by hand, and if not, why
+    Hmi.Modules[i].ManualReady := ManualAllowed(ModuleNumber := i, Reason => Hmi.Modules[i].ManualText);
 END_FOR
 
 // The single devices exchange their data themselves, see Device

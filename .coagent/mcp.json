@@ -2,7 +2,7 @@
   "mcpServers": {
     "hmi-pythonextension": {
       "type": "websocket",
-      "url": "ws://127.0.0.1:62954",
+      "url": "ws://127.0.0.1:58276",
       "initial_message": "",
       "timeout_in_seconds": 120,
       "mcp_config": {
@@ -16,7 +16,7 @@
     },
     "hmi-main": {
       "type": "websocket",
-      "url": "ws://127.0.0.1:62955",
+      "url": "ws://127.0.0.1:58277",
       "initial_message": "",
       "timeout_in_seconds": 120,
       "mcp_config": {
@@ -30,7 +30,7 @@
     },
     "hmi-serveragent": {
       "type": "websocket",
-      "url": "ws://127.0.0.1:62956",
+      "url": "ws://127.0.0.1:58278",
       "initial_message": "",
       "timeout_in_seconds": 120,
       "mcp_config": {

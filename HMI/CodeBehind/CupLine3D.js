@@ -12,8 +12,9 @@
 //                                         ADS.PLC1.Hmi.Rows     (the cups in the plates)
 //   - click on a device:  writes its place in Hmi.Devices to %i%SelectedDevice%/i% (0 = first device)
 //                         and shows the status card (%i%CalloutVisibility%/i% = Visible)
+//   - hover over a part: shows only its name. The status is shown only after a click (status card)
 //   - keeps the status card (container "DeviceCard" in Desktop.view) next to the selected part
-//     and draws the thin line from the part to the card
+//     and draws the thin line from the part to the card; it stays right of an open module page
 //   - tells the device panel which command buttons fit the device (%i%ShowCylinderCommands%/i% ...)
 //     and if a value is worth showing (%i%ShowCardValue%/i%: axes and analog values)
 //   - follows %i%ShowGuard%/i% (guard glass on/off) and %i%CameraView%/i% (Home, Selected or a module)
@@ -26,6 +27,7 @@
 
     const HOST_ID = 'Viewer3DHost';
     const CARD_ID = 'DeviceCard';                 // the status card, a Container in Desktop.view
+    const PAGE_ID = 'ModulePageRegion';           // the page of a module (Module<Name>.content), left side
     const KEEP_FREE = { top: 84, bottom: 112, side: 16 };   // top bar and dock stay visible
     // How much the 3D view may cost. Lower values make it lighter for the PC.
     const PERFORMANCE = {
@@ -446,7 +448,8 @@
             const p = plcOf(d);
             if (!d || !e) { label.style.display = 'none'; return; }
             label.style.display = 'block';
-            label.textContent = p ? `${p.Name} · ${p.StatusText || (p.On ? 'On' : 'Off')}` : d.name;
+            // only the name: the status is shown when the part is clicked (status card)
+            label.textContent = p ? (p.Cup ? `${p.Name} · cup ${p.Cup}` : p.Name) : d.name;
             const r = stage.getBoundingClientRect();
             label.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 14}px)`;
         }
@@ -474,10 +477,13 @@
             const onScreen = cardPoint.z < 1 && sx >= 0 && sx <= r.width && sy >= 0 && sy <= r.height;
             // up and to the right of the part, like the draft; to the left if there is no room
             const w = card.getWidth() || 300, h = card.getHeight() || 176;
+            // an open module page (ModulePageRegion) covers the left side: the card stays right of it
+            const page = TcHmi.Controls.get(PAGE_ID);
+            const left = page && page.getVisibility() === 'Visible' ? page.getLeft() + page.getWidth() + 16 : KEEP_FREE.side;
             let x = sx + 60, y = sy - h - 50;
             if (x + w > r.width - KEEP_FREE.side) x = sx - w - 60;
             if (y < KEEP_FREE.top) y = sy + 50;
-            x = clamp(x, KEEP_FREE.side, r.width - w - KEEP_FREE.side);
+            x = clamp(x, left, r.width - w - KEEP_FREE.side);
             y = clamp(y, KEEP_FREE.top, r.height - h - KEEP_FREE.bottom);
             if (!cardAt || Math.abs(cardAt.x - x) > 0.5 || Math.abs(cardAt.y - y) > 0.5) {
                 card.setLeft(Math.round(x + r.left));

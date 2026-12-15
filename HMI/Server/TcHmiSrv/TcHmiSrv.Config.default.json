@@ -49,6 +49,15 @@
                 "startOffset": 1,
                 "type": "array"
             },
+            "ADS-PLC1.ARRAY_1..136_OF-HmiDevice": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiDevice"
+                },
+                "maxItems": 136,
+                "minItems": 136,
+                "startOffset": 1,
+                "type": "array"
+            },
             "ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..12_OF-CupData": {
                 "items": {
                     "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..12_OF-CupData"
@@ -61,6 +70,24 @@
             "ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..2_OF-CupData": {
                 "items": {
                     "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..2_OF-CupData"
+                },
+                "maxItems": 16,
+                "minItems": 16,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..8_OF-CupData": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..8_OF-CupData"
+                },
+                "maxItems": 16,
+                "minItems": 16,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..16_OF-HmiPageLine": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.HmiPageLine"
                 },
                 "maxItems": 16,
                 "minItems": 16,
@@ -109,6 +136,15 @@
                 },
                 "maxItems": 64,
                 "minItems": 64,
+                "startOffset": 1,
+                "type": "array"
+            },
+            "ADS-PLC1.ARRAY_1..8_OF-CupData": {
+                "items": {
+                    "$ref": "tchmi:server#/definitions/ADS-PLC1.CupData"
+                },
+                "maxItems": 8,
+                "minItems": 8,
                 "startOffset": 1,
                 "type": "array"
             },
@@ -634,6 +670,74 @@
                 ],
                 "type": "object"
             },
+            "ADS-PLC1.HmiPageLine": {
+                "additionalProperties": false,
+                "properties": {
+                    "Axis": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "Jog - / Jog + / Stop",
+                                "propertyOrder": 5
+                            }
+                        ]
+                    },
+                    "Cylinder": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "Retract / Extend",
+                                "propertyOrder": 3
+                            }
+                        ]
+                    },
+                    "Index": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/INT"
+                            },
+                            {
+                                "comment": "the device is Hmi.Devices[Index + 1]: the HMI counts the places from 0",
+                                "propertyOrder": 1
+                            }
+                        ]
+                    },
+                    "Switch": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "motor, valve, heater, lamp: Off / On",
+                                "propertyOrder": 4
+                            }
+                        ]
+                    },
+                    "Used": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "FALSE = this line of the page stays empty",
+                                "propertyOrder": 2
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "Index",
+                    "Used",
+                    "Cylinder",
+                    "Switch",
+                    "Axis"
+                ],
+                "type": "object"
+            },
             "ADS-PLC1.HmiUnit": {
                 "additionalProperties": false,
                 "properties": {
@@ -710,6 +814,28 @@
                             }
                         ]
                     },
+                    "ManualReady": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "TRUE = its devices can be moved by hand now, see ManualAllowed",
+                                "propertyOrder": 16
+                            }
+                        ]
+                    },
+                    "ManualText": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-80"
+                            },
+                            {
+                                "comment": "if not: what the operator has to do first",
+                                "propertyOrder": 17
+                            }
+                        ]
+                    },
                     "ModeCommand": {
                         "allOf": [
                             {
@@ -717,7 +843,18 @@
                             },
                             {
                                 "comment": "set back to 0 by the PLC",
-                                "propertyOrder": 20
+                                "propertyOrder": 25
+                            }
+                        ]
+                    },
+                    "ModePermissive": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/BOOL"
+                            },
+                            {
+                                "comment": "the mode can be changed now (only in Stopped or Aborted)",
+                                "propertyOrder": 15
                             }
                         ]
                     },
@@ -738,7 +875,29 @@
                                 "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_0..9_OF-Tc3_PackML_V3.E_PMLCommand"
                             },
                             {
-                                "propertyOrder": 15
+                                "propertyOrder": 18
+                            }
+                        ]
+                    },
+                    "PageLineCount": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:general#/definitions/INT"
+                            },
+                            {
+                                "comment": "used lines of PageLines",
+                                "propertyOrder": 20
+                            }
+                        ]
+                    },
+                    "PageLines": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..16_OF-HmiPageLine"
+                            },
+                            {
+                                "comment": "the devices of the module page",
+                                "propertyOrder": 19
                             }
                         ]
                     },
@@ -760,7 +919,7 @@
                             },
                             {
                                 "comment": "buttons",
-                                "propertyOrder": 16
+                                "propertyOrder": 21
                             }
                         ]
                     },
@@ -791,7 +950,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 17
+                                "propertyOrder": 22
                             }
                         ]
                     },
@@ -812,7 +971,7 @@
                             },
                             {
                                 "comment": "set back to 0 by the PLC",
-                                "propertyOrder": 19
+                                "propertyOrder": 24
                             }
                         ]
                     },
@@ -832,7 +991,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 18
+                                "propertyOrder": 23
                             }
                         ]
                     },
@@ -862,7 +1021,12 @@
                     "ResetPermissive",
                     "StartPermissive",
                     "StopPermissive",
+                    "ModePermissive",
+                    "ManualReady",
+                    "ManualText",
                     "NextAvailableCommands",
+                    "PageLines",
+                    "PageLineCount",
                     "ResetPressed",
                     "StartPressed",
                     "StopPressed",
@@ -997,6 +1161,16 @@
                 "allOf": [
                     {
                         "maxLength": 40
+                    },
+                    {
+                        "$ref": "tchmi:general#/definitions/String"
+                    }
+                ]
+            },
+            "ADS-PLC1.STRING-80": {
+                "allOf": [
+                    {
+                        "maxLength": 80
                     },
                     {
                         "$ref": "tchmi:general#/definitions/String"
@@ -1433,7 +1607,7 @@
     "KEYPASSWORD": "",
     "MAXCONNECTIONSPERCLIENT": 32,
     "MAXHTTPHEADERSIZE": 32768,
-    "MAXREQUESTSIZE": 1048576,
+    "MAXREQUESTSIZE": 2097152,
     "MAXSESSIONS": 128,
     "OAUTHAUTHORIZATION_2_0": {},
     "PERMESSAGEDEFLATEENABLED": true,
@@ -2019,7 +2193,7 @@
                         ]
                     },
                     {
-                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..184_OF-HmiDevice"
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..136_OF-HmiDevice"
                     }
                 ]
             },
@@ -2132,7 +2306,7 @@
                         ]
                     },
                     {
-                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..12_OF-CupData"
+                        "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_1..16_OF-ARRAY_1..8_OF-CupData"
                     }
                 ]
             },

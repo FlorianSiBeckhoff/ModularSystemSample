@@ -765,6 +765,17 @@ END_IF</code></pre></figure>
 <tr><td>8 <code>Reset</code></td><td>axis</td><td>clears the error</td></tr>
 </tbody></table></div>
 <p>To jog an axis, switch it on and set <code>JogForward</code> or <code>JogBackward</code>. It stops after 10 s at the latest.</p>
+<p>In the HMI every module has its own page for this. Press the module in the bar at the top: the 3D view turns to the module, and the page on the left lists every device of the module that can be moved by hand, with its buttons:</p>
+<div class="scroll"><table>
+<thead><tr><th>Device</th><th>Buttons on the module page</th></tr></thead>
+<tbody>
+<tr><td>cylinder</td><td>Retract, Extend</td></tr>
+<tr><td>valve, heater, lamp, motor</td><td>Off, On</td></tr>
+<tr><td>axis</td><td>Jog &minus;, Jog + (as long as you press), Stop</td></tr>
+</tbody></table></div>
+<p>The page shows no status. Click the device in the 3D view: the status card opens next to it. A click on the card opens the full panel, with <code>On</code>, <code>MoveTo</code>, <code>SetZero</code> and the fault. When you only move the mouse over a part, the 3D view shows its name.</p>
+<p>Under the title the page says what to do first, in orange: for example <em>Press Stop, then switch to Manual mode</em>. Then press <strong>Switch to manual mode</strong> on the page. The PLC changes the mode only in <code>Stopped</code> or <code>Aborted</code>, so the button is grey until then. When the parts can be moved, a green bar replaces the button and the buttons of the lines work.</p>
+<p>Sensors and analog values are not on the module page: they cannot be moved. Click them in the 3D view.</p>
 <p>If something is in the way, the device does not move and <code>BlockedText</code> says why. Example: the gripper is down, so the transfer does not move. In your own module, call <code>Block</code> in <code>Monitoring</code>:</p>
 <figure class="code"><pre><code>IF NOT GripperLift.Retracted THEN
     Transfer.Block('The gripper is down');
@@ -824,6 +835,11 @@ END_IF</code></pre></figure>
 <tr><td>The 3D view shows fewer cups than <code>CUPS_PER_ROW</code></td><td>The browser still has the old <code>CodeBehind/CupLine3D.js</code> or <code>cup-line.glb</code>: reload the page. The view takes the number from <code>Hmi.Line.CupsPerRow</code></td></tr>
 <tr><td>In the 3D view the plate chain moves a little later than the machine</td><td>On purpose. The 3D view gets new values only every 100&nbsp;ms. It drives the chain itself, with the speed and acceleration of the axis, so it moves smoothly</td></tr>
 <tr><td>The 3D view misses short movements, or shows them late</td><td>The 3D view reads <code>Hmi.Devices</code> and <code>Hmi.Rows</code> every 100&nbsp;ms (<code>PERFORMANCE.plcInterval</code> in <code>CodeBehind/CupLine3D.js</code>). The rest of the HMI reads every 500&nbsp;ms (<code>websocketIntervalTime</code> in <code>Properties/tchmiconfig.json</code>). A cylinder moves in about 200&nbsp;ms, so at 500&nbsp;ms a whole movement can fall between two updates. A smaller value shows more, but sends more data: <code>Hmi.Devices</code> is large</td></tr>
+<tr><td>A device is missing on the page of its module</td><td>Sensors and analog values are never on it. Otherwise: it is not registered, or the page is full. The PLC traces &ldquo;The module page of the HMI is full&rdquo;: increase <code>MAX_PAGE_LINES</code> in <code>LineConfig</code>, and add lines to the page in the HMI (it has 16)</td></tr>
+<tr><td>The page of a module is empty, or shows only its title</td><td>The HMI server does not know <code>PageLines</code> yet: download the PLC, then update <code>Hmi.Modules</code> and <code>Hmi.Machine</code> in the mapped symbols of the HMI server (the server keeps its own copy of the PLC types). Then reload the HMI</td></tr>
+<tr><td>The buttons on a module page are grey</td><td>The orange line under the title says why (<code>ManualText</code>): wrong mode, machine aborted, or the module is not stopped. If only one device stays grey, click it in the 3D view: its card shows <code>BlockedText</code></td></tr>
+<tr><td><strong>Switch to manual mode</strong> is grey, or the mode does not change</td><td>The PLC changes the mode only in <code>Stopped</code> or <code>Aborted</code> (<code>ModePermissive</code>). Press Stop first. A rejected mode change is traced</td></tr>
+<tr><td>Moving the mouse over a part shows no status</td><td>On purpose: only the name. Click the part to see the status card</td></tr>
 <tr><td>A click on a part of one cup shows nothing</td><td>The part belongs to a device with this <code>Name</code>, <code>ModuleNumber</code> and <code>Cup</code>. If the PLC has no such device (renamed, or not registered), the card stays closed</td></tr>
 <tr><td>A new recipe has no effect</td><td>It is used after the next Reset of the machine</td></tr>
 <tr><td>Something stays switched on</td><td>No state switches it off, see <a href="#rockwell">chapter 1</a></td></tr>
@@ -839,7 +855,7 @@ END_IF</code></pre></figure>
 <ul>
 <li><strong>Safety.</strong> Emergency stop and guard doors have to be added with TwinSAFE. The PLC of the sample only shows them.</li>
 <li><strong>Real I/O and drives.</strong> Both are simulated.</li>
-<li><strong>HMI screens.</strong> The data is ready (<code>Hmi</code>), the screens and the 3D model are not.</li>
+<li><strong>More HMI screens.</strong> The HMI has the 3D view, the status card and panel of a device, the messages and one manual page per module. Screens for recipes, users and settings are not there yet.</li>
 </ul>
 </section>
 
@@ -849,10 +865,10 @@ END_IF</code></pre></figure>
 <thead><tr><th>Folder</th><th>Content</th></tr></thead>
 <tbody>
 <tr><td><code>MAIN</code></td><td>Registers the modules and calls the machine</td></tr>
-<tr><td><code>Machine</code></td><td><code>MachineConfig</code> (installed modules), <code>LineConfig</code> (cups in a row, positions), <code>MachineData</code> and <code>Line</code> (global variables), <code>MachineManager</code>, <code>MachineDevices</code> (emergency stop, air, stack light), <code>LineControl</code> (stations and plate chain)</td></tr>
+<tr><td><code>Machine</code></td><td><code>MachineConfig</code> (installed modules), <code>LineConfig</code> (cups in a row, positions, lines of the module pages), <code>MachineData</code> and <code>Line</code> (global variables), <code>MachineManager</code>, <code>MachineDevices</code> (emergency stop, air, stack light), <code>LineControl</code> (stations and plate chain)</td></tr>
 <tr><td><code>Modules</code></td><td>One block per module. <code>FillModule</code> is used twice: for Filling main and Filling add</td></tr>
 <tr><td><code>Components</code></td><td>Devices that several modules use: <code>Cylinder</code>, <code>Belt</code>, <code>ServoAxis</code>, <code>DigitalInput</code>, <code>DigitalOutput</code>, <code>AnalogInput</code></td></tr>
-<tr><td><code>DUT</code></td><td>Data types: <code>ModuleId</code> (module numbers), <code>PackMLUnit</code>, <code>HmiUnit</code>, <code>HmiDevice</code>, <code>CupData</code>, <code>RecipeData</code>, <code>TraceLevel</code></td></tr>
+<tr><td><code>DUT</code></td><td>Data types: <code>ModuleId</code> (module numbers), <code>PackMLUnit</code>, <code>HmiUnit</code>, <code>HmiDevice</code>, <code>HmiPageLine</code>, <code>CupData</code>, <code>RecipeData</code>, <code>TraceLevel</code></td></tr>
 <tr><td><code>HMI</code></td><td><code>Hmi</code> (everything the HMI can see), <code>HmiExchange</code></td></tr>
 <tr><td><code>_Internal</code></td><td>Base code, normally no need to open it</td></tr>
 <tr><td><code>PLC_Simulation</code></td><td>A second PLC project. It plays the machine: one block per station, and <code>Sim</code> with the switches for tests</td></tr>
@@ -896,7 +912,7 @@ Register(ConveyorBelt);         // in ConveyorModule.Initialize:  module to comp
 <li>For the status panel, fill in <code>UpdatePanel</code>. For the manual mode, fill in <code>ManualOperation</code> and <code>ManualEnd</code>.</li>
 <li>Declare it in the module with a <code>Name</code> and register it in the method <code>Initialize</code> of the module.</li>
 </ol>
-<p>It then appears in <code>Hmi.Devices</code> by itself.</p>
+<p>It then appears in <code>Hmi.Devices</code> by itself. If its <code>Kind</code> is a cylinder, axis, motor or output, it also appears on the page of its module in the HMI, in the order of <code>Register</code>.</p>
 </section>
 
 <section id="hmi">
@@ -907,6 +923,10 @@ Register(ConveyorBelt);         // in ConveyorModule.Initialize:  module to comp
 <li><code>Hmi.Modules[n].LeftOut</code>: this module has aborted alone. Its buttons are active, so it can be restarted.</li>
 <li>Buttons: <code>StartPressed</code>, <code>StopPressed</code>, <code>ResetPressed</code>. Or write <code>StateCommand</code> and <code>ModeCommand</code>.</li>
 <li><code>Hmi.Devices[1..DeviceCount]</code>: one place per device, all with the same structure. One status panel fits all, <code>Kind</code> says which picture and buttons to show. The 3D model finds a device by <code>ModuleNumber</code>, <code>Name</code> and <code>Cup</code>.</li>
+<li><code>Hmi.Modules[n].PageLines</code>: the devices of module <code>n</code> that can be moved by hand, for the page of this module. Every device adds itself the first time it runs (method <code>AddPageLine</code> of <code>Device</code>). <code>PageLineCount</code> lines are used. A line (<code>HmiPageLine</code>) has the place of the device and says which buttons fit: <code>Cylinder</code>, <code>Switch</code> or <code>Axis</code>. <code>Index</code> is the place in <code>Hmi.Devices</code> minus 1, because the HMI counts from 0. <code>Hmi.Machine.PageLines</code> has the lamps of the stack light.</li>
+<li><code>Hmi.Modules[n].ManualReady</code>: the devices of module <code>n</code> can be moved by hand now. If not, <code>ManualText</code> says what the operator has to do first. <code>HmiExchange</code> fills both with the function <code>ManualAllowed</code>, the same check every device makes. <code>ModePermissive</code> (machine and modules): the mode can be changed now, because the PLC only changes it in <code>Stopped</code> or <code>Aborted</code>.</li>
+<li>The pages are <code>HMI/ModuleCupInfeed.content</code>, <code>ModuleIndexer.content</code> ... <code>ModuleConveyor.content</code>, one per module. They are shown in the region <code>ModulePageRegion</code> of <code>Desktop.view</code>. The buttons <code>Module1Button</code> to <code>Module9Button</code> set its Target Content. Each page has 16 lines; a line that is not used is hidden. Add your own things for one module to its page.</li>
+<li>For a new module: copy one of these pages, rename it and its control ids (for example <code>ModuleWeigh</code> to <code>ModuleMyModule</code>), and change <code>Hmi.Modules[4]</code> to the number of the new module minus 1. Then give its button in <code>Desktop.view</code> the same three actions as <code>Module1Button</code>.</li>
 <li><code>Hmi.Line</code>: counters and cycle time. <code>Hmi.Line.CupsPerRow</code> tells the 3D model how many cups to draw.</li>
 <li><code>Hmi.Rows</code>: what is in the plates, row by row.</li>
 <li><code>Hmi.Recipe</code>: what the machine makes.</li>

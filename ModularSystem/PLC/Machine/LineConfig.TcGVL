@@ -25,6 +25,10 @@ VAR_GLOBAL CONSTANT
     // ---- Mechanics ----
     GRAMS_PER_MM         : LREAL := 2.0;    // so much one dosing piston pushes out
     TRANSFER_DISTANCE    : LREAL := 800.0;  // mm from the plates to the conveyor
+
+    // ---- HMI ----
+    MAX_PAGE_LINES       : INT := 16;       // devices on the page of one module, see HmiUnit.PageLines.
+                                            // The module pages of the HMI have 16 lines: do not make it smaller
 END_VAR
 ]]></Declaration>
   </GVL>

@@ -22,12 +22,45 @@ VAR
     BlockedText   : STRING(80);
     NotAllowedText: STRING(80);         // why the manual mode is not possible now (see ManualAllowed)
     ManualUsed    : BOOL;
+    OnPage        : BOOL;               // it is on the page of its module in the HMI, see AddPageLine
 END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[
 ]]></ST>
     </Implementation>
+    <Method Name="AddPageLine" Id="{533f8f60-4b93-40ba-b89b-91a51fc4d203}">
+      <Declaration><![CDATA[// Puts the device on the page of its module in the HMI (Hmi.Modules[..].PageLines).
+// Is called once, in the first scan. Sensors and analog values are not put on it: they cannot be moved by hand.
+METHOD PRIVATE AddPageLine
+VAR_IN_OUT
+    Unit : HmiUnit;         // Hmi.Machine or Hmi.Modules[ModuleNumber]
+END_VAR
+VAR_INPUT
+    Kind : DeviceType;
+END_VAR
+VAR
+    Line : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Kind <> DeviceType.Cylinder AND Kind <> DeviceType.Axis AND Kind <> DeviceType.Motor AND Kind <> DeviceType.Output THEN
+    RETURN;
+END_IF
+IF Unit.PageLineCount >= MAX_PAGE_LINES THEN
+    Trace(Name, 'The module page of the HMI is full, increase MAX_PAGE_LINES', TraceLevel.Error);
+    RETURN;
+END_IF
+Unit.PageLineCount := Unit.PageLineCount + 1;
+Line := Unit.PageLineCount;
+Unit.PageLines[Line].Index    := Number - 1;        // the HMI counts the places from 0
+Unit.PageLines[Line].Used     := TRUE;
+Unit.PageLines[Line].Cylinder := Kind = DeviceType.Cylinder;
+Unit.PageLines[Line].Switch   := Kind = DeviceType.Motor OR Kind = DeviceType.Output;
+Unit.PageLines[Line].Axis     := Kind = DeviceType.Axis;
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="Block" Id="{c1bc66c4-a4c8-5906-8d18-1cd95b3c012a}">
       <Declaration><![CDATA[// The device must not be moved by hand now. Call it in Monitoring as long as that is so.
 METHOD Block
@@ -60,6 +93,15 @@ END_IF
 ManualEnabled := ManualAllowed(ModuleNumber := ModuleNumber, Reason => NotAllowedText);
 IF Number > 0 THEN
     ExchangeData(Hmi.Devices[Number]);
+    // ---- The first time: put it on the page of its module (the HMI knows the Kind now) ----
+    IF NOT OnPage THEN
+        OnPage := TRUE;
+        IF ModuleNumber = 0 THEN
+            AddPageLine(Unit := Hmi.Machine, Kind := Hmi.Devices[Number].Kind);
+        ELSIF ModuleNumber <= MAX_MODULES THEN
+            AddPageLine(Unit := Hmi.Modules[ModuleNumber], Kind := Hmi.Devices[Number].Kind);
+        END_IF
+    END_IF
 END_IF
 
 BlockedText := '';      // Block() has to be called again in the next scan

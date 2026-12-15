@@ -130,6 +130,33 @@
   <Target Name="Clean" DependsOnTargets="$(CleanDependsOn)" />
   <Target Name="ReBuild" DependsOnTargets="Clean; Build" />
   <ItemGroup>
+    <Content Include="ModuleConveyor.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleCupInfeed.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleDischarge.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleFillAdd.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleFillMain.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleFoilSeal.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleIndexer.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleLidPlace.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ModuleWeigh.content">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Viewer3D.content">
       <SubType>Content</SubType>
     </Content>
