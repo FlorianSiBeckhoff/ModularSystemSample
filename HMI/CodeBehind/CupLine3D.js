@@ -2,7 +2,7 @@
 // CupLine3D.js - the 3D view of the cup line (code-behind of Viewer3D.content)
 //
 // This is the only own JavaScript of the HMI. Everything else (texts, buttons, colours, messages) is
-// made with standard controls in Desktop.view and can be changed in the designer.
+// made with standard controls in Overview.content and can be changed in the designer.
 //
 // What it does:
 //   - shows the Blender model Imports/Models/cup-line.glb in the HtmlHost "Viewer3DHost"
@@ -13,7 +13,7 @@
 //   - click on a device:  writes its place in Hmi.Devices to %i%SelectedDevice%/i% (0 = first device)
 //                         and shows the status card (%i%CalloutVisibility%/i% = Visible)
 //   - hover over a part: shows only its name. The status is shown only after a click (status card)
-//   - keeps the status card (container "DeviceCard" in Desktop.view) next to the selected part
+//   - keeps the status card (container "DeviceCard" in Overview.content) next to the selected part
 //     and draws the thin line from the part to the card; it stays right of an open module page
 //   - tells the device panel which command buttons fit the device (%i%ShowCylinderCommands%/i% ...)
 //     and if a value is worth showing (%i%ShowCardValue%/i%: axes and analog values)
@@ -26,9 +26,9 @@
     'use strict';
 
     const HOST_ID = 'Viewer3DHost';
-    const CARD_ID = 'DeviceCard';                 // the status card, a Container in Desktop.view
+    const CARD_ID = 'DeviceCard';                 // the status card, a Container in Overview.content
     const PAGE_ID = 'ModulePageRegion';           // the page of a module (Module<Name>.content), left side
-    const KEEP_FREE = { top: 84, bottom: 112, side: 16 };   // top bar and dock stay visible
+    const KEEP_FREE = { top: 80, bottom: 104, side: 16 };   // the tabs and the fault bar stay visible
     // How much the 3D view may cost. Lower values make it lighter for the PC.
     const PERFORMANCE = {
         maxFps: 30,             // frames per second while something moves
@@ -42,7 +42,7 @@
     const fast = symbol => `%s%${symbol}|Interval=${PERFORMANCE.plcInterval}|SubscriptionGroup=CupLine3D%/s%`;
     const DEVICES_SYMBOL = fast('ADS.PLC1.Hmi.Devices'), ROWS_SYMBOL = fast('ADS.PLC1.Hmi.Rows');
     // highlight colours of the parts (they glow a little in this colour)
-    const HIGHLIGHT = { fault: ['#ef4949', 0.9], select: ['#7c3aed', 0.55], hover: ['#ffffff', 0.12] };
+    const HIGHLIGHT = { fault: ['#ef4949', 0.9], select: ['#2997ff', 0.55], hover: ['#ffffff', 0.12] };
     const MODEL_URL = 'Imports/Models/cup-line.glb';
 
     // ModuleId of the PLC (0 = machine) and where the module stands in the model (x in metres)
@@ -139,7 +139,7 @@
         stage.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
-        const background = new THREE.Color('#16171a');
+        const background = new THREE.Color('#272729');
         scene.background = background;
         scene.fog = new THREE.Fog(background, 11, 26);
         const pmrem = new THREE.PMREMGenerator(renderer);
@@ -455,7 +455,7 @@
         }
 
         // ------------------------------------------------------------------ status card next to the selected part
-        // The card is a normal Container of Desktop.view; only its Left and Top are set here.
+        // The card is a normal Container of Overview.content, on the same place as the 3D view; only its Left and Top are set here.
         const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         lines.setAttribute('class', 'cupline-lines');
         stage.appendChild(lines);
@@ -486,8 +486,8 @@
             x = clamp(x, left, r.width - w - KEEP_FREE.side);
             y = clamp(y, KEEP_FREE.top, r.height - h - KEEP_FREE.bottom);
             if (!cardAt || Math.abs(cardAt.x - x) > 0.5 || Math.abs(cardAt.y - y) > 0.5) {
-                card.setLeft(Math.round(x + r.left));
-                card.setTop(Math.round(y + r.top));
+                card.setLeft(Math.round(x));
+                card.setTop(Math.round(y));
                 cardAt = { x, y };
             }
             // the line from the part to the nearest edge of the card
@@ -495,7 +495,7 @@
             const ey = sy < y ? y + 18 : sy > y + h ? y + h - 18 : (sy < y + h / 2 ? y : y + h);
             lines.innerHTML = onScreen
                 ? `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>` +
-                  `<circle cx="${sx}" cy="${sy}" r="7" fill="rgba(139,92,246,.35)"/><circle cx="${sx}" cy="${sy}" r="3.5" fill="#fff"/>`
+                  `<circle cx="${sx}" cy="${sy}" r="7" fill="rgba(41,151,255,.45)"/><circle cx="${sx}" cy="${sy}" r="3.5" fill="#fff"/>`
                 : '';
         }
 
@@ -744,7 +744,7 @@
         const g = c.getContext('2d');
         const toPx = (x, z) => [(x + 1.3 + W / 2) / W * S, (z + W / 2) / W * S];
         const rg = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-        rg.addColorStop(0, '#5b5f65'); rg.addColorStop(0.45, '#44484d'); rg.addColorStop(1, '#1a1b1e');
+        rg.addColorStop(0, '#5b5f65'); rg.addColorStop(0.45, '#44484d'); rg.addColorStop(1, '#272729');
         g.fillStyle = rg;
         g.fillRect(0, 0, S, S);
         g.fillStyle = '#d9ac10';

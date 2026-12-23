@@ -93,15 +93,7 @@ END_FOR
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Dosing.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, Dosing.FaultText);
-END_IF
-
-IF NozzleLift.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, NozzleLift.FaultText);
-END_IF
-
-// No product: wait, and continue as soon as the hopper is filled
+        <ST><![CDATA[// No product: wait, and continue as soon as the hopper is filled
 IF HopperLow.On THEN
     Module.SuspendRequest := TRUE;
     RaiseEvent(Module, TC_EVENTS.MachineEvents.HopperEmpty);       // tells the operator why
@@ -124,10 +116,7 @@ END_IF
       <Declaration><![CDATA[METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[CloseValves();
-NozzleLift.Off();
-Dosing.Off();
-]]></ST>
+        <ST><![CDATA[;   // nothing of its own: the base switches all devices off]]></ST>
       </Implementation>
     </Method>
     <Method Name="WorkOnRow" Id="{5070bbb1-3466-55e4-9f28-5889cfc1e71a}" FolderPath="Station\">

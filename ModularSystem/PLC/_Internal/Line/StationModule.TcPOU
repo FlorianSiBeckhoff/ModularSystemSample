@@ -5,7 +5,7 @@
 // A station overrides only these methods:
 //   WorkOnRow    the sequence. It ends with:  Station.RowDone := TRUE;  SetStep(SequenceStep, 0);
 //   GoHome       everything out of the way. Returns TRUE when it is there
-//   SwitchOff    everything off, at once
+//   SwitchOff    what the base cannot know. All devices that are registered are switched off by the base
 //   IsClear      TRUE = no tool is in the way, the plate chain may move
 // Everything else is the same for all stations:
 //   Hold, Suspend   finish the row first, then wait
@@ -28,15 +28,6 @@ END_VAR
     </Implementation>
     <Folder Name="Station" Id="{3befdc55-a4f4-5d19-9bc1-1afd24bb480f}" />
     <Folder Name="States" Id="{fcb3979b-8737-533d-b5ae-5589476f8671}" />
-    <Method Name="Aborting" Id="{bb5725b3-35cf-5328-8869-f7ad033676e7}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Aborting : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[SwitchOff();
-Aborting := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Completing" Id="{eb0acdc5-fb02-5217-96bc-f50f17ebc6e0}" FolderPath="States\">
       <Declaration><![CDATA[// Go on until the machine is empty
 METHOD Completing : BOOL
@@ -44,26 +35,6 @@ METHOD Completing : BOOL
       <Implementation>
         <ST><![CDATA[RunSequence();
 Completing := Line.Empty AND Station.RowDone AND SequenceStep = 0;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Cyclic" Id="{ca59f1ef-82be-5ceb-b47d-1cd901dc4cd4}">
-      <Declaration><![CDATA[METHOD Cyclic
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF Id >= 1 AND Id <= MAX_MODULES THEN
-    Station REF= Line.Stations[Id];
-    Station.IsStation := TRUE;
-
-    StepTimer(IN := SequenceStep = LastStep, PT := T#1H);
-    LastStep := SequenceStep;
-END_IF
-
-SUPER^.Cyclic();
-
-IF Id >= 1 AND Id <= MAX_MODULES THEN
-    Station.Clear := IsClear();
-END_IF
 ]]></ST>
       </Implementation>
     </Method>
@@ -75,6 +46,23 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="Finish" Id="{17535413-e71c-488e-b79e-ea11c92eff45}">
+      <Declaration><![CDATA[// The sensors of the tools are up to date now
+METHOD FINAL Finish
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Station.Clear := IsClear();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FinishRow" Id="{1d4864e5-7c18-4c75-a574-632fb4899279}">
+      <Declaration><![CDATA[// Hold and Suspend: finish this row first. TRUE = the station may pause.
+METHOD FinishRow : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+FinishRow := Station.RowDone;]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="GoHome" Id="{738e4226-6663-5e4f-b1eb-af46384a5325}" FolderPath="Station\">
       <Declaration><![CDATA[METHOD GoHome : BOOL
 ]]></Declaration>
@@ -84,13 +72,10 @@ END_IF
       </Implementation>
     </Method>
     <Method Name="Holding" Id="{c86b6e19-0daf-5eda-a247-7846254db6d5}" FolderPath="States\">
-      <Declaration><![CDATA[// Finish this row first
-METHOD Holding : BOOL
+      <Declaration><![CDATA[METHOD Holding : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[RunSequence();
-Holding := Station.RowDone;
-]]></ST>
+        <ST><![CDATA[Holding := FinishRow();]]></ST>
       </Implementation>
     </Method>
     <Method Name="IsClear" Id="{fe9db1dc-9590-5189-8e9c-313ba8bf1ae2}" FolderPath="Station\">
@@ -99,6 +84,17 @@ Holding := Station.RowDone;
       <Implementation>
         <ST><![CDATA[IsClear := TRUE;
 ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Prepare" Id="{7c479ba0-8208-41fd-8ddf-8e096cb9ee17}">
+      <Declaration><![CDATA[METHOD FINAL Prepare
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Station REF= Line.Stations[Id];
+Station.IsStation := TRUE;
+
+StepTimer(IN := SequenceStep = LastStep, PT := T#1H);
+LastStep := SequenceStep;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Resetting" Id="{e170c693-0554-5e4a-81e5-7c013592736c}" FolderPath="States\">
@@ -135,21 +131,10 @@ END_IF
       </Implementation>
     </Method>
     <Method Name="Suspending" Id="{36498cc5-2ade-5b8b-ad57-40a42d9db22d}" FolderPath="States\">
-      <Declaration><![CDATA[// Finish this row first
-METHOD Suspending : BOOL
+      <Declaration><![CDATA[METHOD Suspending : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[RunSequence();
-Suspending := Station.RowDone;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="SwitchOff" Id="{75d4a4c1-0df4-5c7f-ad7f-258ae218b8d3}" FolderPath="Station\">
-      <Declaration><![CDATA[METHOD SwitchOff
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[;
-]]></ST>
+        <ST><![CDATA[Suspending := FinishRow();]]></ST>
       </Implementation>
     </Method>
     <Method Name="WorkOnRow" Id="{1574b33d-9f4e-5db1-a53a-c5e3b910f476}" FolderPath="Station\">

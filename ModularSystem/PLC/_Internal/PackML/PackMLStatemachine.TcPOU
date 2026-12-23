@@ -27,6 +27,14 @@ Unit.HoldRequest     := FALSE;
 Unit.SuspendRequest  := FALSE;
 Unit.CompleteRequest := FALSE;
 
+// The same for the message: RaiseEvent sets it again as long as the event is active
+IF Unit.MessageEvent > 0 THEN
+    Unit.Message := EventData.Slots[Unit.MessageEvent].Text;
+ELSE
+    Unit.Message := '';
+END_IF
+Unit.MessageEvent := 0;
+
 // ---- 2. Mode ----
 IF Unit.Mode = 0 THEN
     // Start-up: begin in Production
@@ -111,7 +119,7 @@ IF Unit.State <> LastState THEN
         Unit.FaultText  := '';
         Unit.FaultEvent := 0;
         Unit.Critical   := FALSE;
-        ClearEvents(Unit.Name);
+        ClearEvents(Unit.Id);
     END_IF
 END_IF
 

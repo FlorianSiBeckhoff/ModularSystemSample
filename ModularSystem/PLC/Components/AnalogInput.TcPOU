@@ -21,13 +21,11 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="HMI" Id="{01bbe9e6-8e4e-571c-a5ff-2b067efc96ac}" />
-    <Method Name="Cyclic" Id="{678ccbc7-f5e0-50f0-b25b-da6b29749c48}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Logic" Id="{51045ef1-7012-45c0-8cf8-0123e54ad5a1}">
+      <Declaration><![CDATA[METHOD Logic
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-Value := INT_TO_LREAL(Raw) * Factor + Offset;
-]]></ST>
+        <ST><![CDATA[Value := INT_TO_LREAL(Raw) * Factor + Offset;]]></ST>
       </Implementation>
     </Method>
     <Method Name="UpdatePanel" Id="{c79934aa-746f-576d-bec7-9e7f7add7b4f}" FolderPath="HMI\">

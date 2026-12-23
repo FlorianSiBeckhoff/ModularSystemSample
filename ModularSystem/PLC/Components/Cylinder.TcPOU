@@ -6,10 +6,10 @@
 // How to use it in a module:
 //   Declaration:  Stopper : Cylinder := (Name := 'Stopper', MoveTimeout := T#2S);
 //   Initialize:   Register(Stopper);
-//   Monitoring:   IF Stopper.Fault THEN RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Stopper.FaultText); END_IF
 //   Resetting:    Resetting := Stopper.Retract();      // done when the sensor confirms it
-//   Aborting:     Stopper.Off();                       // also ends the monitoring, so the fault can be cleared
-FUNCTION_BLOCK Cylinder EXTENDS Device
+// Nothing else is needed for faults and switching off: the module raises the event CylinderFault
+// and calls Off at Abort, Stop and Complete. Off also ends the monitoring, so the fault can be cleared.
+FUNCTION_BLOCK Cylinder EXTENDS Device IMPLEMENTS MachineComponent
 VAR_INPUT
     MoveTimeout      : TIME := T#2S;                // longest time for one movement
 END_VAR
@@ -46,13 +46,27 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="HMI" Id="{86d07a2a-fc12-5e24-955f-cb163a9ade71}" />
-    <Method Name="Cyclic" Id="{5fbbc494-8dc3-4f79-a53e-d366c5f8e510}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Extend" Id="{ab2dff86-2631-49ad-a6ef-e140480d4525}">
+      <Declaration><![CDATA[// Moves out. Returns TRUE when the sensor confirms the position.
+METHOD Extend : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
+        <ST><![CDATA[IF NOT ExtendCommand THEN
+    ExtendCommand  := TRUE;
+    RetractCommand := FALSE;
+    Reached        := FALSE;
+    MoveTimer(IN := FALSE);     // new movement, new time
+END_IF
 
-// ======== 1. Valves ========
+Extend := ExtendedSensor AND NOT RetractedSensor;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Logic" Id="{5e165cc3-008e-4289-a7d1-bce259b83a68}">
+      <Declaration><![CDATA[METHOD Logic
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// ======== 1. Valves ========
 ExtendValve  := ExtendCommand;
 RetractValve := RetractCommand;
 
@@ -98,24 +112,7 @@ ELSIF MoveTimer.Q THEN
     END_IF
 END_IF
 
-Fault := FaultText <> '';
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Extend" Id="{ab2dff86-2631-49ad-a6ef-e140480d4525}">
-      <Declaration><![CDATA[// Moves out. Returns TRUE when the sensor confirms the position.
-METHOD Extend : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF NOT ExtendCommand THEN
-    ExtendCommand  := TRUE;
-    RetractCommand := FALSE;
-    Reached        := FALSE;
-    MoveTimer(IN := FALSE);     // new movement, new time
-END_IF
-
-Extend := ExtendedSensor AND NOT RetractedSensor;
-]]></ST>
+Fault := FaultText <> '';]]></ST>
       </Implementation>
     </Method>
     <Method Name="ManualOperation" Id="{3e1788c9-4fba-574b-b251-c9e7c21f9b64}" FolderPath="HMI\">
@@ -150,6 +147,19 @@ METHOD Off
 RetractCommand := FALSE;
 Reached        := FALSE;
 ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReadFault" Id="{a5c18873-92f5-4f94-90c7-76251376833c}">
+      <Declaration><![CDATA[METHOD ReadFault : BOOL
+VAR_OUTPUT
+    Event  : TcEventEntry;
+    Detail : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ReadFault := Fault;
+Event     := TC_EVENTS.MachineEvents.CylinderFault;
+Detail    := FaultText;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Retract" Id="{1324c6eb-c0f5-46e2-a287-2d88d5074911}">

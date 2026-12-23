@@ -127,12 +127,11 @@ VAR
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Separator.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Separator.FaultText);
-END_IF
-
-IF Lifter.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, Lifter.FaultText);
+        <ST><![CDATA[// Again and again a cup is missing: the operator has to look.
+// This event goes first: the first event of a module is the reason that the HMI shows for the pause
+IF MissedRows >= MAX_MISSED THEN
+    RaiseEvent(Module, TC_EVENTS.MachineEvents.CupMissing);
+    Module.HoldRequest := TRUE;
 END_IF
 
 FOR i := 1 TO CUPS_PER_ROW DO
@@ -140,12 +139,6 @@ FOR i := 1 TO CUPS_PER_ROW DO
         RaiseEvent(Module, TC_EVENTS.MachineEvents.CupsLow);
     END_IF
 END_FOR
-
-// Again and again a cup is missing: the operator has to look
-IF MissedRows >= MAX_MISSED THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CupMissing);
-    Module.HoldRequest := TRUE;
-END_IF
 
 IF Line.ChainMoving THEN
     Lifter.Block('The plate chain is moving');
@@ -166,10 +159,7 @@ Starting   := TRUE;
       <Declaration><![CDATA[METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Vacuum.On := FALSE;
-Lifter.Off();
-Separator.Off();
-]]></ST>
+        <ST><![CDATA[;   // nothing of its own: the base switches all devices off]]></ST>
       </Implementation>
     </Method>
     <Method Name="Unholding" Id="{c58de296-dee6-5567-9f77-b809fb929055}" FolderPath="States\">

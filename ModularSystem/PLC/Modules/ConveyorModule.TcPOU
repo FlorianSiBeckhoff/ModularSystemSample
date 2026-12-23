@@ -18,34 +18,12 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="States" Id="{45144941-0c9a-5509-b407-995a6f6ec99e}" />
-    <Method Name="Aborting" Id="{f7031dd9-be5a-50e3-822e-b3c2b187b560}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Aborting : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[ConveyorBelt.Run := FALSE;
-Aborting := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Completing" Id="{aad052ee-0761-5793-a14e-36c4e27c1b77}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Completing : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[// Let the last cups run out
-IF RunEmptyTimer.Q THEN
-    ConveyorBelt.Run := FALSE;
-    Completing := TRUE;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Holding" Id="{31740d14-2e35-57da-b8f3-f48d74f7fc6e}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Holding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[ConveyorBelt.Run := FALSE;
-Holding := TRUE;
-]]></ST>
+        <ST><![CDATA[// Let the last cups run out. As soon as this returns TRUE, the base switches everything off
+Completing := RunEmptyTimer.Q;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Initialize" Id="{9574d31d-1a2d-5135-be43-960afd45345f}">
@@ -61,11 +39,7 @@ Register(ConveyorFull);
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF ConveyorBelt.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.BeltOverload);      // Error: aborts only this module
-END_IF
-
-// The cups do not move on: wait, and continue as soon as there is room
+        <ST><![CDATA[// The cups do not move on: wait, and continue as soon as there is room
 FullTimer(IN := ConveyorFull.On, PT := T#1S);
 IF FullTimer.Q THEN
     Module.SuspendRequest := TRUE;
@@ -78,6 +52,23 @@ RunEmptyTimer(IN := Module.State = E_PMLState.Completing AND Line.Empty, PT := T
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="Pause" Id="{f8f068f7-21ce-4b49-8cf5-e94bad177e40}">
+      <Declaration><![CDATA[// Hold and Suspend
+METHOD Pause
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ConveyorBelt.Run := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resume" Id="{0d579332-e318-407c-ba0f-cdfc34c29ee0}">
+      <Declaration><![CDATA[// Continue after Hold and Suspend
+METHOD Resume : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ConveyorBelt.Run := TRUE;
+Resume := ConveyorBelt.Running;]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="Starting" Id="{41cae911-88e1-53d8-8cbb-49dd7a998824}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Starting : BOOL
 ]]></Declaration>
@@ -87,40 +78,12 @@ Starting := ConveyorBelt.Running;
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Stopping" Id="{8986d651-60da-569e-b68b-707de777e39a}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Stopping : BOOL
+    <Method Name="SwitchOff" Id="{5dfff017-27df-4c92-b846-16b25967e991}">
+      <Declaration><![CDATA[// Abort, Stop, and at the end of Completing
+METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[ConveyorBelt.Run := FALSE;
-Stopping := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Suspending" Id="{a2794078-d6ff-5720-a40f-6043b8a1fe59}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Suspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[ConveyorBelt.Run := FALSE;
-Suspending := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Unholding" Id="{cbdeaa8c-79ff-5445-84fc-26cb1f3f42be}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Unholding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[ConveyorBelt.Run := TRUE;
-Unholding := ConveyorBelt.Running;
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Unsuspending" Id="{36ac92ab-d6be-529c-b87b-8ac49bb0db4f}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Unsuspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[ConveyorBelt.Run := TRUE;
-Unsuspending := ConveyorBelt.Running;
-]]></ST>
+        <ST><![CDATA[;   // nothing of its own: the base switches all devices off]]></ST>
       </Implementation>
     </Method>
   </POU>

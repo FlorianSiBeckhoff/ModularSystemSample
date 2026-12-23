@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="MachineComponent" Id="{aa1fc611-9536-429a-bd2d-edb94afc80f9}">
+    <Declaration><![CDATA[// What every component with outputs or faults offers (Belt, Cylinder, ...).
+// A module does this for all components that are registered to it:
+//   - a fault is raised as an event of the module,
+//   - the component is switched off together with the module (Aborting, Stopping, Completing).
+// Pause and Resume are not automatic: the module decides, e.g. a clamp may have to stay closed.
+INTERFACE MachineComponent EXTENDS CyclicObject
+]]></Declaration>
+    <Method Name="Off" Id="{37747995-59e8-4317-a8dc-0698a293f88d}">
+      <Declaration><![CDATA[// Switches all outputs of the component off.
+METHOD Off]]></Declaration>
+    </Method>
+    <Method Name="ReadFault" Id="{ce1a8e09-ee7d-400d-b611-0255718d40a9}">
+      <Declaration><![CDATA[
+// TRUE = the component has a fault. Event is the event to raise, Detail its extra text.
+METHOD ReadFault : BOOL
+VAR_OUTPUT
+    Event  : TcEventEntry;
+    Detail : STRING(120);
+END_VAR]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

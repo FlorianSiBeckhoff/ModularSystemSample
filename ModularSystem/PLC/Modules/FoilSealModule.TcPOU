@@ -73,15 +73,7 @@ Register(FoilEmpty);
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF FoilFeed.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, FoilFeed.FaultText);
-END_IF
-
-IF SealHead.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, SealHead.FaultText);
-END_IF
-
-UseFoil := Line.Recipe.Seal = SealType.Foil OR Line.Recipe.Seal = SealType.FoilAndLid;
+        <ST><![CDATA[UseFoil := Line.Recipe.Seal = SealType.Foil OR Line.Recipe.Seal = SealType.FoilAndLid;
 
 // No foil: the operator has to put in a new roll
 IF FoilEmpty.On AND UseFoil THEN
@@ -122,14 +114,11 @@ Starting  := HeadIsHot OR NOT UseFoil;
       </Implementation>
     </Method>
     <Method Name="SwitchOff" Id="{0a5a1c9a-b576-5d5a-a515-0f5e645dc355}" FolderPath="Station\">
-      <Declaration><![CDATA[METHOD SwitchOff
+      <Declaration><![CDATA[// The base switches the devices off. Without this line Monitoring would switch the heater on again
+METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[HeatingOn := FALSE;
-Heater.On := FALSE;
-SealHead.Off();
-FoilFeed.Off();
-]]></ST>
+        <ST><![CDATA[HeatingOn := FALSE;]]></ST>
       </Implementation>
     </Method>
     <Method Name="WorkOnRow" Id="{9e1154c4-3c85-5dcd-b6d8-a27921c631cc}" FolderPath="Station\">

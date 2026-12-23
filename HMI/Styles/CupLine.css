@@ -1,81 +1,76 @@
-/* Cup line HMI - only what the control attributes cannot do.
-   Colours, sizes and corner radius of the controls are attributes in Desktop.view.
-   TcHMI writes a class name "glass" from the attribute Class Names as "tchmi-class-glass". */
+/* Cup line HMI - the parts that only the cup line needs. The general classes (card, pill, chip, caption ...)
+   and the colours (--hmi-...) are at the end of Themes/Base/BaseStyle.css. Same rules, see "Apple - DESIGN.md":
+   blue only for things that can be pressed, green, amber and red only for states.
+   TwinCAT HMI writes a class name "panel" from the attribute Class Names as "tchmi-class-panel". */
 
-/* the page behind the 3D view */
-#Desktop {
-    background: #16171a;
+/* ---- White panels over the 3D model: status card, device panel, module page ---- */
+.tchmi-class-panel {
+    background: var(--hmi-canvas);
+    box-shadow: inset 0 0 0 1px var(--hmi-hairline);   /* the thin line; a border would add to the height */
+    border-radius: 18px;
 }
+/* on a small screen the panel ends at the bottom and can be scrolled */
+.tchmi-class-panel-scroll { max-height: 100%; overflow-x: hidden; overflow-y: auto; }
 
-/* the system font, like the draft (Segoe UI on Windows, SF Pro on Apple) */
-#Desktop .tchmi-control,
-#Desktop .tchmi-control * {
-    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    letter-spacing: -0.01em;
-}
+/* ---- Inside a panel ---- */
+.tchmi-class-row.tchmi-class-row { background: var(--hmi-parchment); border-radius: 11px; }
+.tchmi-class-row.tchmi-class-row-fault { background: #fdecec; }
+.tchmi-class-kind.tchmi-class-kind { border-radius: 11px; }
+.tchmi-class-link.tchmi-class-link { font: 400 14px/1.43 var(--hmi-font); letter-spacing: -0.224px; color: var(--hmi-primary); }
+.tchmi-class-state-good.tchmi-class-state-good { background: #51d777; color: var(--hmi-ink); }
+.tchmi-class-field.tchmi-class-field { border: 1px solid var(--hmi-hairline); border-radius: 9999px; box-sizing: border-box; background: var(--hmi-canvas); font: 400 17px/1 var(--hmi-font); }
 
-/* Class Names "glass": frosted glass panel (the colour is the Background Color of the container).
-   The blur is drawn again for every frame of the 3D view behind it: keep it small. */
-.tchmi-class-glass {
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border: 0.5px solid rgba(255, 255, 255, 0.13);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-/* Class Names "pill", "round", "chip": buttons that react like the draft */
-.tchmi-class-pill,
-.tchmi-class-round,
-.tchmi-class-chip {
-    transition: transform 0.12s ease, filter 0.15s ease, opacity 0.2s ease;
-}
-.tchmi-class-pill:active:not(.tchmi-control-disabled),
-.tchmi-class-round:active:not(.tchmi-control-disabled) {
-    transform: scale(0.96);
-}
-.tchmi-class-pill:hover:not(.tchmi-control-disabled),
-.tchmi-class-round:hover:not(.tchmi-control-disabled) {
-    filter: brightness(1.18);
-}
-.tchmi-class-round:hover:not(.tchmi-control-disabled),
-.tchmi-class-chip:hover {
-    background-color: rgba(120, 120, 128, 0.14) !important;
-}
-/* buttons that cannot be pressed now */
-.tchmi-class-pill.tchmi-control-disabled,
-.tchmi-class-round.tchmi-control-disabled {
-    opacity: 0.32;
-}
-/* the guard button is light while the guard is shown */
-.tchmi-class-round.tchmi-toggle-button-active,
-.tchmi-class-round[data-tchmi-toggle-state="Active"] {
-    background-color: rgba(255, 255, 255, 0.16) !important;
+/* two buttons side by side, the white part shows which one is active */
+.tchmi-class-segment.tchmi-class-segment { background: #e0e0e5; border-radius: 9999px; }
+.tchmi-class-thumb.tchmi-class-thumb { border-radius: 9999px; }
+.tchmi-class-segment-button.tchmi-class-segment-button, .tchmi-class-segment-button.tchmi-class-segment-button.down {
+    background: transparent; border: 0; box-shadow: none; border-radius: 9999px;
+    font: 400 17px/1 var(--hmi-font); letter-spacing: -0.374px; color: var(--hmi-ink);
 }
 
-/* Class Names "passthrough": texts on top of a button; the click goes to the button */
-.tchmi-class-passthrough {
-    pointer-events: none;
+/* ---- Tabs of the modules, over the 3D model ---- */
+.tchmi-class-floating-bar {
+    background: rgba(245, 245, 247, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-radius: 9999px;
 }
+.tchmi-class-tabs { max-width: calc(100% - 160px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tchmi-class-tab.tchmi-class-tab, .tchmi-class-tab.tchmi-class-tab.down {
+    background: transparent; border: 0; box-shadow: none; border-radius: 9999px; box-sizing: border-box;
+    padding-left: 16px; min-width: 0;
+    font: 400 14px/1 var(--hmi-font); letter-spacing: -0.224px; color: var(--hmi-ink);
+}
+.tchmi-class-tab.tab-selected.tab-selected { background: var(--hmi-canvas); font-weight: 600; }
+.tchmi-class-dot.tchmi-class-dot { border-radius: 50%; }
 
-/* Class Names "click-through": a region over the 3D view (ModulePageRegion). Only its glass panel takes
-   the clicks; where the panel ends, the 3D view below can be clicked and turned. */
-.tchmi-class-click-through {
-    pointer-events: none;
+/* ---- Round buttons with an icon ---- */
+.tchmi-class-round.tchmi-class-round {
+    background: rgba(210, 210, 215, 0.64); border: 0; box-shadow: none; border-radius: 50%; min-width: 0;
+    flex: 0 0 auto; transition: transform 0.1s, opacity 0.2s;
 }
-.tchmi-class-click-through .tchmi-class-glass {
-    pointer-events: auto;
-}
+.tchmi-class-round.down.down { transform: scale(0.95); }
+.tchmi-class-round.tchmi-toggle-button-active.tchmi-toggle-button-active,
+.tchmi-class-round[data-tchmi-toggle-state="Active"][data-tchmi-toggle-state="Active"] { background: var(--hmi-canvas); }
 
-/* ------------------------------------------------------------------ the 3D view in Viewer3D.content */
+.tchmi-class-segment-button.tchmi-control-disabled, .tchmi-class-round.tchmi-control-disabled { opacity: 0.4; }
+.tchmi-class-segment-button::after, .tchmi-class-round::after, .tchmi-class-tab::after { background: transparent !important; }
+
+/* ---- Clicks ---- */
+/* "passthrough": texts on top of something that can be pressed; the click goes to what is below */
+.tchmi-class-passthrough { pointer-events: none; }
+/* "click-through": a region over the 3D model (ModulePageRegion). Only its panel takes the clicks;
+   where the panel ends, the model below can be clicked and turned. */
+.tchmi-class-click-through, .tchmi-class-click-through .TcHmi_Controls_System_TcHmiContent { pointer-events: none; }
+.tchmi-class-click-through .tchmi-class-panel { pointer-events: auto; }
+
+/* ---- The 3D model in Viewer3D.content ---- */
 .cupline-stage {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #16171a;
+    background: var(--hmi-tile-dark);
 }
-.cupline-stage.hover {
-    cursor: pointer;
-}
+.cupline-stage.hover { cursor: pointer; }
 .cupline-canvas {
     display: block;
     width: 100%;
@@ -95,12 +90,12 @@
     position: absolute;
     left: 0;
     top: 0;
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: rgba(34, 34, 37, 0.80);
-    border: 0.5px solid rgba(255, 255, 255, 0.13);
-    color: #f5f5f7;
-    font: 600 13px/1.2 "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: var(--hmi-canvas);
+    color: var(--hmi-ink);
+    font: 400 14px/1.29 var(--hmi-font);
+    letter-spacing: -0.224px;
     pointer-events: none;
     white-space: nowrap;
 }

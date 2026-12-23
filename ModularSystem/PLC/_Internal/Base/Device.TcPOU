@@ -3,10 +3,11 @@
   <POU Name="Device" Id="{698e4cd7-b3aa-5493-a429-cd2af9a1eb66}" SpecialFunc="None">
     <Declaration><![CDATA[// Base of all devices: cylinders, axes, motors, valves, sensors.
 // It connects the device with the HMI (status panel, manual mode). A new kind of device overrides:
-//   Cyclic            first line: SUPER^.Cyclic();
+//   Logic             its own code, is called in every scan
 //   UpdatePanel       what the status panel shows
 //   ManualOperation   what the buttons do         (not for sensors)
 //   ManualEnd         the manual mode is over: stop whatever is still switched on
+// A device with outputs or faults is a MachineComponent too: it has the methods Off and ReadFault.
 FUNCTION_BLOCK ABSTRACT Device EXTENDS ComponentBase
 VAR_INPUT
     Name          : STRING(40);         // is shown to the operator
@@ -73,41 +74,6 @@ END_VAR
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Cyclic" Id="{4bc27890-59cf-565a-ba09-aec7bc6dc6f0}">
-      <Declaration><![CDATA[METHOD Cyclic
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-
-// ---- The first time: take the next free place in the list of the HMI ----
-IF Number = 0 THEN
-    IF Hmi.DeviceCount < MAX_DEVICES THEN
-        Hmi.DeviceCount := Hmi.DeviceCount + 1;
-        Number          := Hmi.DeviceCount;
-    ELSE
-        Number := -1;
-        Trace(Name, 'The list of devices is full, increase MAX_DEVICES', TraceLevel.Error);
-    END_IF
-END_IF
-
-ManualEnabled := ManualAllowed(ModuleNumber := ModuleNumber, Reason => NotAllowedText);
-IF Number > 0 THEN
-    ExchangeData(Hmi.Devices[Number]);
-    // ---- The first time: put it on the page of its module (the HMI knows the Kind now) ----
-    IF NOT OnPage THEN
-        OnPage := TRUE;
-        IF ModuleNumber = 0 THEN
-            AddPageLine(Unit := Hmi.Machine, Kind := Hmi.Devices[Number].Kind);
-        ELSIF ModuleNumber <= MAX_MODULES THEN
-            AddPageLine(Unit := Hmi.Modules[ModuleNumber], Kind := Hmi.Devices[Number].Kind);
-        END_IF
-    END_IF
-END_IF
-
-BlockedText := '';      // Block() has to be called again in the next scan
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="ExchangeData" Id="{d8079d98-5351-5a64-a2cd-44d63d4ca094}">
       <Declaration><![CDATA[METHOD ExchangeData
 VAR_IN_OUT
@@ -165,6 +131,39 @@ END_VAR
       <Implementation>
         <ST><![CDATA[;
 ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Prepare" Id="{7335869c-876e-4029-b368-f481d476782c}">
+      <Declaration><![CDATA[// Connects the device with the HMI, before its own code is called.
+METHOD FINAL Prepare
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// ---- The first time: take the next free place in the list of the HMI ----
+IF Number = 0 THEN
+    IF Hmi.DeviceCount < MAX_DEVICES THEN
+        Hmi.DeviceCount := Hmi.DeviceCount + 1;
+        Number          := Hmi.DeviceCount;
+    ELSE
+        Number := -1;
+        Trace(Name, 'The list of devices is full, increase MAX_DEVICES', TraceLevel.Error);
+    END_IF
+END_IF
+
+ManualEnabled := ManualAllowed(ModuleNumber := ModuleNumber, Reason => NotAllowedText);
+IF Number > 0 THEN
+    ExchangeData(Hmi.Devices[Number]);
+    // ---- The first time: put it on the page of its module (the HMI knows the Kind now) ----
+    IF NOT OnPage THEN
+        OnPage := TRUE;
+        IF ModuleNumber = 0 THEN
+            AddPageLine(Unit := Hmi.Machine, Kind := Hmi.Devices[Number].Kind);
+        ELSIF ModuleNumber <= MAX_MODULES THEN
+            AddPageLine(Unit := Hmi.Modules[ModuleNumber], Kind := Hmi.Devices[Number].Kind);
+        END_IF
+    END_IF
+END_IF
+
+BlockedText := '';      // Block() has to be called again in the next scan]]></ST>
       </Implementation>
     </Method>
     <Method Name="UpdatePanel" Id="{3b410d20-33a3-5e20-8f38-368abb032825}">

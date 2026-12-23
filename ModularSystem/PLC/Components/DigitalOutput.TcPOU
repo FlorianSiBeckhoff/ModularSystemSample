@@ -3,9 +3,10 @@
   <POU Name="DigitalOutput" Id="{928670b1-16c5-52fe-8742-27659c4b6a92}" SpecialFunc="None">
     <Declaration><![CDATA[// One output: a valve, a heater, a lamp.
 // How to use it in a module:   FillValve.On := TRUE;
-FUNCTION_BLOCK DigitalOutput EXTENDS Device
+FUNCTION_BLOCK DigitalOutput EXTENDS Device IMPLEMENTS MachineComponent
 VAR_INPUT
-    On     : BOOL;
+    On         : BOOL;
+    KeepAtStop : BOOL;      // TRUE = stays as it is at Abort, Stop and Complete, e.g. a gripper that holds a part
 END_VAR
 VAR
     Output AT %Q* : BOOL;
@@ -16,13 +17,11 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="HMI" Id="{324ea7e6-4195-5f9b-a8ca-f435e83aa899}" />
-    <Method Name="Cyclic" Id="{e5e8f107-bc53-5b86-9dd6-698f34dfd85b}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Logic" Id="{9fc434b1-e7bb-4ca2-b981-531d6a2e82d1}">
+      <Declaration><![CDATA[METHOD Logic
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-Output := On;
-]]></ST>
+        <ST><![CDATA[Output := On;]]></ST>
       </Implementation>
     </Method>
     <Method Name="ManualEnd" Id="{72ff573f-36d7-5962-8ac5-ee9895895af3}" FolderPath="HMI\">
@@ -51,6 +50,27 @@ END_VAR
         On := FALSE;
 END_CASE
 ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Off" Id="{930ed724-645e-48e9-8122-40fd0025fd0d}">
+      <Declaration><![CDATA[// Is called by the module at Abort, Stop and Complete.
+METHOD Off
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT KeepAtStop THEN
+    On := FALSE;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReadFault" Id="{74dbbf4e-ac8a-4634-9a03-c95f754ba89a}">
+      <Declaration><![CDATA[METHOD ReadFault : BOOL
+VAR_OUTPUT
+    Event  : TcEventEntry;
+    Detail : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ReadFault := FALSE;     // an output has no fault]]></ST>
       </Implementation>
     </Method>
     <Method Name="UpdatePanel" Id="{7b708e33-fd52-5ec8-8b08-fe0f4be3ef99}" FolderPath="HMI\">

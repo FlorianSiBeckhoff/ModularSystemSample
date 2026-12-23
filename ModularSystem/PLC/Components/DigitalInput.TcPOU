@@ -16,13 +16,11 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="HMI" Id="{074ec868-8119-5063-8283-2871bda5c14e}" />
-    <Method Name="Cyclic" Id="{dda87970-e163-59be-9a9e-64a3a61a662a}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Logic" Id="{5b726c03-2018-4b83-b59e-9de90a66c070}">
+      <Declaration><![CDATA[METHOD Logic
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-On := Signal;
-]]></ST>
+        <ST><![CDATA[On := Signal;]]></ST>
       </Implementation>
     </Method>
     <Method Name="UpdatePanel" Id="{a7f6d9e7-ec9a-57ce-865d-ceff2052e9d1}" FolderPath="HMI\">

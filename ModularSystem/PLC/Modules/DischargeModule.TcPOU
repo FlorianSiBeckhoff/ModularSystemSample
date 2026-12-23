@@ -50,6 +50,15 @@ END_FOR
 ]]></ST>
       </Implementation>
     </Method>
+    <Method Name="FinishRow" Id="{e907c9e3-2c68-452f-b862-d5b89b1a8cce}">
+      <Declaration><![CDATA[// Finish this row first. But if the conveyor stands still already, the cups have to wait in the gripper.
+METHOD FinishRow : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RunSequence();
+FinishRow := Station.RowDone OR (SequenceStep = 60 AND NOT Line.ConveyorReady);]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="GoHome" Id="{946ea5b4-15e9-534e-a987-b14a33624908}" FolderPath="Station\">
       <Declaration><![CDATA[METHOD GoHome : BOOL
 VAR
@@ -75,16 +84,6 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Holding" Id="{6a854cf9-47aa-42ec-a94b-2111a5a0f542}">
-      <Declaration><![CDATA[// Finish this row first. But if the conveyor stands still already, the cups have to wait in the gripper.
-METHOD Holding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[RunSequence();
-Holding := Station.RowDone OR (SequenceStep = 60 AND NOT Line.ConveyorReady);
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Initialize" Id="{965fdb7f-4915-5186-9aeb-9df6ae512616}">
       <Declaration><![CDATA[METHOD Initialize
 VAR
@@ -98,6 +97,7 @@ Register(GripperLift);
 FOR i := 1 TO CUPS_PER_ROW DO
     Gripper[i].Name := 'Gripper';
     Gripper[i].Cup  := i;
+    Gripper[i].KeepAtStop := TRUE;      // so that no cup falls down
     Register(Gripper[i]);
 
     CupInGripper[i].Name := 'Cup in the gripper';
@@ -119,15 +119,7 @@ END_FOR
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Transfer.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.AxisFault, Transfer.FaultText);
-END_IF
-
-IF GripperLift.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, GripperLift.FaultText);
-END_IF
-
-// The batch is finished
+        <ST><![CDATA[// The batch is finished
 IF Line.Recipe.BatchSize > 0 AND Line.GoodCups >= Line.Recipe.BatchSize THEN
     Module.CompleteRequest := TRUE;
 END_IF
@@ -169,24 +161,11 @@ Resetting := GoHome();
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Suspending" Id="{68e601fc-322a-457f-b8a0-64c0b89252da}">
-      <Declaration><![CDATA[// Like Holding
-METHOD Suspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[RunSequence();
-Suspending := Station.RowDone OR (SequenceStep = 60 AND NOT Line.ConveyorReady);
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="SwitchOff" Id="{833e41fd-5ac0-5d4d-8c3f-ed004425d410}" FolderPath="Station\">
-      <Declaration><![CDATA[// The grippers stay as they are, so that no cup falls down
-METHOD SwitchOff
+      <Declaration><![CDATA[METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[GripperLift.Off();
-Transfer.Off();
-]]></ST>
+        <ST><![CDATA[;   // nothing of its own: the base switches the devices off. The grippers stay as they are, see KeepAtStop]]></ST>
       </Implementation>
     </Method>
     <Method Name="WorkOnRow" Id="{6e745439-737d-53f8-ad23-03081be65c14}" FolderPath="Station\">

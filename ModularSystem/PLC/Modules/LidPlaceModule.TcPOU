@@ -89,15 +89,7 @@ VAR
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF LidSeparator.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, LidSeparator.FaultText);
-END_IF
-
-IF LidPress.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, LidPress.FaultText);
-END_IF
-
-UseLid := Line.Recipe.Seal = SealType.Lid OR Line.Recipe.Seal = SealType.FoilAndLid;
+        <ST><![CDATA[UseLid := Line.Recipe.Seal = SealType.Lid OR Line.Recipe.Seal = SealType.FoilAndLid;
 
 FOR i := 1 TO CUPS_PER_ROW DO
     IF StackLow[i].On AND UseLid THEN
@@ -115,9 +107,7 @@ END_IF
       <Declaration><![CDATA[METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[LidSeparator.Off();
-LidPress.Off();
-]]></ST>
+        <ST><![CDATA[;   // nothing of its own: the base switches all devices off]]></ST>
       </Implementation>
     </Method>
     <Method Name="WorkOnRow" Id="{25743b82-9af2-569a-817e-333066da6169}" FolderPath="Station\">

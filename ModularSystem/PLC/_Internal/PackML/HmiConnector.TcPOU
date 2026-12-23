@@ -64,12 +64,19 @@ Panel.CurrentMode     := Unit.Mode;
 Panel.CurrentState    := Unit.State;
 Panel.Fault           := Unit.Fault;
 Panel.FaultText       := Unit.FaultText;
+Panel.Message         := Unit.Message;
 Panel.LeftOut         := Unit.LeftOut;
 Panel.Resetted        := Unit.State = E_PMLState.Idle;
 Panel.Started         := Unit.State = E_PMLState.Execute;
 Panel.Stopped         := Unit.State = E_PMLState.Stopped;
 Panel.StartPermissive := Enabled AND Unit.State = E_PMLState.Idle;
-Panel.StopPermissive  := Enabled AND Unit.State <> E_PMLState.Aborted;
+// Stop button: the same states as in AvailableCommands. In Stopped it stays active, there it sends Abort.
+Panel.StopPermissive  := Enabled
+                     AND Unit.State <> E_PMLState.Undefined
+                     AND Unit.State <> E_PMLState.Aborting
+                     AND Unit.State <> E_PMLState.Aborted
+                     AND Unit.State <> E_PMLState.Clearing
+                     AND Unit.State <> E_PMLState.Stopping;
 Panel.ResetPermissive := Enabled AND (Unit.State = E_PMLState.Aborted OR Unit.State = E_PMLState.Stopped OR Unit.State = E_PMLState.Completed);
 Panel.ModePermissive  := Enabled AND (Unit.State = E_PMLState.Stopped OR Unit.State = E_PMLState.Aborted);
 

@@ -2,7 +2,7 @@
 <TcPlcObject Version="1.1.0.1">
   <POU Name="Belt" Id="{bf70d11d-0953-4e5f-a296-bebbf4d9fe41}" SpecialFunc="None">
     <Declaration><![CDATA[// A belt with one motor. Can be used by every module.
-FUNCTION_BLOCK Belt EXTENDS Device
+FUNCTION_BLOCK Belt EXTENDS Device IMPLEMENTS MachineComponent
 VAR_INPUT
     Run        : BOOL;          // TRUE = switch the belt on
 END_VAR
@@ -20,13 +20,11 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="HMI" Id="{23cad367-b998-5431-8010-72cd51bf4075}" />
-    <Method Name="Cyclic" Id="{b5eabc3b-a509-4dc2-ac41-c79e69015847}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Logic" Id="{81403f1a-164e-4cd4-b29f-208c73e1fe62}">
+      <Declaration><![CDATA[METHOD Logic
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-
-Fault := Overload;
+        <ST><![CDATA[Fault := Overload;
 Motor := Run AND NOT Overload;
 
 IF Fault THEN
@@ -36,8 +34,7 @@ ELSE
 END_IF
 
 StartTimer(IN := Motor, PT := T#2S);
-Running := StartTimer.Q;
-]]></ST>
+Running := StartTimer.Q;]]></ST>
       </Implementation>
     </Method>
     <Method Name="ManualEnd" Id="{10fec15d-cab7-594d-b967-49376755c5a3}" FolderPath="HMI\">
@@ -66,6 +63,27 @@ END_VAR
         Run := FALSE;
 END_CASE
 ]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Off" Id="{f2092a06-8dae-48f7-8adc-a9bd84a99e50}">
+      <Declaration><![CDATA[// Switches the motor off.
+METHOD Off
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Run := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReadFault" Id="{ed1ebfb7-655e-4933-bdd5-6373b73a5bb8}">
+      <Declaration><![CDATA[METHOD ReadFault : BOOL
+VAR_OUTPUT
+    Event  : TcEventEntry;
+    Detail : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ReadFault := Fault;
+Event     := TC_EVENTS.MachineEvents.BeltOverload;
+Detail    := Name;]]></ST>
       </Implementation>
     </Method>
     <Method Name="UpdatePanel" Id="{691ea527-9217-5713-9df9-c21bde7eae9e}" FolderPath="HMI\">

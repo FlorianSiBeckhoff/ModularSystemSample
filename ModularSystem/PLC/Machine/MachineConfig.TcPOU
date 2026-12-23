@@ -2,22 +2,23 @@
 <TcPlcObject Version="1.1.0.1">
   <POU Name="MachineConfig" Id="{be201b5b-f08a-41eb-aeac-38c66d55f44b}" SpecialFunc="None">
     <Declaration><![CDATA[// *** THE ONLY PLACE THAT DIFFERS FROM MACHINE TO MACHINE ***   (and LineConfig: how many cups in a row)
+// One line per module. The module itself is declared in MAIN. The order of the lines is the order of the calls.
 // Is called once at start-up. Restart the PLC after a change.
 PROGRAM MachineConfig
 VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[//              Module               Name             Does this machine have it?
-ConfigureModule(ModuleId.CupInfeed,  'Cup infeed',    TRUE);
-ConfigureModule(ModuleId.Indexer,    'Indexer',       TRUE);
-ConfigureModule(ModuleId.FillMain,   'Filling main',  TRUE);
-ConfigureModule(ModuleId.FillAdd,    'Filling add',   TRUE);      // option
-ConfigureModule(ModuleId.Weigh,      'Weighing',      TRUE);      // option
-ConfigureModule(ModuleId.FoilSeal,   'Foil seal',     TRUE);      // option
-ConfigureModule(ModuleId.LidPlace,   'Lid place',     TRUE);      // option
-ConfigureModule(ModuleId.Discharge,  'Cup discharge', TRUE);
-ConfigureModule(ModuleId.Conveyor,   'Conveyor',      TRUE);
+      <ST><![CDATA[//                     Module block     Number               Name              Does this machine have it?
+MAIN.Manager.AddModule(MAIN.CupInfeed,  ModuleId.CupInfeed,  'Cup infeed',     TRUE);
+MAIN.Manager.AddModule(MAIN.Indexer,    ModuleId.Indexer,    'Indexer',        TRUE);
+MAIN.Manager.AddModule(MAIN.FillMain,   ModuleId.FillMain,   'Filling main',   TRUE);
+MAIN.Manager.AddModule(MAIN.FillAdd,    ModuleId.FillAdd,    'Filling add',    TRUE);      // option
+MAIN.Manager.AddModule(MAIN.Weigh,      ModuleId.Weigh,      'Weighing',       TRUE);      // option
+MAIN.Manager.AddModule(MAIN.FoilSeal,   ModuleId.FoilSeal,   'Foil seal',      TRUE);      // option
+MAIN.Manager.AddModule(MAIN.LidPlace,   ModuleId.LidPlace,   'Lid place',      TRUE);      // option
+MAIN.Manager.AddModule(MAIN.Discharge,  ModuleId.Discharge,  'Cup discharge',  TRUE);
+MAIN.Manager.AddModule(MAIN.Conveyor,   ModuleId.Conveyor,   'Conveyor',       TRUE);
 ]]></ST>
     </Implementation>
   </POU>

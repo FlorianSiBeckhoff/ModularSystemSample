@@ -4,7 +4,7 @@
     <Declaration><![CDATA[// The operator has cleared the unit: its events go away, unless the problem still exists.
 FUNCTION ClearEvents
 VAR_INPUT
-    UnitName : STRING(40);
+    UnitId : INT;       // see PackMLUnit.Id
 END_VAR
 VAR
     i : INT;
@@ -12,7 +12,7 @@ END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[FOR i := 1 TO EventData.SlotCount DO
-    EventData.Slots[i].Unlatch(UnitName);
+    EventData.Slots[i].Unlatch(UnitId);
 END_FOR
 ]]></ST>
     </Implementation>

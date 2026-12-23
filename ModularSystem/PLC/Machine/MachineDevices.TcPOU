@@ -23,16 +23,27 @@ END_VAR
       <ST><![CDATA[
 ]]></ST>
     </Implementation>
-    <Method Name="Cyclic" Id="{55bc21c2-a90a-5aec-abbb-9ee939823f72}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Initialize" Id="{2f4b74c6-6474-5fae-8c32-e6dc444df638}">
+      <Declaration><![CDATA[METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Register(EmergencyStop);
+Register(GuardDoors);
+Register(AirPressure);
+Register(RedLamp);
+Register(YellowLamp);
+Register(GreenLamp);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Logic" Id="{ab25ab9c-e39e-42c5-86c5-ab57154661f6}">
+      <Declaration><![CDATA[METHOD Logic
 VAR
     i : INT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-
-// ---- Events of the whole machine ----
+        <ST><![CDATA[// ---- Events of the whole machine ----
 StartUpTimer(IN := TRUE, PT := T#2S);
 
 IF StartUpTimer.Q AND NOT EmergencyStop.On THEN
@@ -57,21 +68,7 @@ IF NOT RedLamp.ManualEnabled THEN
     RedLamp.On    := Machine.State = E_PMLState.Aborting OR Machine.State = E_PMLState.Aborted;
     YellowLamp.On := Machine.State = E_PMLState.Held OR Machine.State = E_PMLState.Suspended OR AnyLeftOut;
     GreenLamp.On  := Machine.State = E_PMLState.Execute;
-END_IF
-]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Initialize" Id="{2f4b74c6-6474-5fae-8c32-e6dc444df638}">
-      <Declaration><![CDATA[METHOD Initialize
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Register(EmergencyStop);
-Register(GuardDoors);
-Register(AirPressure);
-Register(RedLamp);
-Register(YellowLamp);
-Register(GreenLamp);
-]]></ST>
+END_IF]]></ST>
       </Implementation>
     </Method>
   </POU>

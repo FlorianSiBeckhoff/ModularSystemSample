@@ -91,11 +91,7 @@ END_FOR
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF ScaleLift.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.CylinderFault, ScaleLift.FaultText);
-END_IF
-
-// Again and again a wrong weight: the operator has to look
+        <ST><![CDATA[// Again and again a wrong weight: the operator has to look
 IF BadRows >= MAX_BAD THEN
     RaiseEvent(Module, TC_EVENTS.MachineEvents.TooManyBadCups);
     Module.HoldRequest := TRUE;
@@ -126,8 +122,7 @@ Starting := TRUE;
       <Declaration><![CDATA[METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[ScaleLift.Off();
-]]></ST>
+        <ST><![CDATA[;   // nothing of its own: the base switches all devices off]]></ST>
       </Implementation>
     </Method>
     <Method Name="Unholding" Id="{c6dce9dd-44e2-5eae-9175-59f6e656784a}" FolderPath="States\">

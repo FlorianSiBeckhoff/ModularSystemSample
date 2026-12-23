@@ -19,15 +19,6 @@ END_VAR
 ]]></ST>
     </Implementation>
     <Folder Name="States" Id="{a001e8dd-fcef-512f-8a55-79da0585227f}" />
-    <Method Name="Aborting" Id="{ecfe5f86-e4ff-5dbe-927c-f9a1094becb7}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Aborting : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[PlateChain.Off();
-Aborting := TRUE;
-]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Clearing" Id="{ea5b6a2d-2fd6-5605-83c7-59587ae94f90}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Clearing : BOOL
 ]]></Declaration>
@@ -58,16 +49,22 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Holding" Id="{59759538-9f85-5419-8df3-82ee47d2adac}" FolderPath="States\">
-      <Declaration><![CDATA[// Finish the movement first
-METHOD Holding : BOOL
+    <Method Name="FinishMove" Id="{7d2becf8-1aa2-427b-8a09-9a2482ccd79f}">
+      <Declaration><![CDATA[// Finish the movement first, so that the cups are not lost. TRUE = the chain stands still.
+METHOD FinishMove : BOOL
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF SequenceStep > 0 THEN
     MoveChain();
 END_IF
-Holding := SequenceStep = 0;
-]]></ST>
+FinishMove := SequenceStep = 0;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{59759538-9f85-5419-8df3-82ee47d2adac}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Holding := FinishMove();]]></ST>
       </Implementation>
     </Method>
     <Method Name="Initialize" Id="{8c9853a0-fc48-5a69-a31f-4a5364e0e419}">
@@ -75,19 +72,16 @@ Holding := SequenceStep = 0;
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[Register(PlateChain);
-]]></ST>
+
+// Without the chain nothing works: this event is critical and aborts the machine
+PlateChain.FaultEvent := TC_EVENTS.MachineEvents.IndexerFault;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Monitoring" Id="{3f89d70e-cf19-5fab-a1fc-a6ea9057b355}">
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[// Without the chain nothing works: this event is critical and aborts the machine
-IF PlateChain.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.IndexerFault, PlateChain.FaultText);
-END_IF
-
-// A movement that was cut off by Abort (SequenceStep > 0) counts only while the module runs.
+        <ST><![CDATA[// A movement that was cut off by Abort (SequenceStep > 0) counts only while the module runs.
 // In Stopped and Aborted the chain stands still, so the tools may be moved by hand.
 // Resetting finishes the movement later, as soon as all tools are out of the way.
 Line.ChainMoving := PlateChain.Moving
@@ -175,27 +169,28 @@ END_CASE
       </Implementation>
     </Method>
     <Method Name="Stopping" Id="{bae2dfd2-2ecd-5fba-9114-f8c14379d90f}" FolderPath="States\">
-      <Declaration><![CDATA[// Finish the movement first, so that the cups are not lost
-METHOD Stopping : BOOL
+      <Declaration><![CDATA[METHOD Stopping : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF SequenceStep > 0 THEN
-    MoveChain();
+        <ST><![CDATA[// The base switches everything off when a stop begins. The chain needs its power until it stands still
+IF SequenceStep > 0 THEN
+    PlateChain.On();
 END_IF
-Stopping := SequenceStep = 0;
-]]></ST>
+Stopping := FinishMove();]]></ST>
       </Implementation>
     </Method>
     <Method Name="Suspending" Id="{1ee2f78b-4c2e-5bb6-9d36-469f24fe8887}" FolderPath="States\">
-      <Declaration><![CDATA[// Finish the movement first
-METHOD Suspending : BOOL
+      <Declaration><![CDATA[METHOD Suspending : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF SequenceStep > 0 THEN
-    MoveChain();
-END_IF
-Suspending := SequenceStep = 0;
-]]></ST>
+        <ST><![CDATA[Suspending := FinishMove();]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{6138c36d-3b79-4a0c-b0b5-940ab1637009}">
+      <Declaration><![CDATA[METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;   // nothing of its own: the base switches all devices off]]></ST>
       </Implementation>
     </Method>
   </POU>

@@ -1,0 +1,1185 @@
+<div
+  id="Control"
+  data-tchmi-type="TcHmi.Controls.System.TcHmiContent"
+  data-tchmi-top="0"
+  data-tchmi-left="0"
+  data-tchmi-width="100"
+  data-tchmi-width-unit="%"
+  data-tchmi-height="100"
+  data-tchmi-height-unit="%"
+  data-tchmi-min-height="480"
+  data-tchmi-min-height-unit="px"
+  data-tchmi-creator-viewport-width="1280"
+  data-tchmi-creator-viewport-height="604"
+>
+  <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+    [
+      {
+        "event": "%s%ADS.PLC1.Hmi.Machine%/s%",
+        "actions": [
+          {
+            "objectType": "JavaScript",
+            "active": true,
+            "sourceLines": [
+              "// Only the commands and modes that the PLC accepts now are active",
+              "TcHmi.Symbol.readEx2('%s%ADS.PLC1.Hmi.Machine%/s%', function (data) {",
+              "    if (data.error !== TcHmi.Errors.NONE || !data.value) { return; }",
+              "    const machine = data.value;",
+              "    const commands = {\"Hold\": 4, \"Unhold\": 5, \"Suspend\": 6, \"Unsuspend\": 7, \"Complete\": 10, \"Clear\": 9, \"Abort\": 8};",
+              "    for (const name in commands) {",
+              "        TcHmi.Controls.get('Control' + name)?.setIsEnabled(machine.NextAvailableCommands.includes(commands[name]));",
+              "    }",
+              "    const modes = { Production: 1, Maintenance: 2, Manual: 3 };",
+              "    const modeCanChange = machine.CurrentState === 2 || machine.CurrentState === 9;   // Stopped, Aborted",
+              "    for (const name in modes) {",
+              "        const button = TcHmi.Controls.get('ControlMode' + name);",
+              "        button?.setIsEnabled(modeCanChange);",
+              "        button?.getElement()[0].classList.toggle('chip-selected', machine.CurrentMode === modes[name]);",
+              "    }",
+              "});"
+            ],
+            "asyncWait": true,
+            "waitMode": "Synchronous"
+          }
+        ]
+      }
+    ]
+  </script>
+  <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+    [
+      "page"
+    ]
+  </script>
+  <!-- Light tile: mode and commands -->
+  <div
+    id="ControlPanel"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="0"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-width="420"
+    data-tchmi-width-unit="px"
+    data-tchmi-height="100"
+    data-tchmi-height-unit="%"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "tile-parchment"
+      ]
+    </script>
+    <div
+      id="ControlModeTitle"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="28"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="356"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="28"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Mode"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "tagline"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlModeProduction"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="68"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="112"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Production"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlModeProduction.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::ModeCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 1
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "chip"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlModeManual"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="68"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="152"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="112"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Manual"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlModeManual.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::ModeCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 3
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "chip"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlModeMaintenance"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="68"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="272"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="112"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Maintenance"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlModeMaintenance.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::ModeCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 2
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "chip"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlModeHint"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="120"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="356"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="20"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Can be changed in Stopped and Aborted."
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "caption"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlCommandTitle"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="176"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="356"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="28"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Commands"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "tagline"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlHold"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="216"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="170"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Hold"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlHold.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 4
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlUnhold"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="216"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="214"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="170"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Unhold"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlUnhold.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 5
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlSuspend"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="272"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="170"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Suspend"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlSuspend.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 6
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlUnsuspend"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="272"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="214"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="170"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Unsuspend"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlUnsuspend.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 7
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlComplete"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="328"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="170"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Complete"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlComplete.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 10
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlClear"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="328"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="214"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="170"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Clear"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlClear.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 9
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlAbort"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="384"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="352"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Abort"
+      data-tchmi-is-enabled="false"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "ControlAbort.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%s%ADS.PLC1.Hmi.Machine::StateCommand%/s%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:general#/definitions/DINT",
+                  "value": 8
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ink"
+        ]
+      </script>
+    </div>
+    <div
+      id="ControlCommandHint"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="440"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="356"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="40"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Only commands that are possible now are active. Reset, Stop and Start are in the bar at the top."
+      data-tchmi-word-wrap="true"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "caption"
+        ]
+      </script>
+    </div>
+  </div>
+  <!-- Dark tile: the PackML states. The current one is white -->
+  <div
+    id="ControlDiagram"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="0"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="420"
+    data-tchmi-left-unit="px"
+    data-tchmi-right="0"
+    data-tchmi-right-unit="px"
+    data-tchmi-height="100"
+    data-tchmi-height-unit="%"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "tile-dark",
+        "diagram-tile"
+      ]
+    </script>
+    <div
+      id="DiagramTitle"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="28"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="32"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="400"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="28"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="PackML state"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "tagline",
+          "on-dark"
+        ]
+      </script>
+    </div>
+    <div
+      id="DiagramReason"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="28"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="220"
+      data-tchmi-left-unit="px"
+      data-tchmi-right="32"
+      data-tchmi-right-unit="px"
+      data-tchmi-height="28"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="%s%ADS.PLC1.Hmi.Machine::Message%/s%"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "reason"
+        ]
+      </script>
+    </div>
+    <div
+      id="DiagramStates"
+      data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+      data-tchmi-top="76"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="50"
+      data-tchmi-left-unit="%"
+      data-tchmi-width="784"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="444"
+      data-tchmi-height-unit="px"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "diagram"
+        ]
+      </script>
+      <div
+        id="DiagramUnholding"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="24"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="272"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Unholding"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramHeld"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="24"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="408"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Held"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramHolding"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="24"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="544"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Holding"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramResetting"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="120"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="0"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Resetting"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramIdle"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="120"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="136"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Idle"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramStarting"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="120"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="272"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Starting"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramExecute"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="120"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="408"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Execute"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramCompleting"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="120"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="544"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Completing"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramCompleted"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="120"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="680"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Completed"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramUnsuspending"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="216"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="272"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Unsuspending"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramSuspended"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="216"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="408"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Suspended"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramSuspending"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="216"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="544"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Suspending"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramStopped"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="312"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="0"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Stopped"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramStopping"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="312"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="136"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Stopping"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramClearing"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="400"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="136"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Clearing"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramAborted"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="400"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="272"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Aborted"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramAborting"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="400"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="408"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="104"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="Aborting"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#3a3a3d"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ffffff"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "diagram-state"
+          ]
+        </script>
+      </div>
+      <div
+        id="DiagramNote"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+        data-tchmi-top="312"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="408"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="376"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="44"
+        data-tchmi-height-unit="px"
+        data-tchmi-text="Stop and Abort are possible in almost every state."
+        data-tchmi-text-vertical-alignment="Center"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "caption",
+            "on-dark"
+          ]
+        </script>
+      </div>
+    </div>
+  </div>
+</div>

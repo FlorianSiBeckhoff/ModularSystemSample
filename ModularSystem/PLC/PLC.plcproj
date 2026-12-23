@@ -63,10 +63,16 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="Tests\StateFlowTest.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="_Internal\Base\ComponentBase.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="_Internal\Base\CyclicObject.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="_Internal\Base\MachineComponent.TcIO">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="_Internal\Events\ClearEvents.TcPOU">
@@ -88,9 +94,6 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="_Internal\PackML\CommandModules.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="_Internal\PackML\ConfigureModule.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="_Internal\PackML\HmiConnector.TcPOU">
@@ -246,6 +249,7 @@
     <Folder Include="HMI" />
     <Folder Include="Machine" />
     <Folder Include="Modules" />
+    <Folder Include="Tests" />
     <Folder Include="_Internal" />
     <Folder Include="_Internal\Base" />
     <Folder Include="_Internal\Events" />

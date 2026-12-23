@@ -1,0 +1,101 @@
+<div
+  id="Messages"
+  data-tchmi-type="TcHmi.Controls.System.TcHmiContent"
+  data-tchmi-top="0"
+  data-tchmi-top-unit="px"
+  data-tchmi-left="0"
+  data-tchmi-left-unit="px"
+  data-tchmi-width="100"
+  data-tchmi-width-unit="%"
+  data-tchmi-height="100"
+  data-tchmi-height-unit="%"
+  data-tchmi-min-height="480"
+  data-tchmi-min-height-unit="px"
+>
+  <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+    [
+      "page"
+    ]
+  </script>
+  <div
+    id="MessagesTile"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="0"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-width="100"
+    data-tchmi-width-unit="%"
+    data-tchmi-height="100"
+    data-tchmi-height-unit="%"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "tile-parchment"
+      ]
+    </script>
+    <div
+      id="MessagesTitle"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="28"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="40"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="600"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="48"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Messages"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "display-lg"
+        ]
+      </script>
+    </div>
+    <div
+      id="MessagesGrid"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiEventGrid"
+      data-tchmi-top="100"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="40"
+      data-tchmi-left-unit="px"
+      data-tchmi-right="40"
+      data-tchmi-right-unit="px"
+      data-tchmi-bottom="104"
+      data-tchmi-bottom-unit="px"
+      data-tchmi-server-interval="1000"
+      data-tchmi-show-menu-bar="true"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-columns" type="application/json">
+        [
+          {
+            "columnName": "severity",
+            "label": "Severity",
+            "width": 110,
+            "widthUnit": "px"
+          },
+          {
+            "columnName": "timeAndDateRaised",
+            "label": "Time",
+            "width": 200,
+            "widthUnit": "px"
+          },
+          {
+            "columnName": "text",
+            "label": "Message",
+            "width": 1,
+            "widthUnit": "factor"
+          },
+          {
+            "columnName": "sourceName",
+            "label": "Source",
+            "width": 260,
+            "widthUnit": "px"
+          }
+        ]
+      </script>
+    </div>
+  </div>
+</div>

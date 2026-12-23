@@ -810,7 +810,7 @@
                             },
                             {
                                 "comment": "this module has aborted alone, the machine goes on without it",
-                                "propertyOrder": 8
+                                "propertyOrder": 9
                             }
                         ]
                     },
@@ -821,7 +821,7 @@
                             },
                             {
                                 "comment": "TRUE = its devices can be moved by hand now, see ManualAllowed",
-                                "propertyOrder": 16
+                                "propertyOrder": 17
                             }
                         ]
                     },
@@ -832,7 +832,18 @@
                             },
                             {
                                 "comment": "if not: what the operator has to do first",
-                                "propertyOrder": 17
+                                "propertyOrder": 18
+                            }
+                        ]
+                    },
+                    "Message": {
+                        "allOf": [
+                            {
+                                "$ref": "tchmi:server#/definitions/ADS-PLC1.STRING-120"
+                            },
+                            {
+                                "comment": "text of an active Warning or Info. Machine in Held or Suspended: the reason",
+                                "propertyOrder": 8
                             }
                         ]
                     },
@@ -843,7 +854,7 @@
                             },
                             {
                                 "comment": "set back to 0 by the PLC",
-                                "propertyOrder": 25
+                                "propertyOrder": 26
                             }
                         ]
                     },
@@ -854,7 +865,7 @@
                             },
                             {
                                 "comment": "the mode can be changed now (only in Stopped or Aborted)",
-                                "propertyOrder": 15
+                                "propertyOrder": 16
                             }
                         ]
                     },
@@ -875,7 +886,7 @@
                                 "$ref": "tchmi:server#/definitions/ADS-PLC1.ARRAY_0..9_OF-Tc3_PackML_V3.E_PMLCommand"
                             },
                             {
-                                "propertyOrder": 18
+                                "propertyOrder": 19
                             }
                         ]
                     },
@@ -886,7 +897,7 @@
                             },
                             {
                                 "comment": "used lines of PageLines",
-                                "propertyOrder": 20
+                                "propertyOrder": 21
                             }
                         ]
                     },
@@ -897,7 +908,7 @@
                             },
                             {
                                 "comment": "the devices of the module page",
-                                "propertyOrder": 19
+                                "propertyOrder": 20
                             }
                         ]
                     },
@@ -908,7 +919,7 @@
                             },
                             {
                                 "comment": "button can be pressed",
-                                "propertyOrder": 12
+                                "propertyOrder": 13
                             }
                         ]
                     },
@@ -919,7 +930,7 @@
                             },
                             {
                                 "comment": "buttons",
-                                "propertyOrder": 21
+                                "propertyOrder": 22
                             }
                         ]
                     },
@@ -930,7 +941,7 @@
                             },
                             {
                                 "comment": "lamps",
-                                "propertyOrder": 9
+                                "propertyOrder": 10
                             }
                         ]
                     },
@@ -940,7 +951,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 13
+                                "propertyOrder": 14
                             }
                         ]
                     },
@@ -950,7 +961,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 22
+                                "propertyOrder": 23
                             }
                         ]
                     },
@@ -960,7 +971,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 10
+                                "propertyOrder": 11
                             }
                         ]
                     },
@@ -971,7 +982,7 @@
                             },
                             {
                                 "comment": "set back to 0 by the PLC",
-                                "propertyOrder": 24
+                                "propertyOrder": 25
                             }
                         ]
                     },
@@ -981,7 +992,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 14
+                                "propertyOrder": 15
                             }
                         ]
                     },
@@ -991,7 +1002,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 23
+                                "propertyOrder": 24
                             }
                         ]
                     },
@@ -1001,7 +1012,7 @@
                                 "$ref": "tchmi:general#/definitions/BOOL"
                             },
                             {
-                                "propertyOrder": 11
+                                "propertyOrder": 12
                             }
                         ]
                     }
@@ -1014,6 +1025,7 @@
                     "CurrentState",
                     "Fault",
                     "FaultText",
+                    "Message",
                     "LeftOut",
                     "Resetted",
                     "Started",

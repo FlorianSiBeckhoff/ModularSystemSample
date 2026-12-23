@@ -30,7 +30,7 @@ Aborts     := Event.eSeverity = TcEventSeverity.Error OR IsCritical;
 
 // ---- 1. Was this event raised before? ----
 FOR i := 1 TO EventData.SlotCount DO
-    IF EventData.Slots[i].IsFor(Unit.Name, Event) THEN
+    IF EventData.Slots[i].IsFor(Unit.Id, Event) THEN
         Slot := i;
         EXIT;
     END_IF
@@ -40,7 +40,7 @@ END_FOR
 IF Slot = 0 AND EventData.SlotCount < EventData.MAX_EVENTS THEN
     EventData.SlotCount := EventData.SlotCount + 1;
     Slot := EventData.SlotCount;
-    EventData.Slots[Slot].Open(Unit.Name, Event);
+    EventData.Slots[Slot].Open(Unit.Id, Unit.Name, Event);
 END_IF
 
 // ---- 3. Show it ----
@@ -49,6 +49,11 @@ IF Slot > 0 THEN
 ELSIF NOT EventData.ListFullLogged THEN
     EventData.ListFullLogged := TRUE;
     Trace('RaiseEvent', 'The list is full, increase MAX_EVENTS', TraceLevel.Error);
+END_IF
+
+// A Warning, Info or Verbose is the message of the unit. If there are several, the first one is shown
+IF NOT Aborts AND Unit.MessageEvent = 0 THEN
+    Unit.MessageEvent := Slot;
 END_IF
 
 // ---- 4. Abort. The first fault is kept, only a critical one replaces it ----

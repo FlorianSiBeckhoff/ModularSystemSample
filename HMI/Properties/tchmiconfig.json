@@ -15,7 +15,7 @@
     "websocketSubscriptionMode": null,
     "disableOptionalSystemSubscriptions": false
   },
-  "activeTheme": "Base-Dark",
+  "activeTheme": "Base",
   "themes": {
     "Base-Dark": {
       "resources": [
@@ -81,6 +81,20 @@
   "controls": [],
   "content": [
     {
+      "url": "Control.content",
+      "preload": false,
+      "keepAlive": false,
+      "loadSync": false,
+      "preloadBindings": false
+    },
+    {
+      "url": "Messages.content",
+      "preload": false,
+      "keepAlive": false,
+      "loadSync": false,
+      "preloadBindings": false
+    },
+    {
       "url": "ModuleConveyor.content",
       "preload": false,
       "keepAlive": false,
@@ -144,6 +158,20 @@
       "preloadBindings": false
     },
     {
+      "url": "Modules.content",
+      "preload": false,
+      "keepAlive": false,
+      "loadSync": false,
+      "preloadBindings": false
+    },
+    {
+      "url": "Overview.content",
+      "preload": false,
+      "keepAlive": false,
+      "loadSync": false,
+      "preloadBindings": false
+    },
+    {
       "url": "Viewer3D.content",
       "preload": false,
       "keepAlive": false,
@@ -179,12 +207,6 @@
         "readonly": false
       },
       "DevicePanelVisibility": {
-        "value": "Collapsed",
-        "type": "tchmi:framework#/definitions/Visibility",
-        "persist": false,
-        "readonly": false
-      },
-      "MessagesVisibility": {
         "value": "Collapsed",
         "type": "tchmi:framework#/definitions/Visibility",
         "persist": false,
