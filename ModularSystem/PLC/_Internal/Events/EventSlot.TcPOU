@@ -8,7 +8,7 @@ VAR_OUTPUT
     Text        : STRING(120);      // the text of the event, arrives a few scans after the event
 END_VAR
 VAR
-    UnitName    : STRING(40);
+    UnitId      : INT;              // number of the unit, see PackMLUnit.Id. Names can be equal, numbers cannot
     Event       : TcEventEntry;
     Detail      : STRING(120);
     Alarm       : FB_TcAlarm;       // Beckhoff event logger library
@@ -26,12 +26,12 @@ END_VAR
     <Method Name="IsFor" Id="{74df0aa9-de72-4b66-add4-c1f9932af6d1}">
       <Declaration><![CDATA[METHOD IsFor : BOOL
 VAR_INPUT
-    Name  : STRING(40);
+    Id    : INT;
     Entry : TcEventEntry;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IsFor := UnitName = Name
+        <ST><![CDATA[IsFor := UnitId = Id
      AND Event.nEventID = Entry.nEventID
      AND MEMCMP(ADR(Event.uuidEventClass), ADR(Entry.uuidEventClass), SIZEOF(Event.uuidEventClass)) = 0;
 ]]></ST>
@@ -41,7 +41,8 @@ END_VAR
       <Declaration><![CDATA[// Is called once, when the event is raised for the first time.
 METHOD Open
 VAR_INPUT
-    Name  : STRING(40);
+    Id    : INT;
+    Name  : STRING(40);             // is shown as the source of the event
     Entry : TcEventEntry;
 END_VAR
 VAR
@@ -49,11 +50,12 @@ VAR
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[UnitName := Name;
-Event    := Entry;
+        <ST><![CDATA[UnitId := Id;
+Event  := Entry;
 
 Source.Clear();
-Source.sName := UnitName;
+Source.sName := Name;
+Source.nId   := INT_TO_UDINT(Id);       // keeps units with the same name apart in the event logger
 
 Result := Alarm.CreateEx(stEventEntry := Event, bWithConfirmation := FALSE, ipSourceInfo := Source);
 IF FAILED(Result) THEN
@@ -89,11 +91,11 @@ END_IF
       <Declaration><![CDATA[// The operator has cleared the unit this event belongs to.
 METHOD Unlatch
 VAR_INPUT
-    Name : STRING(40);
+    Id : INT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF UnitName = Name THEN
+        <ST><![CDATA[IF UnitId = Id THEN
     Latched := FALSE;
 END_IF
 ]]></ST>

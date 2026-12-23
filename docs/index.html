@@ -268,9 +268,16 @@ svg .head { fill: var(--muted); }
 <figure class="code"><pre><code>// Starting
 InfeedBelt.Run := TRUE;     // still TRUE in Execute, and in every other state ...
 
-// Stopping
+// SwitchOff
 InfeedBelt.Run := FALSE;    // ... until somebody switches it off</code></pre></figure>
-<p>So switch off everything you switched on in <code>Aborting</code>, <code>Stopping</code>, <code>Holding</code>, <code>Suspending</code> and <code>Completing</code>, unless it should keep running there.</p>
+<p>So every module has a method <code>SwitchOff</code>. Switch off everything in it. Two more methods are for the pause:</p>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>Is called for you in</th><th>Write in it</th></tr></thead>
+<tbody>
+<tr><td><code>SwitchOff</code></td><td><code>Aborting</code>, <code>Stopping</code>, <code>Completing</code></td><td>Everything off. Without this method the build fails</td></tr>
+<tr><td><code>Pause</code></td><td><code>Holding</code>, <code>Suspending</code></td><td>Only what must not go on during a pause. A belt stops, a clamp stays closed</td></tr>
+<tr><td><code>Resume</code></td><td><code>Unholding</code>, <code>Unsuspending</code></td><td>Switch on again what <code>Pause</code> switched off. <code>TRUE</code>: it runs again</td></tr>
+</tbody></table></div>
 
 <h3>A timer has to be called in every scan</h3>
 <p>A state method only runs in its state, so a timer in it stops in the middle. Call timers in <code>Monitoring</code> and only ask for the result in the state. <code>OutfeedModule</code> shows how, look for <code>RunEmptyTimer</code>.</p>
@@ -373,7 +380,7 @@ ConfigureModule(ModuleId.Outfeed,   'Outfeed',  FALSE);      // this machine has
     Labeler := 3</code></pre></figure>
 
 <h3>Step 2: Copy the template</h3>
-<p>Copy <code>Modules/ModuleTemplate</code> and name the copy <code>LabelerModule</code>. Delete the state methods you do not need: the state is then simply passed through.</p>
+<p>Copy <code>Modules/ModuleTemplate</code> and name the copy <code>LabelerModule</code>. Delete the methods you do not need. Only <code>SwitchOff</code> has to stay.</p>
 
 <h3>Step 3: Declare what it consists of</h3>
 <figure class="code"><figcaption>LabelerModule</figcaption><pre><code>// Stops a part, presses a label on it and lets the part go.
@@ -438,10 +445,17 @@ Resetting := Stopper.Retracted AND Press.Retracted;</code></pre></figure>
         IF NOT PartSensor THEN SetStep(SequenceStep, 0); END_IF
 END_CASE</code></pre></figure>
 
-<p><strong><code>Aborting</code></strong> switches everything off.</p>
-<figure class="code"><figcaption>LabelerModule / Aborting</figcaption><pre><code>Stopper.Off();
-Press.Off();
-Aborting := TRUE;</code></pre></figure>
+<p><strong><code>SwitchOff</code></strong> switches everything off. It is called for you at Abort, Stop and Complete.</p>
+<figure class="code"><figcaption>LabelerModule / SwitchOff</figcaption><pre><code>Stopper.Off();
+Press.Off();</code></pre></figure>
+<p>The labeler needs no <code>Starting</code>, <code>Pause</code> and <code>Resume</code>, so delete them. At Hold a cylinder finishes its movement and stays there, and the part stays clamped. A module with a belt needs all three: see <code>InfeedModule</code>.</p>
+
+<h3>When a state needs its own code</h3>
+<p>Add a method with the name of the state, and it is used instead. <code>OutfeedModule</code> does this in <code>Completing</code>, because its belt has to run empty first. <strong>Your method then replaces the automatic call</strong>, so call <code>SwitchOff();</code> in it yourself:</p>
+<figure class="code"><figcaption>OutfeedModule / Completing</figcaption><pre><code>IF RunEmptyTimer.Q THEN
+    SwitchOff();
+    Completing := TRUE;
+END_IF</code></pre></figure>
 
 <div class="note"><strong>Why <code>SequenceStep</code> and not <code>Module.Step</code>?</strong><p><code>Module.Step</code> goes back to 0 whenever the state changes. That is right for <code>Resetting</code> or <code>Starting</code>. In <code>Execute</code> it would start again after every Hold or Suspend and label the same part twice.</p></div>
 
@@ -535,7 +549,7 @@ END_IF</code></pre></figure>
 <p><code>BeltOverload</code> is an Error. One scan is 10 ms.</p>
 <ol class="scans">
 <li><b>Scan 1</b><span><strong>The event is raised.</strong> <code>Monitoring</code> of the Infeed calls <code>RaiseEvent</code>. This sets <code>Module.Fault</code>. At the end of <code>MAIN</code>, <code>UpdateEvents</code> sends the event to the event logger, with &ldquo;Infeed&rdquo; as its source.</span></li>
-<li><b>Scan 2</b><span><strong>The module aborts.</strong> The Infeed goes to <code>Aborting</code> and your method <code>Aborting</code> runs. When it returns <code>TRUE</code>, the module goes to <code>Aborted</code>.</span></li>
+<li><b>Scan 2</b><span><strong>The module aborts.</strong> The Infeed goes to <code>Aborting</code> and your method <code>SwitchOff</code> is called. Then the module goes to <code>Aborted</code>.</span></li>
 <li><b>Scan 3</b><span><strong>The machine reacts.</strong> It leaves the Infeed out and goes on. The Outfeed keeps running. If the event were Critical, the machine would abort now and send Abort to all other modules.</span></li>
 </ol>
 
@@ -549,7 +563,7 @@ END_IF</code></pre></figure>
 
 <h3>What to watch for</h3>
 <ul>
-<li><strong>An abort does not switch off anything by itself.</strong> Only your method <code>Aborting</code> does. A motor you forget there keeps running.</li>
+<li><strong>An abort does not switch off anything by itself.</strong> Only your method <code>SwitchOff</code> does. A motor you forget there keeps running.</li>
 <li><strong><code>Monitoring</code> and the components keep running</strong> while the module is aborted.</li>
 <li><strong>Keep calling <code>RaiseEvent</code> as long as the problem exists.</strong> It is logged only once. A warning disappears as soon as you stop calling it.</li>
 <li><strong><code>FaultText</code> keeps the first fault.</strong> Only a Critical replaces it. All others are in the logged events.</li>
@@ -647,7 +661,9 @@ END_IF</code></pre></figure>
 <tr><td>The mode does not change</td><td>Only possible in <code>Stopped</code> or <code>Aborted</code></td></tr>
 <tr><td>A change in <code>MachineConfig</code> has no effect</td><td>Restart the PLC</td></tr>
 <tr><td>A component does nothing</td><td><code>Register(...)</code> is missing in <code>Initialize</code>, or <code>SUPER^.Cyclic();</code> in its <code>Cyclic</code></td></tr>
-<tr><td>Something stays switched on</td><td>No state switches it off, see <a href="#rockwell">chapter 1</a></td></tr>
+<tr><td>Something stays switched on</td><td>It is missing in <code>SwitchOff</code>, or in <code>Pause</code> for Hold and Suspend, see <a href="#rockwell">chapter 1</a>. Or the module has its own method for this state, for example <code>Stopping</code>, and does not call <code>SwitchOff();</code> in it</td></tr>
+<tr><td>The build says that <code>SwitchOff</code> is missing or abstract</td><td>Every module needs a method <code>SwitchOff</code>, see <a href="#build">chapter 5</a></td></tr>
+<tr><td>Something does not start again after Hold or Suspend</td><td><code>Pause</code> switches it off, but <code>Resume</code> does not switch it on</td></tr>
 <tr><td>Pressing Stop aborts the machine</td><td>It was already stopped. A second Stop aborts</td></tr>
 <tr><td><code>TC_EVENTS.MachineEvents.xyz</code> is unknown</td><td>Save the event list, then build again</td></tr>
 <tr><td><code>FaultText</code> only says &ldquo;Event 5&rdquo;</td><td>The controller has no text for it: activate the configuration. Then look at <code>EventData.LastError</code></td></tr>
@@ -687,10 +703,13 @@ END_IF</code></pre></figure>
 <tbody>
 <tr><td><code>Aborting</code> <code>Clearing</code> <code>Stopping</code> <code>Resetting</code> <code>Starting</code> <code>Completing</code> <code>Holding</code> <code>Unholding</code> <code>Suspending</code> <code>Unsuspending</code></td><td><code>TRUE</code>: the work is done, go to the next state</td><td>in this state</td></tr>
 <tr><td><code>Aborted</code> <code>Stopped</code> <code>Idle</code> <code>Execute</code> <code>Completed</code> <code>Held</code> <code>Suspended</code></td><td>nothing</td><td>in this state</td></tr>
+<tr><td><code>SwitchOff</code></td><td>nothing</td><td>in <code>Aborting</code>, <code>Stopping</code> and <code>Completing</code>. Every module must have it</td></tr>
+<tr><td><code>Pause</code></td><td>nothing</td><td>in <code>Holding</code> and <code>Suspending</code></td></tr>
+<tr><td><code>Resume</code></td><td><code>TRUE</code>: the module runs again</td><td>in <code>Unholding</code> and <code>Unsuspending</code></td></tr>
 <tr><td><code>Monitoring</code></td><td>nothing</td><td>always, in every state</td></tr>
 <tr><td><code>Initialize</code></td><td>nothing</td><td>once at start-up</td></tr>
 </tbody></table></div>
-<p>A state that your module does not have is simply passed through. Declare timers in the block and not in a method: a method forgets its variables after every call.</p>
+<p>A state that your module does not have is simply passed through, after <code>SwitchOff</code>, <code>Pause</code> or <code>Resume</code> was called where the table says so. If you write your own method for one of these states, it replaces that call. Declare timers in the block and not in a method: a method forgets its variables after every call.</p>
 <p><strong>Production:</strong> all modules follow the machine. <strong>Manual and Maintenance:</strong> start the machine, then operate each module from the HMI. Stop and Abort of the machine still act on all modules. The mode can only be changed in <code>Stopped</code> or <code>Aborted</code>.</p>
 </section>
 
@@ -700,7 +719,7 @@ END_IF</code></pre></figure>
   ComponentBase         + Register: calls everything that is registered to it
     Belt, Cylinder ...  components
     PackMLModule        + PackML, every state is a method
-      InfeedModule ...  modules: contain only the states they need
+      InfeedModule ...  modules: SwitchOff and the states they need
       MachineManager    the machine itself</code></pre></figure>
 <p>Each line contains everything of the line above it. That is what <code>EXTENDS</code> means: an InfeedModule is a PackMLModule plus its own code.</p>
 <p><code>MAIN</code> calls <code>HmiExchange</code>, <code>Manager.Cyclic()</code> and <code>UpdateEvents</code>. All modules and components are called automatically because they are registered:</p>

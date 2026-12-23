@@ -6,8 +6,10 @@
 TYPE PackMLUnit :
 STRUCT
     // ---- Configuration: set once in MachineConfig ----
+    Id              : INT;              // number of the unit: 0 = machine, otherwise the ModuleId. Never write it yourself
     Name            : STRING(40);
     Installed       : BOOL;             // TRUE = this machine has the module
+    Added           : BOOL;             // internal: a module block works with this data, see AddModule
 
     // ---- Commands: written by the MachineManager or by the HMI ----
     Command         : E_PMLCommand;     // Reset, Start, Stop, Abort, ...

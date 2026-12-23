@@ -1,0 +1,350 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="StateFlowTest" Id="{ae223db8-6210-46a5-b63b-c4378a1a3c6b}" SpecialFunc="None">
+    <Declaration><![CDATA[// TEST of the state flows of the machine. Run it after every change of the base code.
+//
+// *** THE TEST STARTS THE MACHINE BY ITSELF. OUTPUTS SWITCH ON. ***
+// Use it only on a test PLC without real motors and valves.
+//
+// How to run it:
+//   1. Log in and run the PLC. The machine must be Aborted or Stopped.
+//   2. Do not use the HMI while the test runs.
+//   3. In the online view of StateFlowTest write Run := TRUE.
+//   4. Wait until Run is FALSE again (about one minute).
+//      Passed = TRUE: all is well.
+//      Failed = TRUE: FailedStep and CheckName tell which check did not work. The test sends Abort.
+//
+// While Run is FALSE the test does nothing.
+// It uses only what the HMI and a module can use too: Hmi commands, RaiseEvent and the unit data.
+// It needs the example modules Infeed and Outfeed.
+PROGRAM StateFlowTest
+VAR
+    Run           : BOOL;               // write TRUE to start the test
+
+    // ---- Result ----
+    Running       : BOOL;
+    Passed        : BOOL;
+    Failed        : BOOL;
+    FailedStep    : UDINT;
+    CheckName     : STRING(80);         // the check that runs now, or that has failed
+
+    // ---- Internal ----
+    SequenceStep  : UDINT;
+    LastStep      : UDINT;
+    Entry         : BOOL;               // TRUE in the first scan of a step: send the command here
+    Done          : BOOL;               // the expected result of the step is there
+    StepTimer     : TON;
+    TestEvent     : TcEventEntry;
+END_VAR
+VAR CONSTANT
+    STEP_TIMEOUT  : TIME := T#15S;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT Running THEN
+    IF NOT Run THEN
+        RETURN;
+    END_IF
+    Running      := TRUE;
+    Passed       := FALSE;
+    Failed       := FALSE;
+    FailedStep   := 0;
+    SequenceStep := 10;
+    LastStep     := 0;
+END_IF
+
+IF NOT Run THEN
+    CheckName := 'Test was cancelled';
+    Finish(Success := FALSE);
+    RETURN;
+END_IF
+
+Entry    := SequenceStep <> LastStep;
+LastStep := SequenceStep;
+Done     := FALSE;
+StepTimer(IN := NOT Entry, PT := STEP_TIMEOUT);
+
+CASE SequenceStep OF
+    10:
+        CheckName := 'Start condition: Infeed and Outfeed installed, machine Aborted or Stopped';
+        Done := Modules[ModuleId.Infeed].Installed AND Modules[ModuleId.Outfeed].Installed
+            AND (Machine.State = E_PMLState.Aborted OR Machine.State = E_PMLState.Stopped);
+
+    20:
+        CheckName := 'Get to Stopped';
+        IF Entry AND Machine.State = E_PMLState.Aborted THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Clear;
+        END_IF
+        Done := Machine.State = E_PMLState.Stopped;
+
+    30:
+        CheckName := 'Mode Production';
+        IF Entry THEN
+            Hmi.Machine.ModeCommand := E_PMLProtectedUnitMode.Production;
+        END_IF
+        Done := Machine.Mode = E_PMLProtectedUnitMode.Production
+            AND Modules[ModuleId.Infeed].Mode = Machine.Mode
+            AND Modules[ModuleId.Outfeed].Mode = Machine.Mode;
+
+    // ======== Start, Hold, Suspend, Complete, Stop ========
+    40:
+        CheckName := 'Reset';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Reset;
+        END_IF
+        Done := AllIn(E_PMLState.Idle);
+
+    50:
+        CheckName := 'Start';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Start;
+        END_IF
+        Done := AllIn(E_PMLState.Execute);
+
+    60:
+        CheckName := 'Hold';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Hold;
+        END_IF
+        Done := AllIn(E_PMLState.Held);
+
+    70:
+        CheckName := 'Unhold';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Unhold;
+        END_IF
+        Done := AllIn(E_PMLState.Execute);
+
+    80:
+        CheckName := 'Suspend';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Suspend;
+        END_IF
+        Done := AllIn(E_PMLState.Suspended);
+
+    90:
+        CheckName := 'Unsuspend';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Unsuspend;
+        END_IF
+        Done := AllIn(E_PMLState.Execute);
+
+    100:
+        CheckName := 'Complete';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Complete;
+        END_IF
+        Done := AllIn(E_PMLState.Completed);
+
+    110:
+        CheckName := 'Reset after Complete';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Reset;
+        END_IF
+        Done := AllIn(E_PMLState.Idle);
+
+    120:
+        CheckName := 'Start after Complete';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Start;
+        END_IF
+        Done := AllIn(E_PMLState.Execute);
+
+    130:
+        CheckName := 'Stop';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Stop;
+        END_IF
+        Done := AllIn(E_PMLState.Stopped);
+
+    140:
+        CheckName := 'Reset after Stop';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Reset;
+        END_IF
+        Done := AllIn(E_PMLState.Idle);
+
+    150:
+        CheckName := 'Start after Stop';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Start;
+        END_IF
+        Done := AllIn(E_PMLState.Execute);
+
+    // ======== Error: the module is left out ========
+    160:
+        CheckName := 'Error event: only the Infeed aborts, the machine goes on';
+        IF Entry THEN
+            TestEvent           := TC_EVENTS.MachineEvents.BeltOverload;
+            TestEvent.eSeverity := TcEventSeverity.Error;
+            RaiseEvent(Modules[ModuleId.Infeed], TestEvent);
+        END_IF
+        Done := Modules[ModuleId.Infeed].State = E_PMLState.Aborted
+            AND Modules[ModuleId.Infeed].LeftOut
+            AND Hmi.Modules[ModuleId.Infeed].HmiEnabled
+            AND Machine.State = E_PMLState.Execute
+            AND NOT Machine.Fault
+            AND Modules[ModuleId.Outfeed].State = E_PMLState.Execute;
+
+    170:
+        CheckName := 'Stop with a left out module';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Stop;
+        END_IF
+        Done := Machine.State = E_PMLState.Stopped
+            AND Modules[ModuleId.Outfeed].State = E_PMLState.Stopped
+            AND Modules[ModuleId.Infeed].State = E_PMLState.Aborted;
+
+    180:
+        CheckName := 'Reset brings the left out module back';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Reset;
+        END_IF
+        Done := AllIn(E_PMLState.Idle)
+            AND NOT Modules[ModuleId.Infeed].LeftOut
+            AND NOT Modules[ModuleId.Infeed].Fault;
+
+    190:
+        CheckName := 'Start after the module is back';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Start;
+        END_IF
+        Done := AllIn(E_PMLState.Execute);
+
+    // ======== Critical: everything aborts ========
+    200:
+        CheckName := 'Critical event of a module aborts the whole machine';
+        IF Entry THEN
+            TestEvent           := TC_EVENTS.MachineEvents.HopperEmpty;
+            TestEvent.eSeverity := TcEventSeverity.Critical;
+            RaiseEvent(Modules[ModuleId.Outfeed], TestEvent);
+        END_IF
+        Done := AllIn(E_PMLState.Aborted)
+            AND Machine.Fault
+            AND FIND(Machine.FaultText, Modules[ModuleId.Outfeed].Name) = 1;
+
+    210:
+        CheckName := 'Critical event of the machine shows its own text';
+        IF Entry THEN
+            TestEvent           := TC_EVENTS.MachineEvents.HopperEmpty;
+            TestEvent.eSeverity := TcEventSeverity.Critical;
+            RaiseEvent(Machine, TestEvent);
+        END_IF
+        // wait a moment: the text must not change back
+        Done := StepTimer.ET >= T#1S
+            AND Machine.Critical
+            AND FIND(Machine.FaultText, ' aborted: ') = 0;
+
+    220:
+        CheckName := 'Clear';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Clear;
+        END_IF
+        Done := AllIn(E_PMLState.Stopped)
+            AND NOT Machine.Fault
+            AND NOT Modules[ModuleId.Infeed].Fault
+            AND NOT Modules[ModuleId.Outfeed].Fault;
+
+    // ======== Mode change ========
+    230:
+        CheckName := 'Mode Manual';
+        IF Entry THEN
+            Hmi.Machine.ModeCommand := E_PMLProtectedUnitMode.Manual;
+        END_IF
+        Done := Machine.Mode = E_PMLProtectedUnitMode.Manual
+            AND Modules[ModuleId.Infeed].Mode = Machine.Mode
+            AND Modules[ModuleId.Outfeed].Mode = Machine.Mode;
+
+    240:
+        CheckName := 'Manual: Reset does not move the modules';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Reset;
+        END_IF
+        Done := Machine.State = E_PMLState.Idle
+            AND ModulesIn(E_PMLState.Stopped);
+
+    250:
+        CheckName := 'Manual: Start does not start the modules';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Start;
+        END_IF
+        Done := Machine.State = E_PMLState.Execute
+            AND ModulesIn(E_PMLState.Stopped);
+
+    260:
+        CheckName := 'Manual: Stop';
+        IF Entry THEN
+            Hmi.Machine.StateCommand := E_PMLCommand.Stop;
+        END_IF
+        Done := AllIn(E_PMLState.Stopped);
+
+    270:
+        CheckName := 'Mode back to Production';
+        IF Entry THEN
+            Hmi.Machine.ModeCommand := E_PMLProtectedUnitMode.Production;
+        END_IF
+        Done := Machine.Mode = E_PMLProtectedUnitMode.Production
+            AND Modules[ModuleId.Infeed].Mode = Machine.Mode
+            AND Modules[ModuleId.Outfeed].Mode = Machine.Mode;
+
+    280:
+        CheckName := 'All checks passed';
+        Finish(Success := TRUE);
+        RETURN;
+END_CASE
+
+IF NOT Entry AND Done THEN
+    SequenceStep := SequenceStep + 10;
+ELSIF StepTimer.Q THEN
+    Finish(Success := FALSE);
+END_IF
+
+]]></ST>
+    </Implementation>
+    <Method Name="AllIn" Id="{b04ebd5d-4622-4bfe-b476-4577fef82d6d}">
+      <Declaration><![CDATA[// The machine and both test modules are in this state.
+METHOD AllIn : BOOL
+VAR_INPUT
+    State : E_PMLState;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AllIn := Machine.State = State AND ModulesIn(State);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Finish" Id="{0b3dfda9-3891-401e-bcde-8f1abc095441}">
+      <Declaration><![CDATA[// Ends the test. After a failed test everything is aborted, so that nothing keeps running.
+METHOD Finish
+VAR_INPUT
+    Success : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Run     := FALSE;
+Running := FALSE;
+Passed  := Success;
+Failed  := NOT Success;
+
+IF Success THEN
+    Trace('StateFlowTest', 'Test passed', TraceLevel.Message);
+ELSE
+    FailedStep := SequenceStep;
+    Hmi.Machine.StateCommand := E_PMLCommand.Abort;
+    Trace('StateFlowTest', CONCAT('Test failed: ', CheckName), TraceLevel.Error);
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ModulesIn" Id="{b9bc5d5e-a570-4236-9d87-f4373e4a1a44}">
+      <Declaration><![CDATA[// Both test modules are in this state.
+METHOD ModulesIn : BOOL
+VAR_INPUT
+    State : E_PMLState;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ModulesIn := Modules[ModuleId.Infeed].State = State
+         AND Modules[ModuleId.Outfeed].State = State;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

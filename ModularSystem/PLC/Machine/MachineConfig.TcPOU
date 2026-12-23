@@ -2,15 +2,16 @@
 <TcPlcObject Version="1.1.0.1">
   <POU Name="MachineConfig" Id="{be201b5b-f08a-41eb-aeac-38c66d55f44b}" SpecialFunc="None">
     <Declaration><![CDATA[// *** THE ONLY PLACE THAT DIFFERS FROM MACHINE TO MACHINE ***
+// One line per module. The module itself is declared in MAIN. The order of the lines is the order of the calls.
 // Is called once at start-up. Restart the PLC after a change.
 PROGRAM MachineConfig
 VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[//              Module              Name        Does this machine have it?
-ConfigureModule(ModuleId.Infeed,    'Infeed',   TRUE);
-ConfigureModule(ModuleId.Outfeed,   'Outfeed',  TRUE);
+      <ST><![CDATA[//                     Module block   Number              Name        Does this machine have it?
+MAIN.Manager.AddModule(MAIN.Infeed,   ModuleId.Infeed,    'Infeed',   TRUE);
+MAIN.Manager.AddModule(MAIN.Outfeed,  ModuleId.Outfeed,   'Outfeed',  TRUE);
 ]]></ST>
     </Implementation>
   </POU>

@@ -5,7 +5,7 @@
 FUNCTION_BLOCK OutfeedModule EXTENDS PackMLModule
 VAR
     // ---- Components ----
-    OutfeedBelt   : Belt;
+    OutfeedBelt   : Belt := (Name := 'Outfeed belt');
 
     // ---- Internal ----
     RunEmptyTimer : TON;
@@ -15,31 +15,12 @@ END_VAR
       <ST><![CDATA[]]></ST>
     </Implementation>
     <Folder Name="States" Id="{0c46c548-0289-405e-8e92-0ca4e7d2f654}" />
-    <Method Name="Aborting" Id="{d323a93d-b16e-4e65-b87d-fd077bcdbf84}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Aborting : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[OutfeedBelt.Run := FALSE;
-Aborting := TRUE;]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Completing" Id="{ef88745b-c9ca-40e1-81f9-8f6dde8cc123}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Completing : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[// Let the last parts run out
-IF RunEmptyTimer.Q THEN
-    OutfeedBelt.Run := FALSE;
-    Completing := TRUE;
-END_IF]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Holding" Id="{af2e85b5-b8ff-4c41-bc10-affaaee43425}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Holding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[OutfeedBelt.Run := FALSE;
-Holding := TRUE;]]></ST>
+        <ST><![CDATA[// Let the last parts run out. As soon as this returns TRUE, the base switches everything off
+Completing := RunEmptyTimer.Q;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Initialize" Id="{d46cfd7c-96ef-45f1-ae1f-7f73d8813942}">
@@ -53,11 +34,25 @@ Holding := TRUE;]]></ST>
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF OutfeedBelt.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.BeltOverload);      // Error: aborts only this module
-END_IF
-
+        <ST><![CDATA[// An overload of the belt is raised by the base, see Belt.ReadFault
 RunEmptyTimer(IN := Module.State = E_PMLState.Completing, PT := T#3S);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Pause" Id="{d2893ccf-61b2-4142-9fe4-457f1894eff6}">
+      <Declaration><![CDATA[// Hold and Suspend
+METHOD Pause
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[OutfeedBelt.Run := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resume" Id="{d8d3fc1d-f0da-4b9e-be17-c4f7014aa257}">
+      <Declaration><![CDATA[// Continue after Hold and Suspend
+METHOD Resume : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[OutfeedBelt.Run := TRUE;
+Resume := OutfeedBelt.Running;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Starting" Id="{1b15fd4f-365b-49dc-ad79-1800effdd01e}" FolderPath="States\">
@@ -68,36 +63,12 @@ RunEmptyTimer(IN := Module.State = E_PMLState.Completing, PT := T#3S);]]></ST>
 Starting := OutfeedBelt.Running;]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Stopping" Id="{b7e45863-d902-4da5-a718-b5eadb48974f}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Stopping : BOOL
+    <Method Name="SwitchOff" Id="{4240671b-25e4-4c00-b4cd-4b9c07527e21}">
+      <Declaration><![CDATA[// Abort, Stop, and at the end of Completing
+METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[OutfeedBelt.Run := FALSE;
-Stopping := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Suspending" Id="{3c5ecf32-bc1a-4100-af36-199458d8d7f7}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Suspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[OutfeedBelt.Run := FALSE;
-Suspending := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Unholding" Id="{fef23865-f170-4e07-9515-5d64b2c46ac0}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Unholding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[OutfeedBelt.Run := TRUE;
-Unholding := OutfeedBelt.Running;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Unsuspending" Id="{b223234d-9f82-42a5-942f-e171e22a2467}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Unsuspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[OutfeedBelt.Run := TRUE;
-Unsuspending := OutfeedBelt.Running;]]></ST>
+        <ST><![CDATA[;   // no outputs of its own: the base switches the belt off]]></ST>
       </Implementation>
     </Method>
   </POU>

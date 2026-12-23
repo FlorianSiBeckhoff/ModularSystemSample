@@ -8,9 +8,9 @@ VAR
     // ---- Machine ----
     Manager   : MachineManager;
 
-    // ---- Modules ----
-    Infeed    : InfeedModule  := (Id := ModuleId.Infeed);
-    Outfeed   : OutfeedModule := (Id := ModuleId.Outfeed);
+    // ---- Modules: add each one in MachineConfig ----
+    Infeed    : InfeedModule;
+    Outfeed   : OutfeedModule;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -18,10 +18,8 @@ END_VAR
 IF FirstScan THEN
     FirstScan := FALSE;
     PackMLModes();
-    MachineConfig();                // which modules does this machine have?
-
-    Manager.Register(Infeed);
-    Manager.Register(Outfeed);
+    MachineConfig();                // adds the modules of this machine
+    Manager.CheckConfiguration();
 END_IF
 
 // ---- HMI ----
@@ -29,6 +27,9 @@ HmiExchange();
 
 // ---- Machine: calls itself and then everything that is registered ----
 Manager.Cyclic();
+
+// ---- Test of the state flows: does nothing until StateFlowTest.Run is set to TRUE ----
+StateFlowTest();
 
 // ---- Events of the whole machine: raise them here ----
 // IF NOT AirPressureOk THEN RaiseEvent(Machine, TC_EVENTS.MachineEvents.AirPressureLow); END_IF

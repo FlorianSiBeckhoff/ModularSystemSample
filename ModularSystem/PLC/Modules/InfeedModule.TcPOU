@@ -3,9 +3,15 @@
   <POU Name="InfeedModule" Id="{e229987d-0a26-4b24-b1de-a94852252a47}" SpecialFunc="None">
     <Declaration><![CDATA[// EXAMPLE: a belt that brings parts into the machine
 FUNCTION_BLOCK InfeedModule EXTENDS PackMLModule
+VAR_OUTPUT
+    // ---- For the HMI: every Infeed has its own value, e.g. MAIN.Infeed.PartCount ----
+    {attribute 'TcHmiSymbol.AddSymbol'}
+    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
+    PartCount : UDINT;
+END_VAR
 VAR
     // ---- Components ----
-    InfeedBelt  : Belt;
+    InfeedBelt  : Belt := (Name := 'Infeed belt');
 
     // ---- Inputs ----
     PartSensor  AT %I* : BOOL;
@@ -20,37 +26,13 @@ END_VAR
       <ST><![CDATA[]]></ST>
     </Implementation>
     <Folder Name="States" Id="{0b066658-6fef-4c0b-9542-dcd45533a7cf}" />
-    <Method Name="Aborting" Id="{ca27009e-f013-4e5c-b2f2-9b66e90fc5e9}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Aborting : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := FALSE;
-Aborting := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Completing" Id="{a19fc72b-1059-4c97-a8b8-5677a171b977}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Completing : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := FALSE;
-Completing := TRUE;]]></ST>
-      </Implementation>
-    </Method>
     <Method Name="Execute" Id="{23d8f742-6e9d-47fd-b524-626fd70e5225}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Execute
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF NewPart.Q THEN
-    Hmi.InfeedPartCount := Hmi.InfeedPartCount + 1;
+    PartCount := PartCount + 1;
 END_IF]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Holding" Id="{d2576411-c6f3-4ccf-b19e-f5addc80d5e6}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Holding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := FALSE;
-Holding := TRUE;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Initialize" Id="{b9d1ed8d-597e-486e-b169-e355c2d2017d}">
@@ -64,9 +46,7 @@ Holding := TRUE;]]></ST>
       <Declaration><![CDATA[METHOD Monitoring
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF InfeedBelt.Fault THEN
-    RaiseEvent(Module, TC_EVENTS.MachineEvents.BeltOverload);      // Error: aborts only this module
-END_IF
+        <ST><![CDATA[// An overload of the belt is raised by the base, see Belt.ReadFault
 
 // A part blocks the sensor while the belt is running
 JamTimer(IN := InfeedBelt.Run AND PartSensor, PT := T#5S);
@@ -83,12 +63,29 @@ END_IF
 NewPart(CLK := PartSensor);]]></ST>
       </Implementation>
     </Method>
+    <Method Name="Pause" Id="{ed43a552-3631-4515-99e4-1319af456ada}">
+      <Declaration><![CDATA[// Hold and Suspend
+METHOD Pause
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[InfeedBelt.Run := FALSE;]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="Resetting" Id="{3689a533-5912-45c6-a13f-9dc4bf24a5da}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Resetting : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Hmi.InfeedPartCount := 0;
+        <ST><![CDATA[PartCount := 0;
 Resetting := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resume" Id="{e34b62c7-bd78-4d3f-8f71-17526dd66860}">
+      <Declaration><![CDATA[// Continue after Hold and Suspend
+METHOD Resume : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[InfeedBelt.Run := TRUE;
+Resume := InfeedBelt.Running;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Starting" Id="{f61902ea-5352-4f1d-a195-14255a6f45f7}" FolderPath="States\">
@@ -99,36 +96,12 @@ Resetting := TRUE;]]></ST>
 Starting := InfeedBelt.Running;]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Stopping" Id="{ec29e620-8256-42cf-ba50-c3881c762928}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Stopping : BOOL
+    <Method Name="SwitchOff" Id="{f7942d8f-9379-4e49-9f58-1fe66882c212}">
+      <Declaration><![CDATA[// Abort, Stop and Complete
+METHOD SwitchOff
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := FALSE;
-Stopping := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Suspending" Id="{ddd07f29-d219-45d6-be7d-8dbc9ccd2338}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Suspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := FALSE;
-Suspending := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Unholding" Id="{0dda9d8f-c6d0-45fa-bf84-e7bd4a1588ac}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Unholding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := TRUE;
-Unholding := InfeedBelt.Running;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Unsuspending" Id="{65573717-46d6-44a0-a803-de274bebccec}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Unsuspending : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[InfeedBelt.Run := TRUE;
-Unsuspending := InfeedBelt.Running;]]></ST>
+        <ST><![CDATA[;   // no outputs of its own: the base switches the belt off]]></ST>
       </Implementation>
     </Method>
   </POU>

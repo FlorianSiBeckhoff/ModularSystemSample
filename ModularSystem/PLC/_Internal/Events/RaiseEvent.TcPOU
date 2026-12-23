@@ -30,7 +30,7 @@ Aborts     := Event.eSeverity = TcEventSeverity.Error OR IsCritical;
 
 // ---- 1. Was this event raised before? ----
 FOR i := 1 TO EventData.SlotCount DO
-    IF EventData.Slots[i].IsFor(Unit.Name, Event) THEN
+    IF EventData.Slots[i].IsFor(Unit.Id, Event) THEN
         Slot := i;
         EXIT;
     END_IF
@@ -40,7 +40,7 @@ END_FOR
 IF Slot = 0 AND EventData.SlotCount < EventData.MAX_EVENTS THEN
     EventData.SlotCount := EventData.SlotCount + 1;
     Slot := EventData.SlotCount;
-    EventData.Slots[Slot].Open(Unit.Name, Event);
+    EventData.Slots[Slot].Open(Unit.Id, Unit.Name, Event);
 END_IF
 
 // ---- 3. Show it ----

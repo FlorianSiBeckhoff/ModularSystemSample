@@ -172,8 +172,9 @@ FOR i := 1 TO MAX_MODULES DO
     END_IF
 END_FOR
 
-// The text of an event arrives a few scans later, so keep the text of the machine up to date
-IF NOT Machine.Fault THEN
+// The text of an event arrives a few scans later, so keep the text of the machine up to date.
+// But not if the machine has got its own event in the meantime (for example a Critical one): that text stays.
+IF NOT Machine.Fault OR Machine.Critical OR Machine.FaultEvent > 0 THEN
     AbortedBy := 0;
 ELSIF AbortedBy > 0 THEN
     Machine.FaultText := CONCAT(CONCAT(Modules[AbortedBy].Name, ' aborted: '), Modules[AbortedBy].FaultText);
@@ -277,6 +278,14 @@ END_CASE
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[Suspending := LeadModules(E_PMLCommand.Suspend, E_PMLState.Suspended);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{333b8d73-692b-4890-9a92-f8533ef4353a}">
+      <Declaration><![CDATA[// The machine has no outputs of its own. The modules switch off their own ones.
+METHOD SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Unholding" Id="{56c86bec-0fe8-4f73-be01-912f133cc7e5}" FolderPath="States\">

@@ -2,8 +2,9 @@
 <TcPlcObject Version="1.1.0.1">
   <POU Name="Belt" Id="{bf70d11d-0953-4e5f-a296-bebbf4d9fe41}" SpecialFunc="None">
     <Declaration><![CDATA[// EXAMPLE of a component: a belt with one motor. Can be used by every module.
-FUNCTION_BLOCK Belt EXTENDS ComponentBase
+FUNCTION_BLOCK Belt EXTENDS ComponentBase IMPLEMENTS MachineComponent
 VAR_INPUT
+    Name       : STRING(40) := 'Belt';  // is the detail of the fault event
     Run        : BOOL;          // TRUE = switch the belt on
 END_VAR
 VAR_OUTPUT
@@ -19,17 +20,36 @@ END_VAR
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="Cyclic" Id="{b5eabc3b-a509-4dc2-ac41-c79e69015847}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Logic" Id="{e1f02a15-f4a2-4155-96aa-6d4af684e0c4}">
+      <Declaration><![CDATA[METHOD Logic
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[SUPER^.Cyclic();
-
-Fault := Overload;
+        <ST><![CDATA[Fault := Overload;
 Motor := Run AND NOT Overload;
 
 StartTimer(IN := Motor, PT := T#2S);
 Running := StartTimer.Q;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Off" Id="{0d2cc890-6903-4a34-ab8d-89a064f221fa}">
+      <Declaration><![CDATA[// Switches the motor off.
+METHOD Off
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Run := FALSE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReadFault" Id="{ce2ff4c9-d6f0-4f84-9fad-4293f6d87e77}">
+      <Declaration><![CDATA[METHOD ReadFault : BOOL
+VAR_OUTPUT
+    Event  : TcEventEntry;
+    Detail : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ReadFault := Fault;
+Event     := TC_EVENTS.MachineEvents.BeltOverload;
+Detail    := Name;]]></ST>
       </Implementation>
     </Method>
   </POU>

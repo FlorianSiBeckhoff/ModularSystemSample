@@ -13,10 +13,8 @@ VAR_GLOBAL
     {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
     Modules : ARRAY[1..MAX_MODULES] OF HmiUnit;
 
-    // ---- Extra values of single modules: add them here ----
-    {attribute 'TcHmiSymbol.AddSymbol'}
-    {attribute 'TcHmiSymbol.AddSymbol.UserGroups' := '__SystemAdministrators,Admin'}
-    InfeedPartCount : UDINT;
+    // Extra values of a single module are not here. Declare them in the module itself,
+    // see PartCount in InfeedModule.
 END_VAR
 ]]></Declaration>
   </GVL>

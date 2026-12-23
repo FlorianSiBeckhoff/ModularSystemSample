@@ -3,13 +3,21 @@
   <POU Name="PackMLModule" Id="{7af35fdf-2669-4e7e-93bb-ab893255dcbc}" SpecialFunc="None">
     <Declaration><![CDATA[// Base of the machine and of every module.
 // A module extends this block and overrides only the states it needs.
+// SwitchOff (Aborting, Stopping, Completing) is called by this base, also when a module has its own method for the state.
+// Two methods cover the pause:
+//   Pause:      Holding, Suspending
+//   Resume:     Unholding, Unsuspending
+// A module that has its own method for one of these four states replaces the call there.
+// The base also raises the faults of the registered components and switches them off, see MachineComponent.
 FUNCTION_BLOCK ABSTRACT PackMLModule EXTENDS ComponentBase
 VAR_INPUT
-    Id            : INT;                        // number of the module, see ModuleId
+    Id            : INT;                        // number of the module, is set by AddModule, see MachineConfig
 END_VAR
 VAR
     Module        : REFERENCE TO PackMLUnit;    // the data of this module
     Statemachine  : PackMLStatemachine;
+    PreviousState : E_PMLState;
+    InitTraced    : BOOL;
     IdErrorLogged : BOOL;
 END_VAR
 ]]></Declaration>
@@ -29,6 +37,70 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[Aborting := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AddModule" Id="{ffe38b3b-f1b7-4c3d-aa5c-5c996377f442}">
+      <Declaration><![CDATA[// Adds a module: number, name, installed or not, and from now on it is called in every scan.
+// Is used in MachineConfig.
+METHOD AddModule
+VAR_INPUT
+    NewModule : REFERENCE TO PackMLModule;
+    Number    : ModuleId;
+    Name      : STRING(40);
+    Installed : BOOL;               // TRUE = this machine has the module
+END_VAR
+VAR
+    i    : INT;
+    Text : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Number < 1 OR Number > MAX_MODULES THEN
+    Trace(Name, 'Module not added: its number must be between 1 and MAX_MODULES, see ModuleId', TraceLevel.Error);
+    RETURN;
+END_IF
+
+IF NewModule.Id <> 0 THEN
+    Trace(Name, 'Module not added: this block has a number already, is it added twice?', TraceLevel.Error);
+    RETURN;
+END_IF
+
+IF Modules[Number].Added THEN
+    Text := CONCAT('Module not added: it has the same number as module ', Modules[Number].Name);
+    Trace(Name, Text, TraceLevel.Error);
+    RETURN;
+END_IF
+
+FOR i := 1 TO MAX_MODULES DO
+    IF Modules[i].Added AND Modules[i].Name = Name THEN
+        Trace(Name, 'Two modules have the same name', TraceLevel.Warning);
+    END_IF
+END_FOR
+
+Modules[Number].Added     := TRUE;
+Modules[Number].Id        := Number;
+Modules[Number].Name      := Name;
+Modules[Number].Installed := Installed;
+
+NewModule.Id := Number;
+Register(NewModule);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckConfiguration" Id="{c7003f34-3700-4303-b4b3-f12249d2a89a}">
+      <Declaration><![CDATA[// Is called once at start-up, after all modules were added.
+METHOD CheckConfiguration
+VAR
+    i    : INT;
+    Text : STRING(120);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO MAX_MODULES DO
+    IF Modules[i].Installed AND NOT Modules[i].Added THEN
+        Text := CONCAT('Installed, but not added with AddModule: module number ', INT_TO_STRING(i));
+        Trace(Modules[i].Name, Text, TraceLevel.Error);
+    END_IF
+END_FOR]]></ST>
       </Implementation>
     </Method>
     <Method Name="Clearing" Id="{9f9bc5d4-3b99-4772-b342-4cc30a3f34c0}" FolderPath="States\">
@@ -52,25 +124,92 @@ END_VAR
         <ST><![CDATA[Completing := TRUE;]]></ST>
       </Implementation>
     </Method>
-    <Method Name="Cyclic" Id="{fa95bc42-592d-4a3d-a2a6-1c41361ba4e8}">
-      <Declaration><![CDATA[METHOD Cyclic
+    <Method Name="Execute" Id="{0753e8f0-6ed9-4e8d-be73-f6aa48aec9c2}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Execute
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ForwardFaults" Id="{5fc99151-4613-4672-9e99-f9b5d94e31fb}">
+      <Declaration><![CDATA[// Raises the faults of the registered components as events of this module.
+METHOD FINAL ForwardFaults
 VAR
-    Text : STRING(120);
+    i           : INT;
+    Component   : MachineComponent;
+    FaultEvent  : TcEventEntry;
+    FaultDetail : STRING(120);
 END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO RegisteredCount DO
+    IF __QUERYINTERFACE(RegisteredItems[i], Component) THEN
+        IF Component.ReadFault(Event => FaultEvent, Detail => FaultDetail) THEN
+            RaiseEvent(Module, FaultEvent, FaultDetail);
+        END_IF
+    END_IF
+END_FOR]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Held" Id="{ecb893a5-e404-40ff-acc7-a3610f672034}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Held
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Holding" Id="{8bdb1115-06ca-4343-84f4-8368b1e34eea}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Holding : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Pause();
+Holding := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Idle" Id="{e3d49a47-638a-4029-acff-9e65bf6c8bb8}" FolderPath="States\">
+      <Declaration><![CDATA[METHOD Idle
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsActive" Id="{6ead1aae-cbfe-41c0-830d-d447d6f29cc9}">
+      <Declaration><![CDATA[// A module that is not installed does nothing, and neither does anything registered to it.
+METHOD FINAL IsActive : BOOL
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF NOT LinkData() THEN
     RETURN;
 END_IF
 
-// A module that is not installed does nothing, and neither does anything registered to it
-IF NOT Module.Installed THEN
-    RETURN;
-END_IF
-
-IF NOT Initialized THEN
-    Initialized := TRUE;
-    Initialize();
+IsActive := Module.Installed;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LinkData" Id="{e7df8ae3-1361-4968-b9f6-cacc4b5e239b}">
+      <Declaration><![CDATA[// Finds the data of this module. Is done in every scan, so it is still right after an online change.
+METHOD LinkData : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Id >= 1 AND Id <= MAX_MODULES THEN
+    Module REF= Modules[Id];
+    LinkData := TRUE;
+ELSIF NOT IdErrorLogged THEN
+    IdErrorLogged := TRUE;
+    Trace('MAIN', 'A module has no valid number: add it with AddModule, see MachineConfig', TraceLevel.Error);
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Logic" Id="{46a479ee-b4c0-4e55-a0fe-430d04ce30de}">
+      <Declaration><![CDATA[// The PackML work of a module. The registered items are called afterwards, see ComponentBase.
+METHOD FINAL Logic
+VAR
+    Text    : STRING(120);
+    Entered : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT InitTraced THEN
+    InitTraced := TRUE;
     IF NOT Module.Fault THEN
         Text := CONCAT('Module ', Module.Name);
         Text := CONCAT(Text, ' initialized successfully');
@@ -82,9 +221,18 @@ END_IF
 Statemachine(Unit := Module);
 
 // ---- 2. Monitoring ----
+ForwardFaults();
 Monitoring();
 
-// ---- 3. Call the method of the current state ----
+// ---- 3. Abort and Stop: switch off as soon as the state is entered ----
+Entered       := Module.State <> PreviousState;
+PreviousState := Module.State;
+
+IF Entered AND (Module.State = E_PMLState.Aborting OR Module.State = E_PMLState.Stopping) THEN
+    SwitchOffAll();
+END_IF
+
+// ---- 4. Call the method of the current state ----
 CASE Module.State OF
     E_PMLState.Aborting:      Module.StateComplete := Aborting();
     E_PMLState.Clearing:      Module.StateComplete := Clearing();
@@ -105,49 +253,12 @@ CASE Module.State OF
     E_PMLState.Suspended:     Suspended();
 END_CASE
 
-// ---- 4. Call everything that is registered to this module ----
-SUPER^.Cyclic();]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Execute" Id="{0753e8f0-6ed9-4e8d-be73-f6aa48aec9c2}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Execute
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Held" Id="{ecb893a5-e404-40ff-acc7-a3610f672034}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Held
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Holding" Id="{8bdb1115-06ca-4343-84f4-8368b1e34eea}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Holding : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[Holding := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="Idle" Id="{e3d49a47-638a-4029-acff-9e65bf6c8bb8}" FolderPath="States\">
-      <Declaration><![CDATA[METHOD Idle
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="LinkData" Id="{e7df8ae3-1361-4968-b9f6-cacc4b5e239b}">
-      <Declaration><![CDATA[// Finds the data of this module. Is done in every scan, so it is still right after an online change.
-METHOD LinkData : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[IF Id >= 1 AND Id <= MAX_MODULES THEN
-    Module REF= Modules[Id];
-    LinkData := TRUE;
-ELSIF NOT IdErrorLogged THEN
-    IdErrorLogged := TRUE;
-    Trace('MAIN', 'A module has no valid Id, see ModuleId', TraceLevel.Error);
+// ---- 5. Abort, Stop and Complete: everything is off before the state is left ----
+IF Module.StateComplete
+AND (Module.State = E_PMLState.Aborting
+  OR Module.State = E_PMLState.Stopping
+  OR Module.State = E_PMLState.Completing) THEN
+    SwitchOffAll();
 END_IF]]></ST>
       </Implementation>
     </Method>
@@ -159,11 +270,27 @@ METHOD Monitoring
         <ST><![CDATA[;]]></ST>
       </Implementation>
     </Method>
+    <Method Name="Pause" Id="{068e5d79-35ed-4243-a4da-f9391cd5f76a}">
+      <Declaration><![CDATA[// Hold and Suspend: stop what must not go on during a pause.
+METHOD Pause
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="Resetting" Id="{d6a57cbc-ac96-4969-a814-a602e3118592}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Resetting : BOOL
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[Resetting := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Resume" Id="{60ef8b34-6089-41a9-a55e-d7caeab11c10}">
+      <Declaration><![CDATA[// Continue after Hold and Suspend. TRUE = the module runs again.
+METHOD Resume : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Resume := TRUE;]]></ST>
       </Implementation>
     </Method>
     <Method Name="Starting" Id="{02a4c455-9449-4193-868d-5ed21cdb08cf}" FolderPath="States\">
@@ -198,21 +325,48 @@ METHOD Monitoring
       <Declaration><![CDATA[METHOD Suspending : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Suspending := TRUE;]]></ST>
+        <ST><![CDATA[Pause();
+Suspending := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOff" Id="{8e29b13f-c685-46f8-8365-0233f9becf97}">
+      <Declaration><![CDATA[// Switch off the outputs of the module itself, the components are switched off by the base.
+// ABSTRACT = every module must have this method, otherwise the build fails.
+METHOD ABSTRACT SwitchOff
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SwitchOffAll" Id="{5840c71e-7c68-45ab-aaa1-7912a41d9950}">
+      <Declaration><![CDATA[// Switches off the registered components and then everything else of the module.
+METHOD FINAL SwitchOffAll
+VAR
+    i         : INT;
+    Component : MachineComponent;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR i := 1 TO RegisteredCount DO
+    IF __QUERYINTERFACE(RegisteredItems[i], Component) THEN
+        Component.Off();
+    END_IF
+END_FOR
+SwitchOff();]]></ST>
       </Implementation>
     </Method>
     <Method Name="Unholding" Id="{0bf1e19e-cfc7-469c-8ee8-e4484bbb4454}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Unholding : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Unholding := TRUE;]]></ST>
+        <ST><![CDATA[Unholding := Resume();]]></ST>
       </Implementation>
     </Method>
     <Method Name="Unsuspending" Id="{0bf9c086-fd8e-40f7-b389-89d063299a6d}" FolderPath="States\">
       <Declaration><![CDATA[METHOD Unsuspending : BOOL
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Unsuspending := TRUE;]]></ST>
+        <ST><![CDATA[Unsuspending := Resume();]]></ST>
       </Implementation>
     </Method>
   </POU>

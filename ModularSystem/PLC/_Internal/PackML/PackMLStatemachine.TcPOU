@@ -111,7 +111,7 @@ IF Unit.State <> LastState THEN
         Unit.FaultText  := '';
         Unit.FaultEvent := 0;
         Unit.Critical   := FALSE;
-        ClearEvents(Unit.Name);
+        ClearEvents(Unit.Id);
     END_IF
 END_IF
 

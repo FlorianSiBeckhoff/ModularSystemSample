@@ -19,15 +19,20 @@ END_VAR
       <ST><![CDATA[]]></ST>
     </Implementation>
     <Method Name="Cyclic" Id="{091740fa-803d-4aca-ba0d-9b75063215d4}">
-      <Declaration><![CDATA[// A component that overrides Cyclic has to call SUPER^.Cyclic() in its first line.
+      <Declaration><![CDATA[// Is called in every scan: first the own logic, then everything that is registered.
+// FINAL = no block can replace it and so forget its registered items. Own code belongs in the method Logic.
 {warning disable C0298}     // recursive call: is intended and cannot become endless, see below
-METHOD Cyclic
+METHOD FINAL Cyclic
 VAR
     i : INT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF NOT Initialized THEN
+        <ST><![CDATA[IF NOT IsActive() THEN
+    RETURN;
+END_IF
+
+IF NOT Initialized THEN
     Initialized := TRUE;
     Initialize();
 END_IF
@@ -42,6 +47,7 @@ IF CallingItems THEN
 END_IF
 
 CallingItems := TRUE;
+Logic();
 FOR i := 1 TO RegisteredCount DO
     RegisteredItems[i].Cyclic();
 END_FOR
@@ -52,6 +58,22 @@ CallingItems := FALSE;
     <Method Name="Initialize" Id="{398f98f9-83cb-457c-a131-6974aa3ef402}">
       <Declaration><![CDATA[// Is called once at start-up. Override it to register components.
 METHOD Initialize
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="IsActive" Id="{71737803-ce3a-4c8d-bdeb-c0c19eb144aa}">
+      <Declaration><![CDATA[// FALSE = neither this block nor anything registered to it is called.
+METHOD IsActive : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IsActive := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Logic" Id="{2f33a1a8-d07a-4dee-aecd-a06544c48050}">
+      <Declaration><![CDATA[// The own code of a component. Override it, it is called in every scan.
+METHOD Logic
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[;]]></ST>
