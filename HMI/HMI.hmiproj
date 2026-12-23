@@ -150,6 +150,15 @@
     <Content Include=".eslintrc.json">
       <Visible>false</Visible>
     </Content>
+    <Content Include="Control.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Modules.content">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Overview.content">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="packages.config">
       <SubType>Content</SubType>
     </Content>

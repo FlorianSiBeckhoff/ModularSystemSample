@@ -64,6 +64,7 @@ Panel.CurrentMode     := Unit.Mode;
 Panel.CurrentState    := Unit.State;
 Panel.Fault           := Unit.Fault;
 Panel.FaultText       := Unit.FaultText;
+Panel.Message         := Unit.Message;
 Panel.LeftOut         := Unit.LeftOut;
 Panel.Resetted        := Unit.State = E_PMLState.Idle;
 Panel.Started         := Unit.State = E_PMLState.Execute;

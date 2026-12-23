@@ -417,6 +417,7 @@ END_IF
 IF LabelsEmpty THEN
     Module.SuspendRequest := TRUE;
 END_IF</code></pre></figure>
+<p>Raise a Warning together with a Hold or Suspend request. The HMI then shows the operator why the machine waits, see <a href="#hmi">HMI</a>. The Infeed does this with <code>HopperEmpty</code>.</p>
 
 <p><strong><code>Resetting</code></strong> gets ready. Write <code>TRUE</code> to the name of the method when the work is done.</p>
 <figure class="code"><figcaption>LabelerModule / Resetting</figcaption><pre><code>SequenceStep := 0;
@@ -470,7 +471,7 @@ END_IF</code></pre></figure>
 <p>The logged events must now show <code>Module Labeler initialized successfully</code>.</p>
 
 <h3>Remove the sample modules</h3>
-<p>When your own modules work, delete Infeed and Outfeed in four places: <code>MAIN</code> (declaration and <code>Register</code>), <code>MachineConfig</code>, <code>ModuleId</code>, and the folder <code>Modules</code>. Your own modules keep their numbers. <code>Hmi.InfeedPartCount</code> can go as well.</p>
+<p>When your own modules work, delete Infeed and Outfeed in four places: <code>MAIN</code> (declaration and <code>Register</code>), <code>MachineConfig</code>, <code>ModuleId</code>, and the folder <code>Modules</code>. Your own modules keep their numbers. On the HMI, delete <code>OverviewPartCount</code> (page Overview) and <code>ModulePartCount</code> (page Modules). They show <code>MAIN.Infeed.PartCount</code>.</p>
 </section>
 
 <section id="events">
@@ -498,6 +499,7 @@ END_IF</code></pre></figure>
 <tbody>
 <tr><th>Shown in the logged events</th><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><th>Sets <code>Module.Fault</code> and <code>FaultText</code></th><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><th>Sets <code>Module.Message</code></th><td>yes</td><td>no</td><td>no</td></tr>
 <tr><th>This module</th><td>keeps running</td><td><span class="sev o">aborts</span></td><td><span class="sev r">aborts</span></td></tr>
 <tr><th>Machine and all other modules</th><td>keep running</td><td>keep running</td><td><span class="sev r">abort</span></td></tr>
 <tr><th>Goes away</th><td>by itself</td><td>after Clear</td><td>after Clear</td></tr>
@@ -651,13 +653,16 @@ END_IF</code></pre></figure>
 <tr><td>Stays in <code>Starting</code>, <code>Resetting</code>, ...</td><td>Its method never becomes <code>TRUE</code>. Find the module whose <code>Hmi.Modules[n].CurrentState</code> is different</td></tr>
 <tr><td>Aborts again right after Clear</td><td>The fault still exists. After an Error only the module aborts again, the machine can run without it</td></tr>
 <tr><td>Aborts with &ldquo;Clearing takes too long&rdquo;</td><td>A module does not finish <code>Clearing</code> within 5 s</td></tr>
-<tr><td>Goes to <code>Suspended</code> or <code>Held</code> on its own</td><td>A module requests it. In the sample: hopper empty, part jammed</td></tr>
+<tr><td>Goes to <code>Suspended</code> or <code>Held</code> on its own</td><td>A module requests it. <code>Hmi.Machine.Message</code> tells which one. In the sample: hopper empty, part jammed</td></tr>
+<tr><td>The HMI shows &ldquo;has requested the pause, but raised no event&rdquo;</td><td>The module sets <code>HoldRequest</code> or <code>SuspendRequest</code> without a Warning. Call <code>RaiseEvent</code> next to it. In the sample: the jammed part of the Infeed</td></tr>
 <tr><td>&ldquo;initialized successfully&rdquo; is missing</td><td>Not installed, not registered, or a fault was raised in <code>Initialize</code></td></tr>
 <tr><td>The buttons of a module do nothing</td><td>Only active in Manual or Maintenance while the machine is in <code>Execute</code>, or after the module has aborted alone</td></tr>
 <tr><td>The machine runs, but one module stands still</td><td>It is left out after an Error: look at <code>Hmi.Modules[n].LeftOut</code> and <code>FaultText</code>, see <a href="#events">chapter 6</a></td></tr>
 <tr><td>A module that was restarted stops again at once</td><td>The machine is not in <code>Execute</code></td></tr>
 <tr><td>An event aborts only its module</td><td>Its severity is Error. For the whole machine it has to be Critical</td></tr>
 <tr><td>An event does not abort</td><td>Its severity is only Warning, Info or Verbose</td></tr>
+<tr><td>The HMI shows &ldquo;No connection&rdquo;</td><td>The PLC does not run, or the HMI server has no ADS connection to it</td></tr>
+<tr><td>A module is missing on the HMI</td><td><code>Hmi.Modules[n].Installed</code> is <code>FALSE</code>: look at its line in <code>MachineConfig</code></td></tr>
 <tr><td>The mode does not change</td><td>Only possible in <code>Stopped</code> or <code>Aborted</code></td></tr>
 <tr><td>A change in <code>MachineConfig</code> has no effect</td><td>Restart the PLC</td></tr>
 <tr><td>A component does nothing</td><td><code>Register(...)</code> is missing in <code>Initialize</code>, or <code>SUPER^.Cyclic();</code> in its <code>Cyclic</code></td></tr>
@@ -677,7 +682,7 @@ END_IF</code></pre></figure>
 <li><strong>Safety.</strong> Emergency stop and guard doors have to be added with TwinSAFE.</li>
 <li><strong>Handing over parts</strong> between two modules. There is no standard for it yet.</li>
 <li><strong>I/O and drives.</strong> The project has no hardware configured.</li>
-<li><strong>HMI screens.</strong> The data is ready (<code>Hmi</code>), the screens are not.</li>
+<li><strong>A message list on the HMI.</strong> The screens show one active message per module and the reason for Hold and Suspend. They have no list of all events and no history. Look at the logged events for that.</li>
 </ul>
 </section>
 
@@ -691,7 +696,7 @@ END_IF</code></pre></figure>
 <tr><td><code>Modules</code></td><td>One block per module. Infeed and Outfeed are examples</td></tr>
 <tr><td><code>Components</code></td><td>Parts that several modules use. Belt and Cylinder are examples</td></tr>
 <tr><td><code>DUT</code></td><td>Data types: <code>ModuleId</code> (module numbers), <code>PackMLUnit</code>, <code>HmiUnit</code>, <code>TraceLevel</code></td></tr>
-<tr><td><code>HMI</code></td><td><code>Hmi</code> (everything the HMI can see), <code>HmiExchange</code></td></tr>
+<tr><td><code>HMI</code></td><td><code>Hmi</code> (everything the HMI can see), <code>HmiExchange</code>. The screens are in the project <code>HMI</code> next to the PLC, see <a href="#hmi">HMI</a></td></tr>
 <tr><td><code>_Internal</code></td><td>Base code, normally no need to open it</td></tr>
 </tbody></table></div>
 </section>
@@ -740,8 +745,28 @@ Register(InfeedBelt);           // in InfeedModule.Initialize:  module to compon
 <li>Hide a module with <code>Hmi.Modules[n].Installed</code>.</li>
 <li><code>Hmi.Modules[n].LeftOut</code>: this module has aborted alone. Its buttons are active, so it can be restarted.</li>
 <li>Buttons: <code>StartPressed</code>, <code>StopPressed</code>, <code>ResetPressed</code>. Or write <code>StateCommand</code> and <code>ModeCommand</code>.</li>
-<li>Values that only one module has go into <code>Hmi</code> as well, for example <code>Hmi.InfeedPartCount</code>.</li>
+<li>A value that only one module has is declared in the module itself, with the attribute <code>TcHmiSymbol.AddSymbol</code>. Example: <code>PartCount</code> in <code>InfeedModule</code>. The HMI reads it as <code>MAIN.Infeed.PartCount</code>.</li>
 <li><code>PackTags</code> holds the PackML standard data for line control or MES (OPC UA).</li>
+</ul>
+
+<h3>The screens</h3>
+<p>The project <code>HMI</code> has one frame (<code>Desktop.view</code>) and three pages. The bar at the top is always visible: state and mode of the machine, and the buttons Reset, Stop and Start.</p>
+<div class="scroll"><table>
+<thead><tr><th>Page</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td><code>Overview</code></td><td>The state of the machine in large letters, what the operator can do next, and all installed modules</td></tr>
+<tr><td><code>Modules</code></td><td>One card per module: state, fault text and its own buttons Reset, Stop and Start</td></tr>
+<tr><td><code>Control</code></td><td>The mode, all other commands (Hold, Suspend, Complete, Clear, Abort) and a diagram of the PackML states</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>A new module appears on its own.</strong> The pages have a place for each of the 20 module numbers. A place is visible when <code>Installed</code> is <code>TRUE</code>. The name comes from <code>MachineConfig</code>.</li>
+<li><strong>The PLC decides which buttons are active.</strong> The HMI only reads <code>StartPermissive</code>, <code>StopPermissive</code>, <code>ResetPermissive</code> and <code>NextAvailableCommands</code>.</li>
+<li><strong>Why does the machine wait?</strong> <code>Hmi.Machine.Message</code> shows the reason in <code>Held</code> and <code>Suspended</code>: the module and the text of its Warning, for example &ldquo;Infeed: Hopper is empty&rdquo;. After the button Hold or Suspend it is &ldquo;Paused by the operator&rdquo;.</li>
+<li><strong>Warning and Info of a module</strong> are in <code>Hmi.Modules[n].Message</code> as long as they are active. If there are several, the first one is shown.</li>
+<li><strong>A fault of the machine</strong> opens a bar at the bottom of every page, with <code>Hmi.Machine.FaultText</code>.</li>
+<li><strong>The HMI counts from 0.</strong> <code>Hmi.Modules[1]</code> in the PLC is <code>Hmi.Modules[0]</code> in the HMI.</li>
+<li><strong>Colors, fonts and pictures</strong> are in <code>HMI/Themes/Base/BaseStyle.css</code>, below the line &ldquo;Design of this HMI&rdquo;. Blue is only for things that can be pressed. Green, amber and red are only for states. The rules come from <code>Apple - DESIGN.md</code>.</li>
+<li><strong>Picture of a module:</strong> Infeed and Outfeed show a belt, all other modules a neutral station. The end of <code>BaseStyle.css</code> tells how to add your own picture.</li>
 </ul>
 </section>
 

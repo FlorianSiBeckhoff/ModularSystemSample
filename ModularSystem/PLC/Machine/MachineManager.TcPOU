@@ -17,6 +17,8 @@ VAR
     SuspendRequested  : BOOL;
     CompleteRequested : BOOL;
     SuspendedByModule : BOOL;
+    WaitingFor        : INT;                  // number of the module that caused Hold or Suspend, 0 = the operator
+    WaitingEvent      : INT;                  // the event of this module, 0 = it has raised none
     AbortedBy         : INT;                  // number of the module that aborted the machine, 0 = none
 END_VAR
 ]]></Declaration>
@@ -136,7 +138,9 @@ LinkData := TRUE;]]></ST>
     <Method Name="Monitoring" Id="{d01190a3-fa52-44a8-81a4-ff63a3a8c1ba}">
       <Declaration><![CDATA[METHOD Monitoring
 VAR
-    i : INT;
+    i             : INT;
+    HoldModule    : INT;        // the first module that requests Hold, 0 = none
+    SuspendModule : INT;        // the first module that requests Suspend, 0 = none
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -165,6 +169,12 @@ FOR i := 1 TO MAX_MODULES DO
         // Collect the requests. A module that is left out can only stop the machine
         StopRequested := StopRequested OR Modules[i].StopRequest;
         IF NOT Modules[i].LeftOut THEN
+            IF Modules[i].HoldRequest AND HoldModule = 0 THEN
+                HoldModule := i;
+            END_IF
+            IF Modules[i].SuspendRequest AND SuspendModule = 0 THEN
+                SuspendModule := i;
+            END_IF
             HoldRequested     := HoldRequested     OR Modules[i].HoldRequest;
             SuspendRequested  := SuspendRequested  OR Modules[i].SuspendRequest;
             CompleteRequested := CompleteRequested OR Modules[i].CompleteRequest;
@@ -193,10 +203,14 @@ CASE Machine.State OF
 
     E_PMLState.Execute:
         SuspendedByModule := FALSE;
+        WaitingFor        := 0;
+        WaitingEvent      := 0;
         IF StopRequested THEN
             Machine.Command := E_PMLCommand.Stop;
         ELSIF HoldRequested AND ProductionMode THEN
             Machine.Command := E_PMLCommand.Hold;
+            WaitingFor      := HoldModule;
+            WaitingEvent    := Modules[HoldModule].MessageEvent;
         ELSIF SuspendRequested AND ProductionMode THEN
             Machine.Command := E_PMLCommand.Suspend;
             SuspendedByModule := TRUE;
@@ -218,7 +232,29 @@ ELSE
 END_CASE
 
 
-// ======== 3. PackML standard data for line control / MES ========
+// ======== 3. Tell the operator why the machine waits ========
+// The first reason can be gone while another module still requests Suspend: show the one that is left
+IF SuspendedByModule AND SuspendModule > 0 THEN
+    WaitingFor   := SuspendModule;
+    WaitingEvent := Modules[SuspendModule].MessageEvent;
+END_IF
+
+CASE Machine.State OF
+    E_PMLState.Holding,
+    E_PMLState.Held,
+    E_PMLState.Suspending,
+    E_PMLState.Suspended:
+        IF WaitingFor = 0 THEN
+            Machine.Message := 'Paused by the operator';
+        ELSIF WaitingEvent = 0 THEN
+            Machine.Message := CONCAT(Modules[WaitingFor].Name, ' has requested the pause, but raised no event');
+        ELSE
+            Machine.Message := CONCAT(CONCAT(Modules[WaitingFor].Name, ': '), EventData.Slots[WaitingEvent].Text);
+        END_IF
+END_CASE
+
+
+// ======== 4. PackML standard data for line control / MES ========
 PackTags.Status.StateCurrent    := Machine.State;
 PackTags.Status.UnitModeCurrent := Machine.Mode;
 AdminTime(stAdmin := PackTags.Admin, stStatus := PackTags.Status);]]></ST>

@@ -51,6 +51,11 @@ ELSIF NOT EventData.ListFullLogged THEN
     Trace('RaiseEvent', 'The list is full, increase MAX_EVENTS', TraceLevel.Error);
 END_IF
 
+// A Warning, Info or Verbose is the message of the unit. If there are several, the first one is shown
+IF NOT Aborts AND Unit.MessageEvent = 0 THEN
+    Unit.MessageEvent := Slot;
+END_IF
+
 // ---- 4. Abort. The first fault is kept, only a critical one replaces it ----
 IF (Aborts AND NOT Unit.Fault) OR (IsCritical AND NOT Unit.Critical) THEN
     Unit.Fault      := TRUE;

@@ -1,0 +1,2787 @@
+<div
+  id="Overview"
+  data-tchmi-type="TcHmi.Controls.System.TcHmiContent"
+  data-tchmi-top="0"
+  data-tchmi-left="0"
+  data-tchmi-width="100"
+  data-tchmi-width-unit="%"
+  data-tchmi-height="100"
+  data-tchmi-height-unit="%"
+  data-tchmi-min-height="480"
+  data-tchmi-min-height-unit="px"
+  data-tchmi-creator-viewport-width="1280"
+  data-tchmi-creator-viewport-height="604"
+>
+  <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+    [
+      "page"
+    ]
+  </script>
+  <!-- Dark tile: what the machine is doing -->
+  <div
+    id="OverviewHero"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="0"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-width="100"
+    data-tchmi-width-unit="%"
+    data-tchmi-height="42"
+    data-tchmi-height-unit="%"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "tile-dark"
+      ]
+    </script>
+    <div
+      id="OverviewHeroText"
+      data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+      data-tchmi-top="50"
+      data-tchmi-top-unit="%"
+      data-tchmi-left="0"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="100"
+      data-tchmi-width-unit="%"
+      data-tchmi-height="176"
+      data-tchmi-height-unit="px"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "hero-text"
+        ]
+      </script>
+      <div
+        id="OverviewState"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="0"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="0"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="100"
+        data-tchmi-width-unit="%"
+        data-tchmi-height="72"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="No connection"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "rgba(0,0,0,0)"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}},
+            {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#ffffff"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "hero-display"
+          ]
+        </script>
+      </div>
+      <div
+        id="OverviewLead"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-top="84"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="0"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="100"
+        data-tchmi-width-unit="%"
+        data-tchmi-height="36"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="There is no data from the controller."
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "rgba(0,0,0,0)"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 0, "stateText": "The machine is starting up.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 1, "stateText": "Clearing the fault.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 2, "stateText": "Press Reset to get the machine ready.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 3, "stateText": "The modules are starting.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 4, "stateText": "Ready. Press Start to begin.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 5, "stateText": "Waiting. It continues when the reason is gone, or with Unsuspend.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 6, "stateText": "The machine is running.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 7, "stateText": "The modules are stopping.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 8, "stateText": "Switching everything off.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 9, "stateText": "Press Reset to clear the fault.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 10, "stateText": "The modules are pausing.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 11, "stateText": "On hold. Press Unhold on the Control page to continue.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 12, "stateText": "Continuing after the hold.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 13, "stateText": "The modules are pausing.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 14, "stateText": "Continuing.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 15, "stateText": "Getting the modules ready.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 16, "stateText": "Finishing the last parts.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}},
+            {"state": 17, "stateText": "Production is complete. Press Reset for the next run.", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#cccccc"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "lead"
+          ]
+        </script>
+      </div>
+      <div
+        id="OverviewReason"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+        data-tchmi-top="132"
+        data-tchmi-top-unit="px"
+        data-tchmi-left="0"
+        data-tchmi-left-unit="px"
+        data-tchmi-width="100"
+        data-tchmi-width-unit="%"
+        data-tchmi-height="36"
+        data-tchmi-height-unit="px"
+        data-tchmi-text="%s%ADS.PLC1.Hmi.Machine::Message%/s%"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "reason"
+          ]
+        </script>
+      </div>
+    </div>
+  </div>
+  <!-- Light tile: the installed modules in the order of their numbers -->
+  <div
+    id="OverviewLine"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="42"
+    data-tchmi-top-unit="%"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-width="100"
+    data-tchmi-width-unit="%"
+    data-tchmi-height="58"
+    data-tchmi-height-unit="%"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "tile-parchment"
+      ]
+    </script>
+    <div
+      id="OverviewLineItems"
+      data-tchmi-type="TcHmi.Controls.System.TcHmiFlexContainer"
+      data-tchmi-top="16"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="24"
+      data-tchmi-left-unit="px"
+      data-tchmi-right="24"
+      data-tchmi-right-unit="px"
+      data-tchmi-bottom="0"
+      data-tchmi-bottom-unit="px"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-flex-layout" type="application/json">
+        {
+          "flexDirection": "Row",
+          "flexWrap": "Wrap",
+          "justifyContent": "Center",
+          "alignItems": "Flex-Start",
+          "alignContent": "Flex-Start",
+          "columnGap": 24,
+          "columnGapUnit": "px",
+          "rowGap": 24,
+          "rowGapUnit": "px",
+          "overflowX": "Hidden",
+          "overflowY": "Auto"
+        }
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "line-items"
+        ]
+      </script>
+      <!-- Module 1: only visible when it is installed -->
+      <div
+        id="OverviewModule1"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[0]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture1"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-belt"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName1"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[0]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState1"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[0]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewPartCount"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="224"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="20"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%f%TcHmi.Functions.Beckhoff.FormatString('{0} parts',%s%ADS.PLC1.MAIN.Infeed.PartCount%/s%)%/f%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToEnum(%s%ADS.PLC1.Hmi.Modules[0]::Fault%/s%,'Collapsed','Visible')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault1"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[0]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[0]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 2: only visible when it is installed -->
+      <div
+        id="OverviewModule2"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[1]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture2"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-belt"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName2"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[1]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState2"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[1]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault2"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[1]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[1]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 3: only visible when it is installed -->
+      <div
+        id="OverviewModule3"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[2]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture3"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName3"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[2]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState3"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[2]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault3"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[2]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[2]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 4: only visible when it is installed -->
+      <div
+        id="OverviewModule4"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[3]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture4"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName4"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[3]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState4"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[3]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault4"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[3]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[3]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 5: only visible when it is installed -->
+      <div
+        id="OverviewModule5"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[4]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture5"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName5"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[4]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState5"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[4]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault5"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[4]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[4]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 6: only visible when it is installed -->
+      <div
+        id="OverviewModule6"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[5]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture6"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName6"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[5]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState6"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[5]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault6"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[5]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[5]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 7: only visible when it is installed -->
+      <div
+        id="OverviewModule7"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[6]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture7"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName7"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[6]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState7"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[6]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault7"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[6]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[6]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 8: only visible when it is installed -->
+      <div
+        id="OverviewModule8"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[7]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture8"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName8"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[7]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState8"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[7]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault8"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[7]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[7]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 9: only visible when it is installed -->
+      <div
+        id="OverviewModule9"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[8]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture9"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName9"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[8]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState9"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[8]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault9"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[8]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[8]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 10: only visible when it is installed -->
+      <div
+        id="OverviewModule10"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[9]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture10"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName10"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[9]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState10"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[9]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault10"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[9]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[9]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 11: only visible when it is installed -->
+      <div
+        id="OverviewModule11"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[10]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture11"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName11"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[10]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState11"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[10]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault11"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[10]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[10]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 12: only visible when it is installed -->
+      <div
+        id="OverviewModule12"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[11]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture12"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName12"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[11]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState12"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[11]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault12"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[11]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[11]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 13: only visible when it is installed -->
+      <div
+        id="OverviewModule13"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[12]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture13"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName13"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[12]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState13"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[12]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault13"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[12]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[12]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 14: only visible when it is installed -->
+      <div
+        id="OverviewModule14"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[13]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture14"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName14"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[13]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState14"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[13]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault14"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[13]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[13]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 15: only visible when it is installed -->
+      <div
+        id="OverviewModule15"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[14]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture15"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName15"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[14]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState15"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[14]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault15"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[14]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[14]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 16: only visible when it is installed -->
+      <div
+        id="OverviewModule16"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[15]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture16"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName16"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[15]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState16"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[15]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault16"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[15]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[15]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 17: only visible when it is installed -->
+      <div
+        id="OverviewModule17"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[16]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture17"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName17"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[16]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState17"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[16]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault17"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[16]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[16]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 18: only visible when it is installed -->
+      <div
+        id="OverviewModule18"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[17]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture18"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName18"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[17]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState18"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[17]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault18"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[17]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[17]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 19: only visible when it is installed -->
+      <div
+        id="OverviewModule19"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[18]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture19"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName19"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[18]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState19"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[18]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault19"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[18]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[18]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+      <!-- Module 20: only visible when it is installed -->
+      <div
+        id="OverviewModule20"
+        data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+        data-tchmi-width="232"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="256"
+        data-tchmi-height-unit="px"
+        data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[19]::Installed%/s%,'Collapsed')%/f%"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "line-item"
+          ]
+        </script>
+        <div
+          id="OverviewPicture20"
+          data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+          data-tchmi-top="0"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="16"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="200"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="132"
+          data-tchmi-height-unit="px"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "picture",
+              "picture-unit"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewName20"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="148"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="28"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[19]::Name%/s%"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "tagline"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewModuleState20"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+          data-tchmi-top="184"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="52"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="128"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="32"
+          data-tchmi-height-unit="px"
+          data-tchmi-state="%s%ADS.PLC1.Hmi.Modules[19]::CurrentState%/s%"
+          data-tchmi-fallback-text="No data"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-text-vertical-alignment="Center"
+          data-tchmi-word-wrap="true"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+            {"color": "#e0e0e5"}
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+            [
+              {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+              {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+            ]
+          </script>
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "state-pill"
+            ]
+          </script>
+        </div>
+        <div
+          id="OverviewFault20"
+          data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+          data-tchmi-top="220"
+          data-tchmi-top-unit="px"
+          data-tchmi-left="0"
+          data-tchmi-left-unit="px"
+          data-tchmi-width="232"
+          data-tchmi-width-unit="px"
+          data-tchmi-height="36"
+          data-tchmi-height-unit="px"
+          data-tchmi-text="%s%ADS.PLC1.Hmi.Modules[19]::FaultText%/s%"
+          data-tchmi-word-wrap="true"
+          data-tchmi-text-horizontal-alignment="Center"
+          data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Modules[19]::Fault%/s%,'Collapsed')%/f%"
+        >
+          <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+            [
+              "caption-strong",
+              "fault-text"
+            ]
+          </script>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

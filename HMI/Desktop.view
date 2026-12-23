@@ -3,20 +3,503 @@
   data-tchmi-type="TcHmi.Controls.System.TcHmiView"
   data-tchmi-top="0"
   data-tchmi-left="0"
-  data-tchmi-width-mode="Content"
-  data-tchmi-min-width="100"
-  data-tchmi-min-width-unit="%"
-  data-tchmi-height-mode="Content"
-  data-tchmi-min-height="100"
-  data-tchmi-min-height-unit="%"
+  data-tchmi-width="100"
+  data-tchmi-width-unit="%"
+  data-tchmi-height="100"
+  data-tchmi-height-unit="%"
+  data-tchmi-min-width="1024"
+  data-tchmi-min-width-unit="px"
+  data-tchmi-min-height="600"
+  data-tchmi-min-height-unit="px"
 >
+  <!-- Black bar: pages and clock -->
   <div
-    id="ViewDesktopBeckhoffLogo"
-    data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiImage"
-    data-tchmi-src="Images/Beckhoff_Logo.svg"
-    data-tchmi-left="20"
-    data-tchmi-top="20"
-    data-tchmi-width="194"
-    data-tchmi-height="57"
-  ></div>
+    id="NavBar"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="0"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-width="100"
+    data-tchmi-width-unit="%"
+    data-tchmi-height="48"
+    data-tchmi-height-unit="px"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "global-nav"
+      ]
+    </script>
+    <div
+      id="NavLogo"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiImage"
+      data-tchmi-top="14"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="24"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="67"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="20"
+      data-tchmi-height-unit="px"
+      data-tchmi-src="Images/Beckhoff_Logo.svg"
+    >
+    </div>
+    <div
+      id="NavOverview"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="128"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="104"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="48"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Overview"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "NavOverview.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%ctrl%MainRegion::TargetContent%/ctrl%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:framework#/definitions/ContentPath",
+                  "value": "Overview.content"
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "nav-link"
+        ]
+      </script>
+    </div>
+    <div
+      id="NavModules"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="232"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="104"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="48"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Modules"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "NavModules.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%ctrl%MainRegion::TargetContent%/ctrl%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:framework#/definitions/ContentPath",
+                  "value": "Modules.content"
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "nav-link"
+        ]
+      </script>
+    </div>
+    <div
+      id="NavControl"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="336"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="104"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="48"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Control"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+        [
+          {
+            "event": "NavControl.onPressed",
+            "actions": [
+              {
+                "objectType": "WriteToSymbol",
+                "active": true,
+                "symbolExpression": "%ctrl%MainRegion::TargetContent%/ctrl%",
+                "value": {
+                  "objectType": "StaticValue",
+                  "valueType": "tchmi:framework#/definitions/ContentPath",
+                  "value": "Control.content"
+                },
+                "asyncWait": true
+              }
+            ]
+          }
+        ]
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "nav-link"
+        ]
+      </script>
+    </div>
+    <div
+      id="NavClock"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiDateTimeDisplay"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-right="24"
+      data-tchmi-right-unit="px"
+      data-tchmi-width="220"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="48"
+      data-tchmi-height-unit="px"
+      data-tchmi-time-display-layout="DateTimeSingleLine"
+      data-tchmi-text-horizontal-alignment="Right"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "nav-clock"
+        ]
+      </script>
+    </div>
+  </div>
+  <!-- The page is shown here -->
+  <div
+    id="MainRegion"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiRegion"
+    data-tchmi-top="116"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-right="0"
+    data-tchmi-right-unit="px"
+    data-tchmi-bottom="0"
+    data-tchmi-bottom-unit="px"
+    data-tchmi-target-content="Overview.content"
+    data-tchmi-scrolling="Auto"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+      [
+        {
+          "event": "%ctrl%MainRegion::TargetContent%/ctrl%",
+          "actions": [
+            {
+              "objectType": "JavaScript",
+              "active": true,
+              "sourceLines": [
+                "// Mark the page that is shown",
+                "const page = TcHmi.Controls.get('MainRegion')?.getTargetContent();",
+                "TcHmi.Controls.get('NavOverview')?.getElement()[0].classList.toggle('nav-selected', page === 'Overview.content');",
+                "TcHmi.Controls.get('NavModules')?.getElement()[0].classList.toggle('nav-selected', page === 'Modules.content');",
+                "TcHmi.Controls.get('NavControl')?.getElement()[0].classList.toggle('nav-selected', page === 'Control.content');"
+              ],
+              "asyncWait": true,
+              "waitMode": "Synchronous"
+            }
+          ]
+        }
+      ]
+    </script>
+  </div>
+  <!-- State and buttons of the machine, visible on every page -->
+  <div
+    id="MachineBar"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-top="48"
+    data-tchmi-top-unit="px"
+    data-tchmi-left="0"
+    data-tchmi-left-unit="px"
+    data-tchmi-width="100"
+    data-tchmi-width-unit="%"
+    data-tchmi-height="68"
+    data-tchmi-height-unit="px"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "sub-nav"
+      ]
+    </script>
+    <div
+      id="BarStatus"
+      data-tchmi-type="TcHmi.Controls.System.TcHmiFlexContainer"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="24"
+      data-tchmi-left-unit="px"
+      data-tchmi-right="440"
+      data-tchmi-right-unit="px"
+      data-tchmi-height="68"
+      data-tchmi-height-unit="px"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-flex-layout" type="application/json">
+        {
+          "flexDirection": "Row",
+          "flexWrap": "NoWrap",
+          "justifyContent": "Flex-Start",
+          "alignItems": "Center",
+          "alignContent": "Flex-Start",
+          "columnGap": 16,
+          "columnGapUnit": "px",
+          "rowGap": 16,
+          "rowGapUnit": "px",
+          "overflowX": "Hidden",
+          "overflowY": "Hidden"
+        }
+      </script>
+      <div
+        id="BarName"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+        data-tchmi-height="28"
+        data-tchmi-height-unit="px"
+        data-tchmi-text="%s%ADS.PLC1.Hmi.Machine::Name%/s%"
+        data-tchmi-width-mode="Content"
+        data-tchmi-text-vertical-alignment="Center"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "tagline"
+          ]
+        </script>
+      </div>
+      <div
+        id="BarState"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-width="128"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="32"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentState%/s%"
+        data-tchmi-fallback-text="No data"
+        data-tchmi-text-horizontal-alignment="Center"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "#e0e0e5"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 0, "stateText": "Undefined", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 1, "stateText": "Clearing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 2, "stateText": "Stopped", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 3, "stateText": "Starting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 4, "stateText": "Idle", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 5, "stateText": "Suspended", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 6, "stateText": "Execute", "stateBackgroundColor": {"color": "#51d777"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 7, "stateText": "Stopping", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 8, "stateText": "Aborting", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 9, "stateText": "Aborted", "stateBackgroundColor": {"color": "#ef4949"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 10, "stateText": "Holding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 11, "stateText": "Held", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 12, "stateText": "Unholding", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 13, "stateText": "Suspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 14, "stateText": "Unsuspending", "stateBackgroundColor": {"color": "#fba712"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 15, "stateText": "Resetting", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 16, "stateText": "Completing", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 17, "stateText": "Completed", "stateBackgroundColor": {"color": "#e0e0e5"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "state-pill"
+          ]
+        </script>
+      </div>
+      <div
+        id="BarMode"
+        data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiMultiState"
+        data-tchmi-width="120"
+        data-tchmi-width-unit="px"
+        data-tchmi-height="28"
+        data-tchmi-height-unit="px"
+        data-tchmi-state="%s%ADS.PLC1.Hmi.Machine::CurrentMode%/s%"
+        data-tchmi-fallback-text=""
+        data-tchmi-text-horizontal-alignment="Left"
+        data-tchmi-text-vertical-alignment="Center"
+        data-tchmi-word-wrap="true"
+      >
+        <script data-tchmi-target-attribute="data-tchmi-fallback-background-color" type="application/json">
+          {"color": "rgba(0,0,0,0)"}
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-state-list" type="application/json">
+          [
+            {"state": 1, "stateText": "Production", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 2, "stateText": "Maintenance", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#1d1d1f"}},
+            {"state": 3, "stateText": "Manual", "stateBackgroundColor": {"color": "rgba(0,0,0,0)"}, "stateTextColor": {"color": "#1d1d1f"}}
+          ]
+        </script>
+        <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+          [
+            "caption"
+          ]
+        </script>
+      </div>
+    </div>
+    <div
+      id="BarReset"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="12"
+      data-tchmi-top-unit="px"
+      data-tchmi-right="280"
+      data-tchmi-right-unit="px"
+      data-tchmi-width="120"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Reset"
+      data-tchmi-state-symbol="%s%ADS.PLC1.Hmi.Machine::ResetPressed%/s%"
+      data-tchmi-is-enabled="%s%ADS.PLC1.Hmi.Machine::ResetPermissive%/s%"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ghost"
+        ]
+      </script>
+    </div>
+    <div
+      id="BarStop"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="12"
+      data-tchmi-top-unit="px"
+      data-tchmi-right="152"
+      data-tchmi-right-unit="px"
+      data-tchmi-width="120"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Stop"
+      data-tchmi-state-symbol="%s%ADS.PLC1.Hmi.Machine::StopPressed%/s%"
+      data-tchmi-is-enabled="%s%ADS.PLC1.Hmi.Machine::StopPermissive%/s%"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-ink"
+        ]
+      </script>
+    </div>
+    <div
+      id="BarStart"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton"
+      data-tchmi-top="12"
+      data-tchmi-top-unit="px"
+      data-tchmi-right="24"
+      data-tchmi-right-unit="px"
+      data-tchmi-width="120"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="44"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Start"
+      data-tchmi-state-symbol="%s%ADS.PLC1.Hmi.Machine::StartPressed%/s%"
+      data-tchmi-is-enabled="%s%ADS.PLC1.Hmi.Machine::StartPermissive%/s%"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "pill",
+          "pill-primary"
+        ]
+      </script>
+    </div>
+  </div>
+  <!-- Only visible while the machine has a fault -->
+  <div
+    id="FaultBar"
+    data-tchmi-type="TcHmi.Controls.System.TcHmiContainer"
+    data-tchmi-left="24"
+    data-tchmi-left-unit="px"
+    data-tchmi-right="24"
+    data-tchmi-right-unit="px"
+    data-tchmi-bottom="24"
+    data-tchmi-bottom-unit="px"
+    data-tchmi-height="64"
+    data-tchmi-height-unit="px"
+    data-tchmi-visibility="%f%TcHmi.Functions.Beckhoff.ConvertBooleanToVisibility(%s%ADS.PLC1.Hmi.Machine::Fault%/s%,'Collapsed')%/f%"
+  >
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+      [
+        "fault-bar"
+      ]
+    </script>
+    <div
+      id="FaultDot"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiRectangle"
+      data-tchmi-top="26"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="24"
+      data-tchmi-left-unit="px"
+      data-tchmi-width="12"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="12"
+      data-tchmi-height-unit="px"
+      data-tchmi-stroke-thickness="0"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "fault-dot"
+        ]
+      </script>
+    </div>
+    <div
+      id="FaultBarText"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-left="52"
+      data-tchmi-left-unit="px"
+      data-tchmi-right="300"
+      data-tchmi-right-unit="px"
+      data-tchmi-height="64"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="%s%ADS.PLC1.Hmi.Machine::FaultText%/s%"
+      data-tchmi-text-vertical-alignment="Center"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "body-strong"
+        ]
+      </script>
+    </div>
+    <div
+      id="FaultBarHint"
+      data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock"
+      data-tchmi-top="0"
+      data-tchmi-top-unit="px"
+      data-tchmi-right="24"
+      data-tchmi-right-unit="px"
+      data-tchmi-width="260"
+      data-tchmi-width-unit="px"
+      data-tchmi-height="64"
+      data-tchmi-height-unit="px"
+      data-tchmi-text="Press Reset to clear the fault"
+      data-tchmi-text-vertical-alignment="Center"
+      data-tchmi-text-horizontal-alignment="Right"
+    >
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+        [
+          "caption"
+        ]
+      </script>
+    </div>
+  </div>
 </div>

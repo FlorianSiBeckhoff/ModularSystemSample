@@ -13,6 +13,7 @@ STRUCT
     CurrentState          : E_PMLState;
     Fault                 : BOOL;
     FaultText             : STRING(120);
+    Message               : STRING(120);    // text of an active Warning or Info. Machine in Held or Suspended: the reason
     LeftOut               : BOOL;           // this module has aborted alone, the machine goes on without it
     Resetted              : BOOL;           // lamps
     Started               : BOOL;
